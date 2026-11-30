@@ -1,0 +1,52 @@
+import dotenv from 'dotenv';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+dotenv.config();
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+export const SERVER_ROOT = path.resolve(__dirname, '../..');
+export const WORKER_DIR = path.join(SERVER_ROOT, 'worker');
+export const DEFAULT_OUTPUT_DIR = path.join(SERVER_ROOT, 'output');
+
+function resolvePythonBin(): string {
+  if (process.env.PYTHON_BIN) return process.env.PYTHON_BIN;
+  const venvPython = path.join(WORKER_DIR, '.venv', 'bin', 'python');
+  if (fs.existsSync(venvPython)) return venvPython;
+  return 'python3';
+}
+
+export type LlmProvider = 'openai' | 'gemini' | 'anthropic' | 'mock';
+
+function resolveLlmProvider(): LlmProvider {
+  const explicit = process.env.LLM_PROVIDER?.toLowerCase();
+  if (explicit === 'openai' || explicit === 'gemini' || explicit === 'anthropic' || explicit === 'mock') {
+    return explicit;
+  }
+  if (process.env.OPENAI_API_KEY) return 'openai';
+  if (process.env.GEMINI_API_KEY) return 'gemini';
+  if (process.env.ANTHROPIC_API_KEY) return 'anthropic';
+  return 'mock';
+}
+
+export const env = {
+  port: Number(process.env.PORT || 4100),
+  llmProvider: resolveLlmProvider(),
+  openAiApiKey: process.env.OPENAI_API_KEY || '',
+  geminiApiKey: process.env.GEMINI_API_KEY || '',
+  anthropicApiKey: process.env.ANTHROPIC_API_KEY || '',
+  llmModel: process.env.LLM_MODEL || '',
+  redisUrl: process.env.REDIS_URL || '',
+  supabaseUrl: process.env.SUPABASE_URL || '',
+  supabaseServiceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY || '',
+  supabaseStorageBucket: process.env.SUPABASE_STORAGE_BUCKET || 'book2play',
+  supabasePublicBucket: process.env.SUPABASE_PUBLIC_BUCKET === 'true',
+  ttsProvider: (process.env.TTS_PROVIDER || 'edge-tts') as 'edge-tts' | 'macos-say',
+  kinodrawBin: process.env.KINODRAW_BIN || 'kinodraw',
+  ffmpegBin: process.env.FFMPEG_BIN || 'ffmpeg',
+  ffprobeBin: process.env.FFPROBE_BIN || 'ffprobe',
+  pythonBin: resolvePythonBin(),
+  outputDir: process.env.OUTPUT_DIR || DEFAULT_OUTPUT_DIR,
+};

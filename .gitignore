@@ -39,3 +39,12 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Book2Play animation server & Python worker artifacts
+server/node_modules/
+server/dist/
+server/output/
+server/.env
+server/worker/.venv/
+server/worker/__pycache__/
+*.pyc
