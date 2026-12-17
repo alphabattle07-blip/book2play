@@ -2,6 +2,17 @@ import React, { createContext, useContext, useState } from 'react';
 
 export type AuthMethod = 'google' | 'facebook' | 'email' | null;
 
+export interface SavedPlayRecord {
+  key: string;
+  bookId: string;
+  chapterId: string;
+  bookTitle: string;
+  chapterTitle: string;
+  videoUrl: string;
+  durationSeconds?: number;
+  completedAt: string;
+}
+
 interface OnboardingContextValue {
   authMethod: AuthMethod;
   setAuthMethod: (method: AuthMethod) => void;
@@ -13,6 +24,14 @@ interface OnboardingContextValue {
   toggleCategory: (categoryId: string) => void;
   selectedTitles: string[];
   toggleTitle: (titleId: string) => void;
+  savedBookIds: string[];
+  toggleSaveBook: (bookId: string) => void;
+  completedActions: Record<string, boolean>;
+  toggleActionDone: (actionKey: string) => void;
+  completedPlanDays: Record<string, boolean>;
+  togglePlanDayDone: (dayKey: string) => void;
+  generatedPlays: Record<string, SavedPlayRecord>;
+  recordGeneratedPlay: (play: Omit<SavedPlayRecord, 'key' | 'completedAt'>) => void;
   resetOnboarding: () => void;
 }
 
@@ -28,13 +47,39 @@ export function OnboardingProvider({ children }: { children: React.ReactNode }) 
   const [selectedTopics, setSelectedTopics] = useState<string[]>([]);
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [selectedTitles, setSelectedTitles] = useState<string[]>([]);
+  const [savedBookIds, setSavedBookIds] = useState<string[]>(['meditations', 'atomic-habits']);
+  const [completedActions, setCompletedActions] = useState<Record<string, boolean>>({});
+  const [completedPlanDays, setCompletedPlanDays] = useState<Record<string, boolean>>({});
+  const [generatedPlays, setGeneratedPlays] = useState<Record<string, SavedPlayRecord>>({});
 
   const toggleGoal = (goal: string) => setSelectedGoals((prev) => toggleItem(prev, goal));
   const toggleTopic = (topic: string) => setSelectedTopics((prev) => toggleItem(prev, topic));
   const toggleCategory = (categoryId: string) =>
     setSelectedCategories((prev) => toggleItem(prev, categoryId));
-  const toggleTitle = (titleId: string) =>
+  const toggleTitle = (titleId: string) => {
     setSelectedTitles((prev) => toggleItem(prev, titleId));
+    setSavedBookIds((prev) => (prev.includes(titleId) ? prev : [...prev, titleId]));
+  };
+  const toggleSaveBook = (bookId: string) =>
+    setSavedBookIds((prev) => toggleItem(prev, bookId));
+
+  const toggleActionDone = (actionKey: string) =>
+    setCompletedActions((prev) => ({ ...prev, [actionKey]: !prev[actionKey] }));
+
+  const togglePlanDayDone = (dayKey: string) =>
+    setCompletedPlanDays((prev) => ({ ...prev, [dayKey]: !prev[dayKey] }));
+
+  const recordGeneratedPlay = (play: Omit<SavedPlayRecord, 'key' | 'completedAt'>) => {
+    const key = `${play.bookId}:${play.chapterId}`;
+    setGeneratedPlays((prev) => ({
+      ...prev,
+      [key]: {
+        ...play,
+        key,
+        completedAt: new Date().toISOString(),
+      },
+    }));
+  };
 
   const resetOnboarding = () => {
     setAuthMethod(null);
@@ -57,6 +102,14 @@ export function OnboardingProvider({ children }: { children: React.ReactNode }) 
         toggleCategory,
         selectedTitles,
         toggleTitle,
+        savedBookIds,
+        toggleSaveBook,
+        completedActions,
+        toggleActionDone,
+        completedPlanDays,
+        togglePlanDayDone,
+        generatedPlays,
+        recordGeneratedPlay,
         resetOnboarding,
       }}
     >

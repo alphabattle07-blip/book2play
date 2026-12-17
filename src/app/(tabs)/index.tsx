@@ -1,0 +1,310 @@
+import React, { useEffect, useState } from 'react';
+import {
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Feather } from '@expo/vector-icons';
+import { router } from 'expo-router';
+import { BookCard } from '../../components/BookCard';
+import { DropletLogo } from '../../components/DropletLogo';
+import { PrimaryButton } from '../../components/PrimaryButton';
+import { colors, radii, spacing, typography } from '../../constants/theme';
+import { useOnboarding } from '../../context/OnboardingContext';
+import {
+  LIBRARY_CATEGORIES,
+  LibraryBook,
+  LOCAL_PUBLIC_BOOKS,
+} from '../../data/publicLibraryData';
+import { fetchPublicBooks } from '../../services/booksApi';
+
+export default function ForYouScreen() {
+  const { selectedGoals } = useOnboarding();
+  const [selectedCategory, setSelectedCategory] = useState<string>('All');
+  const [books, setBooks] = useState<LibraryBook[]>(LOCAL_PUBLIC_BOOKS);
+  const [source, setSource] = useState<string>('curated');
+  const [loading, setLoading] = useState<boolean>(false);
+
+  useEffect(() => {
+    let mounted = true;
+    const load = async () => {
+      setLoading(true);
+      const res = await fetchPublicBooks({ topic: selectedCategory });
+      if (mounted) {
+        setBooks(res.books);
+        setSource(res.source);
+        setLoading(false);
+      }
+    };
+    load();
+    return () => {
+      mounted = false;
+    };
+  }, [selectedCategory]);
+
+  const featuredBooks = LOCAL_PUBLIC_BOOKS.filter((b) => b.isFeatured);
+
+  return (
+    <SafeAreaView style={styles.safe} edges={['top']}>
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Top brand bar */}
+        <View style={styles.topBar}>
+          <View style={styles.brandRow}>
+            <DropletLogo size={28} />
+            <Text style={styles.brandText}>Book2Play</Text>
+          </View>
+          <Pressable
+            onPress={() => router.push('/(tabs)/explore')}
+            style={styles.searchIconBtn}
+            hitSlop={8}
+          >
+            <Feather name="search" size={20} color={colors.navy} />
+          </Pressable>
+        </View>
+
+        <Text style={styles.greeting}>For You</Text>
+        <Text style={styles.subGreeting}>
+          {selectedGoals.length > 0
+            ? `Tailored for: ${selectedGoals.slice(0, 2).join(' • ')}`
+            : 'Turn any book chapter into a 60–90s hand-drawn animated play.'}
+        </Text>
+
+        {/* Featured Daily Animated Play Hero Card */}
+        <View style={styles.heroCard}>
+          <View style={styles.heroBadgeRow}>
+            <View style={styles.heroBadge}>
+              <Feather name="film" size={12} color={colors.blue} />
+              <Text style={styles.heroBadgeText}>DAILY ANIMATED PLAY • 85 SEC</Text>
+            </View>
+          </View>
+          <Text style={styles.heroTitle}>Atomic Habits — Chapter 1</Text>
+          <Text style={styles.heroDesc}>
+            Watch Maya &amp; Coach Leo break down how 1% daily improvements compound 37× in one
+            year—complete with 3 lessons, 5 actions &amp; a 7-day plan.
+          </Text>
+          <PrimaryButton
+            label="Watch Animated Play"
+            variant="primary"
+            leftIcon={<Feather name="play" size={16} color={colors.navy} />}
+            onPress={() => router.push('/chapter/atomic-habits/chapter-1')}
+          />
+        </View>
+
+        {/* Featured Free Public-Domain Classics */}
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Ready-to-Play Classics</Text>
+          <Pressable onPress={() => router.push('/(tabs)/explore')}>
+            <Text style={styles.seeAll}>Explore 70K+ Books</Text>
+          </Pressable>
+        </View>
+
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.horizontalList}
+        >
+          {featuredBooks.map((book) => (
+            <BookCard
+              key={book.id}
+              book={book}
+              variant="vertical"
+              onPress={() => router.push(`/book/${book.id}`)}
+            />
+          ))}
+        </ScrollView>
+
+        {/* Category Filter Pills */}
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Free Public Library</Text>
+          <Text style={styles.sourceTag}>
+            {source.includes('gutendex') ? 'Project Gutenberg Live' : 'Offline Ready'}
+          </Text>
+        </View>
+
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.chipsRow}
+        >
+          {LIBRARY_CATEGORIES.map((cat) => {
+            const active = selectedCategory === cat;
+            return (
+              <Pressable
+                key={cat}
+                onPress={() => setSelectedCategory(cat)}
+                style={[styles.chip, active && styles.chipActive]}
+              >
+                <Text style={[styles.chipText, active && styles.chipTextActive]}>{cat}</Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+
+        {/* Filtered Books List */}
+        {loading ? (
+          <View style={styles.loaderWrap}>
+            <ActivityIndicator size="small" color={colors.blue} />
+            <Text style={styles.loaderText}>Loading free public-domain books...</Text>
+          </View>
+        ) : (
+          <View style={styles.listStack}>
+            {books.slice(0, 10).map((book) => (
+              <BookCard
+                key={book.id}
+                book={book}
+                variant="row"
+                onPress={() => router.push(`/book/${book.id}`)}
+              />
+            ))}
+          </View>
+        )}
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safe: {
+    flex: 1,
+    backgroundColor: colors.white,
+  },
+  scrollContent: {
+    paddingHorizontal: spacing.xl,
+    paddingBottom: 32,
+  },
+  topBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingTop: 8,
+    paddingBottom: 14,
+  },
+  brandRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  brandText: {
+    fontSize: 20,
+    fontWeight: '800',
+    color: colors.navy,
+    letterSpacing: -0.4,
+  },
+  searchIconBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  greeting: {
+    ...typography.hero,
+    marginBottom: 4,
+  },
+  subGreeting: {
+    ...typography.body,
+    color: colors.textMuted,
+    marginBottom: 18,
+  },
+  heroCard: {
+    backgroundColor: colors.blueSoft,
+    borderRadius: radii.lg,
+    padding: 18,
+    marginBottom: 24,
+    gap: 10,
+  },
+  heroBadgeRow: {
+    flexDirection: 'row',
+  },
+  heroBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: colors.white,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: radii.full,
+  },
+  heroBadgeText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: colors.blue,
+    letterSpacing: 0.4,
+  },
+  heroTitle: {
+    ...typography.h2,
+  },
+  heroDesc: {
+    ...typography.body,
+    fontSize: 14,
+    marginBottom: 4,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 12,
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: colors.textPrimary,
+  },
+  seeAll: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: colors.blue,
+  },
+  sourceTag: {
+    fontSize: 11.5,
+    fontWeight: '600',
+    color: colors.textMuted,
+  },
+  horizontalList: {
+    gap: 12,
+    paddingBottom: 22,
+  },
+  chipsRow: {
+    gap: 8,
+    paddingBottom: 14,
+  },
+  chip: {
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: radii.full,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.surfaceBorder,
+  },
+  chipActive: {
+    backgroundColor: colors.navy,
+    borderColor: colors.navy,
+  },
+  chipText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: colors.textPrimary,
+  },
+  chipTextActive: {
+    color: colors.white,
+  },
+  loaderWrap: {
+    paddingVertical: 28,
+    alignItems: 'center',
+    gap: 8,
+  },
+  loaderText: {
+    ...typography.caption,
+  },
+  listStack: {
+    gap: 10,
+  },
+});

@@ -60,6 +60,12 @@ export default function PersonalizeCompleteScreen() {
 
         <View style={styles.footer}>
           <PrimaryButton
+            label="Enter Book2Play Library"
+            variant="primary"
+            onPress={() => router.replace('/(tabs)')}
+          />
+          <View style={{ height: 10 }} />
+          <PrimaryButton
             label="Restart Onboarding"
             variant="secondary"
             onPress={handleRestart}

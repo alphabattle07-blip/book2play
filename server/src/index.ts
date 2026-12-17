@@ -3,6 +3,7 @@ import express from 'express';
 import { env } from './config/env.js';
 import { initBackgroundQueue } from './jobs/animationQueue.js';
 import { animationRouter } from './routes/animationRoutes.js';
+import { bookRouter } from './routes/bookRoutes.js';
 
 const app = express();
 
@@ -24,6 +25,7 @@ app.get('/health', (_req, res) => {
 });
 
 app.use('/api/animations', animationRouter);
+app.use('/api/books', bookRouter);
 
 initBackgroundQueue();
 
