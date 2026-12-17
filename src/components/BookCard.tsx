@@ -63,9 +63,17 @@ export function BookCard({ book, onPress, variant = 'vertical' }: BookCardProps)
             {book.author}
           </Text>
           <View style={styles.metaRow}>
-            <Feather name="play-circle" size={13} color={colors.blue} />
-            <Text style={styles.metaText}>
-              {`${book.chapterCount} ${book.chapterCount === 1 ? 'chapter' : 'chapters'} • Free Public Library`}
+            <Feather
+              name={book.hasFullText ? 'book-open' : 'edit-3'}
+              size={13}
+              color={book.hasFullText ? colors.blue : '#B45309'}
+            />
+            <Text style={styles.metaText} numberOfLines={1}>
+              {book.hasFullText
+                ? book.chapterCount
+                  ? `${book.chapterCount} ${book.chapterCount === 1 ? 'chapter' : 'chapters'} • Read & Play`
+                  : 'Full Public Book • Read & Play'
+                : 'Modern Title • Paste Notes to Animate'}
             </Text>
           </View>
         </View>

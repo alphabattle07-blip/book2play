@@ -47,7 +47,11 @@ export function OnboardingProvider({ children }: { children: React.ReactNode }) 
   const [selectedTopics, setSelectedTopics] = useState<string[]>([]);
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [selectedTitles, setSelectedTitles] = useState<string[]>([]);
-  const [savedBookIds, setSavedBookIds] = useState<string[]>(['meditations', 'atomic-habits']);
+  const [savedBookIds, setSavedBookIds] = useState<string[]>([
+    'gutenberg-2680',
+    'gutenberg-1232',
+    'atomic-habits',
+  ]);
   const [completedActions, setCompletedActions] = useState<Record<string, boolean>>({});
   const [completedPlanDays, setCompletedPlanDays] = useState<Record<string, boolean>>({});
   const [generatedPlays, setGeneratedPlays] = useState<Record<string, SavedPlayRecord>>({});

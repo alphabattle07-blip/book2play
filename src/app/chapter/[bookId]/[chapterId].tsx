@@ -23,6 +23,7 @@ import {
 } from '../../../services/animationApi';
 import { fetchBookDetail } from '../../../services/booksApi';
 
+type ViewMode = 'read' | 'play';
 type LearningTab = 'overview' | 'lessons' | 'actions' | 'plan';
 
 const STATUS_LABELS: Record<string, string> = {
@@ -37,7 +38,14 @@ const STATUS_LABELS: Record<string, string> = {
 };
 
 export default function ChapterPlayScreen() {
-  const { bookId, chapterId } = useLocalSearchParams<{ bookId: string; chapterId: string }>();
+  const { bookId, chapterId, mode, customTitle, customContent } = useLocalSearchParams<{
+    bookId: string;
+    chapterId: string;
+    mode?: string;
+    customTitle?: string;
+    customContent?: string;
+  }>();
+
   const {
     completedActions,
     toggleActionDone,
@@ -50,11 +58,13 @@ export default function ChapterPlayScreen() {
   const [chapter, setChapter] = useState<BookChapter | null>(null);
   const [loadingBook, setLoadingBook] = useState(true);
 
+  const [viewMode, setViewMode] = useState<ViewMode>(mode === 'play' ? 'play' : 'read');
+  const [fontSize, setFontSize] = useState<number>(16.5);
+
   const [job, setJob] = useState<AnimationJobResponse | null>(null);
   const [starting, setStarting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<LearningTab>('overview');
-  const [showSourceText, setShowSourceText] = useState(false);
 
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -69,20 +79,52 @@ export default function ChapterPlayScreen() {
       if (!bookId) return;
       setLoadingBook(true);
       const detail = await fetchBookDetail(bookId);
-      if (mounted && detail) {
+      if (!mounted) return;
+
+      if (customContent && customContent.trim().length > 0) {
+        const words = customContent.trim().split(/\s+/).filter(Boolean);
+        setBook(
+          detail || {
+            id: bookId,
+            title: 'Custom Chapter Notes',
+            author: 'Your Library',
+            category: 'Notes',
+            synopsis: '',
+            coverBg: colors.navy,
+            coverAccent: colors.brandGreen,
+            textColor: colors.white,
+            source: 'open-library-catalog',
+            hasFullText: true,
+          },
+        );
+        setChapter({
+          id: chapterId || 'custom-notes',
+          number: 1,
+          title: customTitle || 'Chapter Notes',
+          wordCount: words.length,
+          estimatedReadMinutes: Math.max(1, Math.round(words.length / 220)),
+          estimatedPlayMinutes: 1,
+          preview: customContent.slice(0, 140),
+          content: customContent,
+        });
+        setLoadingBook(false);
+        return;
+      }
+
+      if (detail) {
         setBook(detail);
         const foundChapter =
           detail.chapters?.find((c) => c.id === chapterId) || detail.chapters?.[0] || null;
         setChapter(foundChapter);
       }
-      if (mounted) setLoadingBook(false);
+      setLoadingBook(false);
     };
     load();
     return () => {
       mounted = false;
       if (pollRef.current) clearInterval(pollRef.current);
     };
-  }, [bookId, chapterId]);
+  }, [bookId, chapterId, customContent, customTitle]);
 
   const stopPolling = () => {
     if (pollRef.current) {
@@ -93,9 +135,13 @@ export default function ChapterPlayScreen() {
 
   const handleGeneratePlay = async () => {
     if (!book || !chapter) return;
+    setViewMode('play');
     setErrorMsg(null);
     setStarting(true);
     stopPolling();
+
+    // Send up to ~1,200 words to the AI Story Architect so synthesis is fast & focused
+    const focusedContent = chapter.content.split(/\s+/).slice(0, 1200).join(' ');
 
     try {
       const { job: initialJob } = await startChapterAnimation({
@@ -103,7 +149,7 @@ export default function ChapterPlayScreen() {
         chapterId: chapter.id,
         bookTitle: book.title,
         chapterTitle: chapter.title,
-        chapterContent: chapter.content,
+        chapterContent: focusedContent,
       });
       setJob(initialJob);
       setStarting(false);
@@ -146,7 +192,7 @@ export default function ChapterPlayScreen() {
       setStarting(false);
       setErrorMsg(
         err?.message ||
-          'Could not reach Book2Play animation server (make sure `cd server && npm run dev` is running on port 4100).',
+          'Could not reach Book2Play animation server. Start `cd server && npm run dev` and set EXPO_PUBLIC_ANIMATION_API_URL to your computer LAN IP when testing on a phone.',
       );
     }
   };
@@ -156,7 +202,7 @@ export default function ChapterPlayScreen() {
       <SafeAreaView style={styles.safe}>
         <View style={styles.center}>
           <ActivityIndicator size="small" color={colors.blue} />
-          <Text style={styles.muted}>Preparing chapter...</Text>
+          <Text style={styles.muted}>Loading full chapter text...</Text>
         </View>
       </SafeAreaView>
     );
@@ -173,13 +219,20 @@ export default function ChapterPlayScreen() {
     );
   }
 
+  const allChapters = book.chapters || [];
+  const currentIdx = allChapters.findIndex((c) => c.id === chapter.id);
+  const prevChapter = currentIdx > 0 ? allChapters[currentIdx - 1] : null;
+  const nextChapter =
+    currentIdx >= 0 && currentIdx + 1 < allChapters.length ? allChapters[currentIdx + 1] : null;
+
   const isGenerating =
     starting ||
     (job !== null && job.status !== 'completed' && job.status !== 'failed');
   const play = job?.status === 'completed' ? job.result?.play : null;
+  const paragraphs = chapter.content.split(/\n\n+/).filter((p) => p.trim().length > 0);
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
+    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
       {/* Top Bar */}
       <View style={styles.topBar}>
         <Pressable onPress={() => router.back()} style={styles.iconBtn} hitSlop={8}>
@@ -193,197 +246,311 @@ export default function ChapterPlayScreen() {
             {chapter.title}
           </Text>
         </View>
-        <View style={{ width: 38 }} />
-      </View>
-
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
-        {/* Animation Stage / Video Player */}
-        {job?.status === 'completed' && videoUri ? (
-          <View style={styles.videoFrame}>
-            <VideoView
-              player={player}
-              style={styles.video}
-              nativeControls
-              contentFit="contain"
-            />
+        {viewMode === 'read' ? (
+          <View style={styles.fontControls}>
+            <Pressable
+              onPress={() => setFontSize((s) => Math.max(13, s - 1.5))}
+              style={styles.fontBtn}
+              hitSlop={6}
+            >
+              <Text style={styles.fontBtnText}>A-</Text>
+            </Pressable>
+            <Pressable
+              onPress={() => setFontSize((s) => Math.min(23, s + 1.5))}
+              style={styles.fontBtn}
+              hitSlop={6}
+            >
+              <Text style={styles.fontBtnText}>A+</Text>
+            </Pressable>
           </View>
         ) : (
-          <View style={styles.stageCard}>
-            <View style={styles.stageIconCircle}>
-              {isGenerating ? (
-                <ActivityIndicator size="small" color={colors.navy} />
+          <View style={{ width: 38 }} />
+        )}
+      </View>
+
+      {/* Mode Switcher: Read Chapter vs Animated Play */}
+      <View style={styles.modeBar}>
+        <View style={styles.modeSwitch}>
+          <Pressable
+            onPress={() => setViewMode('read')}
+            style={[styles.modeBtn, viewMode === 'read' && styles.modeBtnActive]}
+          >
+            <Feather
+              name="book-open"
+              size={15}
+              color={viewMode === 'read' ? colors.navy : colors.textMuted}
+            />
+            <Text style={[styles.modeText, viewMode === 'read' && styles.modeTextActive]}>
+              Read Text
+            </Text>
+          </Pressable>
+
+          <Pressable
+            onPress={() => setViewMode('play')}
+            style={[styles.modeBtn, viewMode === 'play' && styles.modeBtnActive]}
+          >
+            <Feather
+              name="film"
+              size={15}
+              color={viewMode === 'play' ? colors.navy : colors.textMuted}
+            />
+            <Text style={[styles.modeText, viewMode === 'play' && styles.modeTextActive]}>
+              Animated Play
+            </Text>
+          </Pressable>
+        </View>
+      </View>
+
+      {viewMode === 'read' ? (
+        <ScrollView
+          contentContainerStyle={styles.readerContent}
+          showsVerticalScrollIndicator={false}
+        >
+          <Text style={styles.readerHeading}>{chapter.title}</Text>
+          <Text style={styles.readerMeta}>
+            {`${chapter.wordCount.toLocaleString()} words • ${chapter.estimatedReadMinutes} min read`}
+          </Text>
+
+          {/* Quick jump banner to turn this exact chapter into an animated play */}
+          <Pressable onPress={handleGeneratePlay} style={styles.animateBanner}>
+            <View style={styles.animateBannerIcon}>
+              <Feather name="play" size={16} color={colors.navy} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.animateBannerTitle}>Prefer to watch instead?</Text>
+              <Text style={styles.animateBannerSub}>
+                Turn this chapter into a 60–90s hand-drawn animated play
+              </Text>
+            </View>
+            <Feather name="chevron-right" size={18} color={colors.blue} />
+          </Pressable>
+
+          {/* Full Real Chapter Text */}
+          <View style={styles.paragraphsWrap}>
+            {paragraphs.map((para, idx) => (
+              <Text
+                key={idx}
+                style={[
+                  styles.readerParagraph,
+                  { fontSize, lineHeight: Math.round(fontSize * 1.62) },
+                ]}
+              >
+                {para}
+              </Text>
+            ))}
+          </View>
+
+          {/* Prev / Next Chapter Navigation */}
+          {prevChapter || nextChapter ? (
+            <View style={styles.chapterNavRow}>
+              <View style={{ flex: 1 }}>
+                {prevChapter ? (
+                  <PrimaryButton
+                    label={`← Ch. ${prevChapter.number}`}
+                    variant="secondary"
+                    onPress={() =>
+                      router.replace({
+                        pathname: '/chapter/[bookId]/[chapterId]',
+                        params: { bookId: book.id, chapterId: prevChapter.id, mode: 'read' },
+                      })
+                    }
+                  />
+                ) : null}
+              </View>
+              <View style={{ flex: 1 }}>
+                {nextChapter ? (
+                  <PrimaryButton
+                    label={`Ch. ${nextChapter.number} →`}
+                    variant="primary"
+                    onPress={() =>
+                      router.replace({
+                        pathname: '/chapter/[bookId]/[chapterId]',
+                        params: { bookId: book.id, chapterId: nextChapter.id, mode: 'read' },
+                      })
+                    }
+                  />
+                ) : null}
+              </View>
+            </View>
+          ) : null}
+        </ScrollView>
+      ) : (
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+        >
+          {/* Animation Stage / Video Player */}
+          {job?.status === 'completed' && videoUri ? (
+            <View style={styles.videoFrame}>
+              <VideoView
+                player={player}
+                style={styles.video}
+                nativeControls
+                contentFit="contain"
+              />
+            </View>
+          ) : (
+            <View style={styles.stageCard}>
+              <View style={styles.stageIconCircle}>
+                {isGenerating ? (
+                  <ActivityIndicator size="small" color={colors.navy} />
+                ) : (
+                  <Feather name="film" size={26} color={colors.navy} />
+                )}
+              </View>
+
+              <Text style={styles.stageTitle}>
+                {isGenerating
+                  ? STATUS_LABELS[job?.status || 'pending']
+                  : 'Hand-Drawn 2D Animated Play'}
+              </Text>
+
+              <Text style={styles.stageDesc}>
+                {isGenerating
+                  ? 'You can switch to Read Text while our background queue renders your 60–90s video.'
+                  : 'Transform this chapter into a 60–90s black-and-white hand-drawn play with narrator + character voices, 3 lessons, 5 practical actions, and a 7-day plan.'}
+              </Text>
+
+              {isGenerating && job ? (
+                <View style={styles.progressWrap}>
+                  <View style={styles.progressTrack}>
+                    <View
+                      style={[styles.progressFill, { width: `${Math.max(8, job.progress)}%` }]}
+                    />
+                  </View>
+                  <Text style={styles.progressLabel}>{`${job.progress}% • ${job.status}`}</Text>
+                </View>
               ) : (
-                <Feather name="film" size={26} color={colors.navy} />
+                <View style={{ width: '100%' }}>
+                  <PrimaryButton
+                    label="Generate Animated Play"
+                    variant="primary"
+                    leftIcon={<Feather name="play" size={16} color={colors.navy} />}
+                    onPress={handleGeneratePlay}
+                  />
+                </View>
+              )}
+
+              {errorMsg || job?.status === 'failed' ? (
+                <View style={styles.errorBox}>
+                  <Text style={styles.errorText}>{errorMsg || job?.error}</Text>
+                  <Text style={styles.errorHint}>
+                    Tip: Run `cd server &amp;&amp; npm run dev` on your Mac and set
+                    `EXPO_PUBLIC_ANIMATION_API_URL=http://&lt;your-mac-ip&gt;:4100` when testing on
+                    a physical phone.
+                  </Text>
+                </View>
+              ) : null}
+            </View>
+          )}
+
+          {/* Interactive Learning Tabs once play is generated */}
+          {play ? (
+            <View style={styles.learningWrap}>
+              <View style={styles.tabRow}>
+                {(
+                  [
+                    { id: 'overview', label: 'Overview' },
+                    { id: 'lessons', label: '3 Lessons' },
+                    { id: 'actions', label: '5 Actions' },
+                    { id: 'plan', label: '7-Day Plan' },
+                  ] as const
+                ).map((t) => {
+                  const active = activeTab === t.id;
+                  return (
+                    <Pressable
+                      key={t.id}
+                      onPress={() => setActiveTab(t.id)}
+                      style={[styles.tabPill, active && styles.tabPillActive]}
+                    >
+                      <Text style={[styles.tabText, active && styles.tabTextActive]}>
+                        {t.label}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+
+              {activeTab === 'overview' && (
+                <View style={styles.panelStack}>
+                  <View style={styles.blueCallout}>
+                    <Text style={styles.calloutLabel}>CORE MESSAGE</Text>
+                    <Text style={styles.calloutText}>{play.coreMessage}</Text>
+                  </View>
+                  <View style={styles.panel}>
+                    <Text style={styles.panelTitle}>Chapter Explanation</Text>
+                    <Text style={styles.bodyText}>{play.chapterExplanation}</Text>
+                  </View>
+                </View>
+              )}
+
+              {activeTab === 'lessons' && (
+                <View style={styles.panelStack}>
+                  {play.importantLessons.map((lesson, idx) => (
+                    <View key={idx} style={styles.lessonCard}>
+                      <View style={styles.lessonNum}>
+                        <Text style={styles.lessonNumText}>{idx + 1}</Text>
+                      </View>
+                      <Text style={styles.lessonText}>{lesson}</Text>
+                    </View>
+                  ))}
+                </View>
+              )}
+
+              {activeTab === 'actions' && (
+                <View style={styles.panelStack}>
+                  {play.practicalActions.map((action, idx) => {
+                    const key = `${book.id}:${chapter.id}:action:${idx}`;
+                    const done = Boolean(completedActions[key]);
+                    return (
+                      <Pressable
+                        key={key}
+                        onPress={() => toggleActionDone(key)}
+                        style={[styles.checkCard, done && styles.checkCardDone]}
+                      >
+                        <View style={[styles.checkbox, done && styles.checkboxDone]}>
+                          {done ? <Feather name="check" size={14} color={colors.white} /> : null}
+                        </View>
+                        <Text style={[styles.checkText, done && styles.checkTextDone]}>
+                          {action}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              )}
+
+              {activeTab === 'plan' && (
+                <View style={styles.panelStack}>
+                  {play.sevenDayPlan.map((entry) => {
+                    const key = `${book.id}:${chapter.id}:day:${entry.day}`;
+                    const done = Boolean(completedPlanDays[key]);
+                    return (
+                      <Pressable
+                        key={key}
+                        onPress={() => togglePlanDayDone(key)}
+                        style={[styles.checkCard, done && styles.checkCardDone]}
+                      >
+                        <View style={[styles.checkbox, done && styles.checkboxDone]}>
+                          {done ? <Feather name="check" size={14} color={colors.white} /> : null}
+                        </View>
+                        <View style={{ flex: 1, gap: 2 }}>
+                          <Text style={styles.dayHeading}>
+                            {`Day ${entry.day}: ${entry.title}`}
+                          </Text>
+                          <Text style={[styles.bodyText, done && styles.checkTextDone]}>
+                            {entry.task}
+                          </Text>
+                        </View>
+                      </Pressable>
+                    );
+                  })}
+                </View>
               )}
             </View>
-
-            <Text style={styles.stageTitle}>
-              {isGenerating
-                ? STATUS_LABELS[job?.status || 'pending']
-                : 'Hand-Drawn 2D Animated Play'}
-            </Text>
-
-            <Text style={styles.stageDesc}>
-              {isGenerating
-                ? 'You can leave this screen — our background queue keeps rendering your 60–90s video.'
-                : 'Transform this chapter into a 60–90s black-and-white hand-drawn play with narrator + character voices, 3 lessons, 5 practical actions, and a 7-day plan.'}
-            </Text>
-
-            {isGenerating && job ? (
-              <View style={styles.progressWrap}>
-                <View style={styles.progressTrack}>
-                  <View style={[styles.progressFill, { width: `${Math.max(8, job.progress)}%` }]} />
-                </View>
-                <Text style={styles.progressLabel}>{`${job.progress}% • ${job.status}`}</Text>
-              </View>
-            ) : (
-              <View style={{ width: '100%' }}>
-                <PrimaryButton
-                  label="Generate Animated Play"
-                  variant="primary"
-                  leftIcon={<Feather name="play" size={16} color={colors.navy} />}
-                  onPress={handleGeneratePlay}
-                />
-              </View>
-            )}
-
-            {errorMsg || job?.status === 'failed' ? (
-              <View style={styles.errorBox}>
-                <Text style={styles.errorText}>{errorMsg || job?.error}</Text>
-                <Text style={styles.errorHint}>
-                  Tip: Start the local animation backend with `cd server &amp;&amp; npm run dev` (or
-                  set `EXPO_PUBLIC_ANIMATION_API_URL` to your machine&apos;s LAN IP on a physical
-                  phone).
-                </Text>
-              </View>
-            ) : null}
-          </View>
-        )}
-
-        {/* Interactive Learning Tabs once play is generated */}
-        {play ? (
-          <View style={styles.learningWrap}>
-            <View style={styles.tabRow}>
-              {(
-                [
-                  { id: 'overview', label: 'Overview' },
-                  { id: 'lessons', label: '3 Lessons' },
-                  { id: 'actions', label: '5 Actions' },
-                  { id: 'plan', label: '7-Day Plan' },
-                ] as const
-              ).map((t) => {
-                const active = activeTab === t.id;
-                return (
-                  <Pressable
-                    key={t.id}
-                    onPress={() => setActiveTab(t.id)}
-                    style={[styles.tabPill, active && styles.tabPillActive]}
-                  >
-                    <Text style={[styles.tabText, active && styles.tabTextActive]}>{t.label}</Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-
-            {activeTab === 'overview' && (
-              <View style={styles.panelStack}>
-                <View style={styles.blueCallout}>
-                  <Text style={styles.calloutLabel}>CORE MESSAGE</Text>
-                  <Text style={styles.calloutText}>{play.coreMessage}</Text>
-                </View>
-                <View style={styles.panel}>
-                  <Text style={styles.panelTitle}>Chapter Explanation</Text>
-                  <Text style={styles.bodyText}>{play.chapterExplanation}</Text>
-                </View>
-              </View>
-            )}
-
-            {activeTab === 'lessons' && (
-              <View style={styles.panelStack}>
-                {play.importantLessons.map((lesson, idx) => (
-                  <View key={idx} style={styles.lessonCard}>
-                    <View style={styles.lessonNum}>
-                      <Text style={styles.lessonNumText}>{idx + 1}</Text>
-                    </View>
-                    <Text style={styles.lessonText}>{lesson}</Text>
-                  </View>
-                ))}
-              </View>
-            )}
-
-            {activeTab === 'actions' && (
-              <View style={styles.panelStack}>
-                {play.practicalActions.map((action, idx) => {
-                  const key = `${book.id}:${chapter.id}:action:${idx}`;
-                  const done = Boolean(completedActions[key]);
-                  return (
-                    <Pressable
-                      key={key}
-                      onPress={() => toggleActionDone(key)}
-                      style={[styles.checkCard, done && styles.checkCardDone]}
-                    >
-                      <View style={[styles.checkbox, done && styles.checkboxDone]}>
-                        {done ? <Feather name="check" size={14} color={colors.white} /> : null}
-                      </View>
-                      <Text style={[styles.checkText, done && styles.checkTextDone]}>{action}</Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
-            )}
-
-            {activeTab === 'plan' && (
-              <View style={styles.panelStack}>
-                {play.sevenDayPlan.map((entry) => {
-                  const key = `${book.id}:${chapter.id}:day:${entry.day}`;
-                  const done = Boolean(completedPlanDays[key]);
-                  return (
-                    <Pressable
-                      key={key}
-                      onPress={() => togglePlanDayDone(key)}
-                      style={[styles.checkCard, done && styles.checkCardDone]}
-                    >
-                      <View style={[styles.checkbox, done && styles.checkboxDone]}>
-                        {done ? <Feather name="check" size={14} color={colors.white} /> : null}
-                      </View>
-                      <View style={{ flex: 1, gap: 2 }}>
-                        <Text style={styles.dayHeading}>{`Day ${entry.day}: ${entry.title}`}</Text>
-                        <Text style={[styles.bodyText, done && styles.checkTextDone]}>
-                          {entry.task}
-                        </Text>
-                      </View>
-                    </Pressable>
-                  );
-                })}
-              </View>
-            )}
-          </View>
-        ) : null}
-
-        {/* Source Chapter Excerpt (Collapsible so user can inspect the real public-domain text) */}
-        <Pressable
-          onPress={() => setShowSourceText((v) => !v)}
-          style={styles.sourceToggle}
-        >
-          <Text style={styles.sourceToggleText}>
-            {showSourceText ? 'Hide Original Chapter Text' : 'Read Original Public-Domain Excerpt'}
-          </Text>
-          <Feather
-            name={showSourceText ? 'chevron-up' : 'chevron-down'}
-            size={18}
-            color={colors.navy}
-          />
-        </Pressable>
-
-        {showSourceText ? (
-          <View style={styles.sourceCard}>
-            <Text style={styles.sourceBody}>{chapter.content}</Text>
-          </View>
-        ) : null}
-      </ScrollView>
+          ) : null}
+        </ScrollView>
+      )}
     </SafeAreaView>
   );
 }
@@ -413,8 +580,6 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingHorizontal: spacing.xl,
     paddingVertical: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.surfaceBorder,
   },
   iconBtn: {
     width: 38,
@@ -429,15 +594,123 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   topBook: {
-    fontSize: 11.5,
+    fontSize: 11,
     fontWeight: '700',
     color: colors.blue,
     textTransform: 'uppercase',
   },
   topChapter: {
-    fontSize: 15,
+    fontSize: 14.5,
     fontWeight: '700',
     color: colors.textPrimary,
+  },
+  fontControls: {
+    flexDirection: 'row',
+    gap: 4,
+  },
+  fontBtn: {
+    paddingHorizontal: 8,
+    paddingVertical: 6,
+    borderRadius: 6,
+    backgroundColor: colors.surface,
+  },
+  fontBtnText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: colors.navy,
+  },
+  modeBar: {
+    paddingHorizontal: spacing.xl,
+    paddingBottom: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.surfaceBorder,
+  },
+  modeSwitch: {
+    flexDirection: 'row',
+    backgroundColor: colors.surface,
+    borderRadius: radii.sm,
+    padding: 4,
+    gap: 4,
+  },
+  modeBtn: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 9,
+    borderRadius: 6,
+  },
+  modeBtnActive: {
+    backgroundColor: colors.white,
+    shadowColor: '#032330',
+    shadowOpacity: 0.08,
+    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 1 },
+    elevation: 1,
+  },
+  modeText: {
+    fontSize: 13.5,
+    fontWeight: '600',
+    color: colors.textMuted,
+  },
+  modeTextActive: {
+    color: colors.navy,
+    fontWeight: '700',
+  },
+  readerContent: {
+    paddingHorizontal: spacing.xl,
+    paddingTop: 20,
+    paddingBottom: 42,
+  },
+  readerHeading: {
+    ...typography.h1,
+    marginBottom: 6,
+  },
+  readerMeta: {
+    ...typography.caption,
+    marginBottom: 16,
+  },
+  animateBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: colors.blueSoft,
+    borderRadius: radii.md,
+    padding: 12,
+    marginBottom: 22,
+  },
+  animateBannerIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: colors.brandGreen,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  animateBannerTitle: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: colors.navy,
+  },
+  animateBannerSub: {
+    fontSize: 12,
+    color: colors.textSecondary,
+  },
+  paragraphsWrap: {
+    gap: 16,
+    marginBottom: 28,
+  },
+  readerParagraph: {
+    color: colors.textPrimary,
+    fontFamily: 'Georgia',
+  },
+  chapterNavRow: {
+    flexDirection: 'row',
+    gap: 10,
+    paddingTop: 8,
+    borderTopWidth: 1,
+    borderTopColor: colors.surfaceBorder,
   },
   scrollContent: {
     paddingHorizontal: spacing.xl,
@@ -651,31 +924,5 @@ const styles = StyleSheet.create({
     fontSize: 14.5,
     fontWeight: '700',
     color: colors.textPrimary,
-  },
-  sourceToggle: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: colors.surface,
-    borderRadius: radii.sm,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-  },
-  sourceToggleText: {
-    fontSize: 13.5,
-    fontWeight: '700',
-    color: colors.navy,
-  },
-  sourceCard: {
-    backgroundColor: colors.surfaceCard,
-    borderRadius: radii.md,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: colors.surfaceBorder,
-  },
-  sourceBody: {
-    ...typography.body,
-    fontSize: 14,
-    lineHeight: 22,
   },
 });

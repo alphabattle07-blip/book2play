@@ -1,8 +1,42 @@
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+
+const execFileAsync = promisify(execFile);
+
+async function downloadTextWithFallback(url: string): Promise<string> {
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 12000);
+    const res = await fetch(url, {
+      signal: controller.signal,
+      headers: {
+        'User-Agent': 'Book2Play/1.0 (+https://github.com/alphabattle07-blip/book2play)',
+        Accept: 'text/plain,*/*',
+      },
+    });
+    clearTimeout(timer);
+    if (res.ok) {
+      const txt = await res.text();
+      if (txt && txt.length > 500) return txt;
+    }
+  } catch {
+    // Fall back to system curl (uses verified macOS/OS TLS trust store)
+  }
+
+  const { stdout } = await execFileAsync(
+    'curl',
+    ['-sSfL', '--max-time', '15', '-A', 'Book2Play/1.0', url],
+    { maxBuffer: 15 * 1024 * 1024 },
+  );
+  return stdout;
+}
+
 export interface PublicBookChapter {
   id: string;
   number: number;
   title: string;
   wordCount: number;
+  estimatedReadMinutes: number;
   estimatedPlayMinutes: number;
   preview: string;
   content: string;
@@ -11,6 +45,7 @@ export interface PublicBookChapter {
 export interface PublicBookSummary {
   id: string;
   gutenbergId?: number;
+  openLibraryKey?: string;
   title: string;
   author: string;
   category: string;
@@ -20,8 +55,9 @@ export interface PublicBookSummary {
   coverAccent: string;
   textColor: string;
   downloadCount?: number;
-  source: 'curated-public-domain' | 'project-gutenberg';
-  chapterCount: number;
+  source: 'curated-public-domain' | 'project-gutenberg' | 'open-library-catalog';
+  hasFullText: boolean;
+  chapterCount?: number;
   isFeatured?: boolean;
 }
 
@@ -55,214 +91,110 @@ const COVER_PALETTES: Array<{ bg: string; accent: string; text: string }> = [
 
 export const CURATED_PUBLIC_BOOKS: PublicBookDetail[] = [
   {
-    id: 'meditations',
+    id: 'gutenberg-2680',
     gutenbergId: 2680,
     title: 'Meditations',
     author: 'Marcus Aurelius',
     category: 'Philosophy',
     synopsis:
-      'Private reflections of the Roman Emperor on self-mastery, resilience, duty, and keeping calm amid chaos. Public domain (Project Gutenberg #2680).',
+      'Private reflections of the Roman Emperor on self-mastery, resilience, duty, and keeping calm amid chaos. Complete public-domain edition (Project Gutenberg #2680).',
+    coverUrl: 'https://www.gutenberg.org/cache/epub/2680/pg2680.cover.medium.jpg',
     coverBg: '#1D3557',
     coverAccent: '#A8DADC',
     textColor: '#FFFFFF',
     downloadCount: 94200,
-    source: 'curated-public-domain',
-    chapterCount: 3,
+    source: 'project-gutenberg',
+    hasFullText: true,
     isFeatured: true,
-    chapters: [
-      {
-        id: 'book-2-morning-mindset',
-        number: 1,
-        title: 'Book II: Preparing for Difficult People',
-        wordCount: 218,
-        estimatedPlayMinutes: 1,
-        preview:
-          'Begin the morning by saying to thyself, I shall meet with the busybody, the ungrateful, arrogant, deceitful...',
-        content: `Begin the morning by saying to yourself: today I shall meet with interference, ingratitude, insolence, disloyalty, ill-will, and selfishness — all of them due to the offenders' ignorance of what is good or evil. But I have long considered the nature of good and evil, and I know that the wrongdoer shares the same human nature and reason as I do. None of them can truly harm my character, for no one can implicate me in what is degrading. Nor can I be angry with my fellow human or hate them. We were born for cooperation, like feet, like hands, like eyelids, like the rows of the upper and lower teeth. To obstruct each other is unnatural; to feel anger and turn away is to act against cooperation. Remember how long you have postponed living deliberately, and how often the gods have given you opportunities you did not use. You have a finite span of time; if you do not use it to clear away the clouds from your mind, it will be gone, and you will be gone, and the chance will never return. Concentrate every minute on doing what is in front of you with precise and genuine seriousness, dignity, kindness, and freedom from distraction.`,
-      },
-      {
-        id: 'book-4-inner-citadel',
-        number: 2,
-        title: 'Book IV: The Inner Citadel',
-        wordCount: 192,
-        estimatedPlayMinutes: 1,
-        preview:
-          'People seek retreats for themselves in the country, by the sea, and in the hills — yet nowhere can a person find a quieter retreat than in their own mind.',
-        content: `People seek retreats for themselves in the country, by the sea, and in the hills, and you too are accustomed to desire such places. Yet this is altogether unphilosophical, for it is in your power whenever you choose to retire into yourself. Nowhere can a person find a quieter or more untroubled retreat than in their own soul, especially when it holds thoughts that bring instant peace the moment we look upon them. Constantly grant yourself this retreat and renew yourself. Let your principles be brief and fundamental: external things do not touch the soul; disturbance comes only from our own judgment within. Remove the judgment "I have been harmed," and the harm itself disappears. What stands in the way of our action can become the action itself; the impediment to action advances action. What stands in the way becomes the way.`,
-      },
-      {
-        id: 'book-5-rising-with-purpose',
-        number: 3,
-        title: 'Book V: Rising for Human Work',
-        wordCount: 185,
-        estimatedPlayMinutes: 1,
-        preview:
-          'At dawn, when you have trouble getting out of bed, tell yourself: I have to go to work — as a human being.',
-        content: `At dawn, when you have trouble getting out of bed, tell yourself: I have to go to work — as a human being. What do I have to complain of, if I am going to do what I was born for, the things I was brought into the world to do? Or is this what I was created for — to huddle under the blankets and stay warm? Look at the plants, the sparrows, the ants, the spiders, the bees, all doing their own tasks and putting the world in order as best they can. And you are unwilling to do the work of a human being? Do not waste time arguing about what a good person should be. Be one. Fill your mind with habits of generous thoughts, because the soul becomes dyed with the color of its thoughts.`,
-      },
-    ],
+    chapters: [],
   },
   {
-    id: 'art-of-war',
+    id: 'gutenberg-132',
     gutenbergId: 132,
     title: 'The Art of War',
     author: 'Sun Tzu',
     category: 'Strategy',
     synopsis:
-      'Timeless treatise on strategy, preparation, adaptability, and winning through clarity rather than brute force. Public domain (Project Gutenberg #132).',
+      'Timeless treatise on strategy, preparation, adaptability, and winning through clarity rather than brute force. Complete public-domain edition (Project Gutenberg #132).',
+    coverUrl: 'https://www.gutenberg.org/cache/epub/132/pg132.cover.medium.jpg',
     coverBg: '#8B1E1E',
     coverAccent: '#F4D03F',
     textColor: '#FFFFFF',
     downloadCount: 81400,
-    source: 'curated-public-domain',
-    chapterCount: 3,
+    source: 'project-gutenberg',
+    hasFullText: true,
     isFeatured: true,
-    chapters: [
-      {
-        id: 'chapter-1-laying-plans',
-        number: 1,
-        title: 'Chapter 1: Laying Plans',
-        wordCount: 196,
-        estimatedPlayMinutes: 1,
-        preview:
-          'The art of war is of vital importance. It is governed by five constant factors: Moral Law, Heaven, Earth, Commander, and Method.',
-        content: `Strategy is governed by five constant factors that must be weighed before taking action: Moral Purpose, Timing, Terrain, Leadership, and Discipline. Moral Purpose aligns the team so everyone moves with shared conviction. Timing accounts for changing seasons and conditions. Terrain measures distance, difficulty, and opportunity. Leadership stands for wisdom, sincerity, courage, and fairness. Discipline ensures clear organization and efficient use of resources. The wise strategist studies these five factors carefully; whoever understands them succeeds, and whoever ignores them fails. Therefore, before committing to any major contest, compare your preparation honestly. The leader who wins makes many calculations in the temple before the battle is ever fought; the leader who loses makes few calculations beforehand. Victory belongs to preparation long before the first move is seen.`,
-      },
-      {
-        id: 'chapter-3-attack-by-stratagem',
-        number: 2,
-        title: 'Chapter 3: Winning Without Fighting',
-        wordCount: 184,
-        estimatedPlayMinutes: 1,
-        preview:
-          'Supreme excellence consists of breaking the enemy resistance without fighting. Know yourself and know your opponent.',
-        content: `In practical strategy, the best achievement is to win intact rather than through destructive conflict. Fighting and conquering in every battle is not supreme excellence; supreme excellence consists in resolving resistance without needless battle. Therefore, the highest form of strategy is to prevent problems at their root, the next is to build strong alliances, and only last resort is direct confrontation. Remember this golden rule: if you know your opponent and know yourself, you need not fear the result of a hundred contests. If you know yourself but not your opponent, for every victory gained you will also suffer a defeat. If you know neither the opponent nor yourself, you will succumb in every contest.`,
-      },
-      {
-        id: 'chapter-6-weak-and-strong',
-        number: 3,
-        title: 'Chapter 6: Be Like Water',
-        wordCount: 176,
-        estimatedPlayMinutes: 1,
-        preview:
-          'Water shapes its course according to the nature of the ground over which it flows; the strategist adapts to changing circumstances.',
-        content: `Whoever arrives first on the field and prepares for the challenge is fresh; whoever rushes late into action arrives exhausted. The clever strategist guides the rhythm of events rather than reacting passively to others. Appear where you are least expected and focus your energy on the single most decisive point rather than spreading effort thinly everywhere. Water shapes its course according to the ground over which it flows; similarly, a wise thinker adapts tactics to the situation in front of them. Just as water retains no constant shape, there are no rigid permanent conditions in life or work. The person who can adapt and evolve with changing circumstances achieves mastery.`,
-      },
-    ],
+    chapters: [],
   },
   {
-    id: 'as-a-man-thinketh',
+    id: 'gutenberg-1232',
+    gutenbergId: 1232,
+    title: 'The Prince',
+    author: 'Niccolò Machiavelli',
+    category: 'Strategy',
+    synopsis:
+      'The foundational classic on political power, strategy, leadership, and human nature that inspired modern strategy books. Complete public-domain edition (Project Gutenberg #1232).',
+    coverUrl: 'https://www.gutenberg.org/cache/epub/1232/pg1232.cover.medium.jpg',
+    coverBg: '#4A192C',
+    coverAccent: '#F4D03F',
+    textColor: '#FFFFFF',
+    downloadCount: 72800,
+    source: 'project-gutenberg',
+    hasFullText: true,
+    isFeatured: true,
+    chapters: [],
+  },
+  {
+    id: 'gutenberg-4507',
     gutenbergId: 4507,
     title: 'As a Man Thinketh',
     author: 'James Allen',
     category: 'Self-Growth',
     synopsis:
-      'Classic guide to how daily thought patterns quietly shape character, habits, circumstances, and personal serenity. Public domain (Project Gutenberg #4507).',
+      'Classic guide to how daily thought patterns quietly shape character, habits, circumstances, and serenity. Complete public-domain edition (Project Gutenberg #4507).',
+    coverUrl: 'https://www.gutenberg.org/cache/epub/4507/pg4507.cover.medium.jpg',
     coverBg: '#1E6B4F',
     coverAccent: '#2CE080',
     textColor: '#FFFFFF',
     downloadCount: 53100,
-    source: 'curated-public-domain',
-    chapterCount: 2,
+    source: 'project-gutenberg',
+    hasFullText: true,
     isFeatured: true,
-    chapters: [
-      {
-        id: 'chapter-1-thought-and-character',
-        number: 1,
-        title: 'Thought and Character',
-        wordCount: 182,
-        estimatedPlayMinutes: 1,
-        preview:
-          'A person is literally what they think, their character being the complete sum of all their thoughts.',
-        content: `A person is literally what they think, their character being the complete sum of all their thoughts. Just as a plant springs from, and could not exist without, the seed, every act springs from the hidden seeds of thought. This applies equally to spontaneous habits and deliberate decisions. Act is the blossom of thought, and joy or suffering are its fruits. A person's mind may be likened to a garden, which may be intelligently cultivated or allowed to run wild; whether cultivated or neglected, it must and will bring forth. If no useful seeds are planted in it, then an abundance of useless weed-seeds will fall there and reproduce their kind. By weeding out useless and impure thoughts and cultivating useful, disciplined thoughts, a person becomes the master gardener of their own soul and the director of their life.`,
-      },
-      {
-        id: 'chapter-2-thought-and-purpose',
-        number: 2,
-        title: 'Thought and Purpose',
-        wordCount: 175,
-        estimatedPlayMinutes: 1,
-        preview:
-          'Until thought is linked with purpose there is no intelligent accomplishment. Choose a clear central aim.',
-        content: `Until thought is linked with purpose there is no intelligent accomplishment. With the majority, the bark of thought is allowed to drift upon the ocean of life. Aimlessness is a vice, and drifting leads straight onto the rocks of frustration. Those who have no central purpose in their life fall an easy prey to petty worries, fears, and self-pity. A person should conceive of a legitimate purpose in their heart and set out to accomplish it. Make this purpose the centralizing point of your thoughts. Even if you fail repeatedly at first, the strength of character gained along the way becomes the measure of your true success, forming a new starting point for future power and triumph.`,
-      },
-    ],
+    chapters: [],
   },
   {
-    id: 'phaedo',
+    id: 'gutenberg-1658',
     gutenbergId: 1658,
     title: 'Phaedo',
     author: 'Plato',
     category: 'Philosophy',
     synopsis:
-      'Socrates’ final philosophical dialogue on courage, reason, curiosity, and examining life with clarity. Public domain (Project Gutenberg #1658).',
+      'Socrates’ final philosophical dialogue on courage, reason, curiosity, and examining life with clarity. Complete public-domain edition (Project Gutenberg #1658).',
+    coverUrl: 'https://www.gutenberg.org/cache/epub/1658/pg1658.cover.medium.jpg',
     coverBg: '#726E47',
     coverAccent: '#E6E4D5',
     textColor: '#FFFFFF',
     downloadCount: 38900,
-    source: 'curated-public-domain',
-    chapterCount: 2,
-    isFeatured: false,
-    chapters: [
-      {
-        id: 'chapter-1-examining-ideas',
-        number: 1,
-        title: 'The Courage to Question',
-        wordCount: 174,
-        estimatedPlayMinutes: 1,
-        preview:
-          'Socrates warns his friends against becoming haters of reason when an argument turns out to be harder than expected.',
-        content: `In his final conversation with his friends, Socrates offers a timeless warning: beware of becoming a "misologist" — a hater of reasoned inquiry. People often fall into distrusting reason the same way they fall into distrusting people: they trust someone completely without testing them, get disappointed, and then declare everyone untrustworthy. In the same way, when an argument we loved turns out to be flawed, it is tempting to blame reason itself instead of admitting our own lack of skill. Socrates urges his friends not to give up on truth when thinking gets difficult. Keep questioning, test every hypothesis honestly, and care far more about discovering what is true than about winning a debate.`,
-      },
-      {
-        id: 'chapter-2-method-of-hypothesis',
-        number: 2,
-        title: 'Testing Hypotheses',
-        wordCount: 168,
-        estimatedPlayMinutes: 1,
-        preview:
-          'Choose the strongest principle you can find, test what agrees with it, and refine it whenever evidence challenges it.',
-        content: `Socrates explains a simple method for clear thinking that still powers modern science today. Whenever you face a complex question, do not stare blindly at raw confusion. Instead, lay down the strongest principle — or hypothesis — you can currently justify. Examine everything that logically follows from that principle: whatever agrees with it, treat as consistent; whatever contradicts it, investigate closely. If someone challenges your starting principle, do not panic or defend it blindly; step back, test a higher principle until you find one solid enough to stand on, and keep separating clear reasoning from noisy assumptions.`,
-      },
-    ],
+    source: 'project-gutenberg',
+    hasFullText: true,
+    chapters: [],
   },
   {
-    id: 'science-of-getting-rich',
+    id: 'gutenberg-59844',
     gutenbergId: 59844,
     title: 'The Science of Getting Rich',
     author: 'Wallace D. Wattles',
     category: 'Finance',
     synopsis:
-      'Public-domain classic on creating value over competing, focused gratitude, and efficient daily action. Public domain (Project Gutenberg #59844).',
+      'Complete public-domain classic on creating value over competing, focused gratitude, and efficient daily action (Project Gutenberg #59844).',
+    coverUrl: 'https://www.gutenberg.org/cache/epub/59844/pg59844.cover.medium.jpg',
     coverBg: '#4A235A',
     coverAccent: '#A9DFBF',
     textColor: '#FFFFFF',
     downloadCount: 44700,
-    source: 'curated-public-domain',
-    chapterCount: 2,
-    isFeatured: false,
-    chapters: [
-      {
-        id: 'chapter-1-create-not-compete',
-        number: 1,
-        title: 'Create Value Instead of Competing',
-        wordCount: 172,
-        estimatedPlayMinutes: 1,
-        preview:
-          'Shift from a competitive mindset to a creative mindset: give every person more in use value than you take in cash value.',
-        content: `Lasting prosperity does not come from taking something away from someone else; it comes from moving out of the competitive mind and into the creative mind. When you only compete for a fixed slice of a pie, fear and scarcity dominate your choices. When you create new value — solving real problems, serving people better, and making life easier for others — you expand the pie for everyone. Follow one practical rule in every exchange: give every person more in use value than you receive in cash value. Every transaction then leaves the world richer than you found it.`,
-      },
-      {
-        id: 'chapter-2-efficient-action',
-        number: 2,
-        title: 'Efficient Daily Action',
-        wordCount: 169,
-        estimatedPlayMinutes: 1,
-        preview:
-          'Vision without action is a daydream. Do all that can be done today, and do each single act efficiently.',
-        content: `Clear vision alone is not enough; vision must be joined with purposeful action today. You cannot act in the past, and you cannot act in the future — you can only act right now, in your present environment. Do not put off small tasks waiting for ideal conditions, and do not overwork yourself trying to do tomorrow's work today. Focus on doing every single act of today with full attention, skill, and purpose. Success is not built from frantic busyness; it is built from stacking efficient, well-crafted actions day after day.`,
-      },
-    ],
+    source: 'project-gutenberg',
+    hasFullText: true,
+    chapters: [],
   },
   {
     id: 'atomic-habits',
@@ -270,12 +202,13 @@ export const CURATED_PUBLIC_BOOKS: PublicBookDetail[] = [
     author: 'James Clear (Sample Summary)',
     category: 'Habits',
     synopsis:
-      'Included PoC demo chapter illustrating the 1% compound effect, the Plateau of Latent Potential, and daily systems.',
+      'Included PoC demo chapter illustrating the 1% compound effect, the Plateau of Latent Potential, and building repeatable daily systems.',
     coverBg: '#C8A951',
     coverAccent: '#FFFFFF',
     textColor: '#1E1A11',
     downloadCount: 120000,
     source: 'curated-public-domain',
+    hasFullText: true,
     chapterCount: 1,
     isFeatured: true,
     chapters: [
@@ -284,6 +217,7 @@ export const CURATED_PUBLIC_BOOKS: PublicBookDetail[] = [
         number: 1,
         title: 'The Surprising Power of Atomic Habits',
         wordCount: 194,
+        estimatedReadMinutes: 1,
         estimatedPlayMinutes: 1,
         preview:
           'In 2003, British Cycling believed in "the aggregation of marginal gains" — searching for a tiny 1% improvement in everything...',
@@ -304,7 +238,6 @@ function paletteForId(num: number) {
 function formatGutenbergAuthor(authors: GutendexAuthor[]): string {
   if (!authors || authors.length === 0) return 'Unknown Author';
   const raw = authors[0].name || 'Unknown Author';
-  // Gutendex often formats "Aurelius, Marcus" -> "Marcus Aurelius"
   if (raw.includes(',')) {
     const [last, first] = raw.split(',').map((s) => s.trim());
     return first ? `${first} ${last}` : last;
@@ -334,55 +267,70 @@ function mapGutendexSummary(book: GutendexBook): PublicBookSummary {
     author: formatGutenbergAuthor(book.authors),
     category: pickCategory(book),
     synopsis: subjectText
-      ? `${subjectText}. Free public-domain edition from Project Gutenberg (#${book.id}).`
-      : `Free public-domain book from Project Gutenberg (#${book.id}).`,
+      ? `${subjectText}. Free full-text public-domain book from Project Gutenberg (#${book.id}).`
+      : `Free full-text public-domain book from Project Gutenberg (#${book.id}).`,
     coverUrl,
     coverBg: palette.bg,
     coverAccent: palette.accent,
     textColor: palette.text,
     downloadCount: book.download_count,
     source: 'project-gutenberg',
-    chapterCount: 5,
+    hasFullText: true,
   };
 }
 
 function stripGutenbergBoilerplate(rawText: string): string {
-  const normalized = rawText.replace(/\r\n/g, '\n');
+  const normalized = rawText.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
   const startMatch = normalized.match(/\*\*\*\s*START OF (?:THE|THIS) PROJECT GUTENBERG EBOOK[^\n]*\*\*\*/i);
   const endMatch = normalized.match(/\*\*\*\s*END OF (?:THE|THIS) PROJECT GUTENBERG EBOOK[^\n]*\*\*\*/i);
-  const startIdx = startMatch && startMatch.index !== undefined ? startMatch.index + startMatch[0].length : 0;
+  const startIdx =
+    startMatch && startMatch.index !== undefined ? startMatch.index + startMatch[0].length : 0;
   const endIdx = endMatch && endMatch.index !== undefined ? endMatch.index : normalized.length;
   return normalized.slice(startIdx, endIdx).trim();
 }
 
-function parsePlainTextIntoChapters(rawText: string, maxChapters = 10): PublicBookChapter[] {
-  const clean = stripGutenbergBoilerplate(rawText);
-  const headingRegex = /^(?:CHAPTER|BOOK|PART|SECTION)\s+(?:[IVXLCDM]+|\d+)(?:[.:—\-\s][^\n]{0,80})?$/gim;
-  const matches = Array.from(clean.matchAll(headingRegex));
+function cleanParagraphText(text: string): string {
+  // Reflow hard-wrapped Gutenberg 72-column lines into smooth readable paragraphs
+  return text
+    .split(/\n{2,}/)
+    .map((para) => para.replace(/\n/g, ' ').replace(/\s+/g, ' ').trim())
+    .filter((p) => p.length > 0)
+    .join('\n\n');
+}
 
+export function parsePlainTextIntoChapters(rawText: string, maxChapters = 40): PublicBookChapter[] {
+  const clean = stripGutenbergBoilerplate(rawText);
+
+  // Match CHAPTER I / CHAPTER 1 / BOOK ONE / THE FIRST BOOK / PART I / LETTER I / I. Title
+  const headingRegex =
+    /^(?:(?:CHAPTER|BOOK|PART|SECTION|LETTER|ESSAY|ACT)\s+(?:[IVXLCDM]+|\d+|ONE|TWO|THREE|FOUR|FIVE|SIX|SEVEN|EIGHT|NINE|TEN|ELEVEN|TWELVE|FIRST|SECOND|THIRD|FOURTH|FIFTH|SIXTH|SEVENTH|EIGHTH|NINTH|TENTH)(?:[.:—\-\s][^\n]{0,90})?|(?:THE\s+)?(?:FIRST|SECOND|THIRD|FOURTH|FIFTH|SIXTH|SEVENTH|EIGHTH|NINTH|TENTH|ELEVENTH|TWELFTH)\s+(?:BOOK|CHAPTER|PART)(?:[.:—\-\s][^\n]{0,80})?|[IVXLCDM]{1,6}\.\s+[A-Z][^\n]{2,80})$/gim;
+
+  const allMatches = Array.from(clean.matchAll(headingRegex));
   const chapters: PublicBookChapter[] = [];
 
-  if (matches.length >= 2) {
-    for (let i = 0; i < matches.length && chapters.length < maxChapters; i++) {
-      const m = matches[i];
+  if (allMatches.length >= 2) {
+    for (let i = 0; i < allMatches.length && chapters.length < maxChapters; i++) {
+      const m = allMatches[i];
       const start = m.index ?? 0;
-      const end = i + 1 < matches.length ? (matches[i + 1].index ?? clean.length) : clean.length;
+      const end = i + 1 < allMatches.length ? (allMatches[i + 1].index ?? clean.length) : clean.length;
       const heading = m[0].trim().replace(/\s+/g, ' ');
-      const body = clean.slice(start + m[0].length, end).trim().replace(/\n{3,}/g, '\n\n');
+      const rawBody = clean.slice(start + m[0].length, end).trim();
+      const body = cleanParagraphText(rawBody);
       const words = body.split(/\s+/).filter(Boolean);
-      if (words.length < 80) continue;
 
-      // Trim chapter content to ~900 words max so AI analysis stays fast & focused
-      const trimmedText = words.slice(0, 900).join(' ');
+      // Skip Table of Contents lines (very short entries right next to each other)
+      if (words.length < 90) continue;
+
       const num = chapters.length + 1;
       chapters.push({
         id: `ch-${num}`,
         number: num,
         title: heading,
         wordCount: words.length,
+        estimatedReadMinutes: Math.max(1, Math.round(words.length / 220)),
         estimatedPlayMinutes: 1,
-        preview: trimmedText.slice(0, 150) + '...',
-        content: trimmedText,
+        preview: body.slice(0, 165).replace(/\n/g, ' ') + '...',
+        content: body,
       });
     }
   }
@@ -391,42 +339,160 @@ function parsePlainTextIntoChapters(rawText: string, maxChapters = 10): PublicBo
     return chapters;
   }
 
-  // Fallback: chunk into clean ~500-word learning chapters
-  const allWords = clean.split(/\s+/).filter(Boolean);
-  const chunkSize = 500;
-  const totalChunks = Math.min(maxChapters, Math.max(1, Math.ceil(allWords.length / chunkSize)));
-  for (let i = 0; i < totalChunks; i++) {
-    const slice = allWords.slice(i * chunkSize, (i + 1) * chunkSize).join(' ');
-    if (slice.length < 60) continue;
-    const num = i + 1;
+  // Clean fallback: split book into readable ~900-word sections preserving full text
+  const paragraphs = cleanParagraphText(clean).split('\n\n');
+  let buffer: string[] = [];
+  let bufferWords = 0;
+
+  for (const para of paragraphs) {
+    const wc = para.split(/\s+/).filter(Boolean).length;
+    buffer.push(para);
+    bufferWords += wc;
+
+    if (bufferWords >= 900 && chapters.length < maxChapters) {
+      const body = buffer.join('\n\n');
+      const num = chapters.length + 1;
+      chapters.push({
+        id: `part-${num}`,
+        number: num,
+        title: `Chapter ${num}`,
+        wordCount: bufferWords,
+        estimatedReadMinutes: Math.max(1, Math.round(bufferWords / 220)),
+        estimatedPlayMinutes: 1,
+        preview: body.slice(0, 165).replace(/\n/g, ' ') + '...',
+        content: body,
+      });
+      buffer = [];
+      bufferWords = 0;
+    }
+  }
+
+  if (bufferWords >= 60 && chapters.length < maxChapters) {
+    const body = buffer.join('\n\n');
+    const num = chapters.length + 1;
     chapters.push({
       id: `part-${num}`,
       number: num,
-      title: `Part ${num}`,
-      wordCount: slice.split(/\s+/).length,
+      title: `Chapter ${num}`,
+      wordCount: bufferWords,
+      estimatedReadMinutes: Math.max(1, Math.round(bufferWords / 220)),
       estimatedPlayMinutes: 1,
-      preview: slice.slice(0, 150) + '...',
-      content: slice,
+      preview: body.slice(0, 165).replace(/\n/g, ' ') + '...',
+      content: body,
     });
   }
 
   return chapters;
 }
 
+async function searchOpenLibraryCatalog(query: string): Promise<PublicBookSummary[]> {
+  try {
+    const qs = new URLSearchParams({ q: query, limit: '10' });
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10000);
+    const res = await fetch(`https://openlibrary.org/search.json?${qs.toString()}`, {
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+    if (!res.ok) return [];
+
+    const data = (await res.json()) as { docs?: any[] };
+    return (data.docs || []).slice(0, 10).map((doc, idx) => {
+      const pal = paletteForId(idx + (doc.cover_i || 7));
+      const keySlug = String(doc.key || `ol-${idx}`).replace(/^\/works\//, '');
+      const coverUrl = doc.cover_i
+        ? `https://covers.openlibrary.org/b/id/${doc.cover_i}-M.jpg`
+        : undefined;
+      return {
+        id: `openlibrary-${keySlug}`,
+        openLibraryKey: doc.key,
+        title: doc.title || 'Untitled',
+        author: doc.author_name?.[0] || 'Unknown Author',
+        category: doc.subject?.[0] || 'Modern Catalog',
+        synopsis: `Copyrighted / modern title (${doc.first_publish_year || 'Modern edition'}). Full text is not in the public domain — open to paste your own chapter notes and generate a 60–90s animated play.`,
+        coverUrl,
+        coverBg: pal.bg,
+        coverAccent: pal.accent,
+        textColor: pal.text,
+        source: 'open-library-catalog',
+        hasFullText: false,
+      };
+    });
+  } catch {
+    return [];
+  }
+}
+
 export async function searchPublicBooks(params: {
   search?: string;
   topic?: string;
   page?: number;
-}): Promise<{ books: PublicBookSummary[]; source: 'live-gutendex' | 'curated-fallback' }> {
+}): Promise<{
+  books: PublicBookSummary[];
+  totalCount: number;
+  page: number;
+  hasMore: boolean;
+  source: 'live-gutendex' | 'live-open-library' | 'curated-fallback';
+}> {
   const search = (params.search || '').trim();
   const topic = (params.topic || '').trim();
   const page = params.page && params.page > 0 ? params.page : 1;
 
-  // Return curated classics first when browsing page 1 without a search query
-  const curatedSummaries: PublicBookSummary[] = CURATED_PUBLIC_BOOKS.map(({ chapters, ...summary }) => ({
-    ...summary,
-    chapterCount: chapters.length,
-  }));
+  const curatedSummaries: PublicBookSummary[] = CURATED_PUBLIC_BOOKS.map(
+    ({ chapters, ...summary }) => ({
+      ...summary,
+      chapterCount: chapters.length > 0 ? chapters.length : undefined,
+    }),
+  );
+
+  // When user submits a search query, run Gutendex (public domain) AND Open Library (modern titles) in parallel!
+  if (search && page === 1) {
+    const [gutenResult, olResult] = await Promise.allSettled([
+      (async () => {
+        const qs = new URLSearchParams({ languages: 'en', page: '1', search });
+        if (topic && topic.toLowerCase() !== 'all') qs.set('topic', topic);
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 7000);
+        const res = await fetch(`https://gutendex.com/books/?${qs.toString()}`, {
+          signal: controller.signal,
+        });
+        clearTimeout(timeout);
+        if (!res.ok) throw new Error(`Gutendex HTTP ${res.status}`);
+        return (await res.json()) as {
+          count?: number;
+          next?: string | null;
+          results?: GutendexBook[];
+        };
+      })(),
+      searchOpenLibraryCatalog(search),
+    ]);
+
+    const gutenData = gutenResult.status === 'fulfilled' ? gutenResult.value : null;
+    const remotePublic = (gutenData?.results || [])
+      .filter((b) =>
+        Boolean(
+          b.formats?.['text/plain; charset=utf-8'] ||
+            b.formats?.['text/plain; charset=us-ascii'] ||
+            b.formats?.['text/plain'],
+        ),
+      )
+      .map(mapGutendexSummary);
+
+    const openLibBooks = olResult.status === 'fulfilled' ? olResult.value : [];
+    const seenTitles = new Set(remotePublic.map((b) => b.title.toLowerCase()));
+    const merged = [
+      ...remotePublic,
+      ...openLibBooks.filter((b) => !seenTitles.has(b.title.toLowerCase())),
+    ];
+
+    return {
+      books: merged,
+      totalCount: (gutenData?.count || 0) + openLibBooks.length,
+      page: 1,
+      hasMore: Boolean(gutenData?.next),
+      source: remotePublic.length > 0 ? 'live-gutendex' : 'live-open-library',
+    };
+  }
 
   try {
     const qs = new URLSearchParams({ languages: 'en', page: String(page) });
@@ -434,7 +500,7 @@ export async function searchPublicBooks(params: {
     if (topic && topic.toLowerCase() !== 'all') qs.set('topic', topic);
 
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 7000);
+    const timeout = setTimeout(() => controller.abort(), 8000);
     const res = await fetch(`https://gutendex.com/books/?${qs.toString()}`, {
       signal: controller.signal,
     });
@@ -444,27 +510,57 @@ export async function searchPublicBooks(params: {
       throw new Error(`Gutendex returned HTTP ${res.status}`);
     }
 
-    const data = (await res.json()) as { results?: GutendexBook[] };
+    const data = (await res.json()) as {
+      count?: number;
+      next?: string | null;
+      results?: GutendexBook[];
+    };
+
     const remoteBooks = (data.results || [])
-      .filter((b) => Boolean(b.formats?.['text/plain; charset=us-ascii'] || b.formats?.['text/plain; charset=utf-8'] || b.formats?.['text/plain']))
-      .slice(0, 18)
+      .filter((b) =>
+        Boolean(
+          b.formats?.['text/plain; charset=utf-8'] ||
+            b.formats?.['text/plain; charset=us-ascii'] ||
+            b.formats?.['text/plain'],
+        ),
+      )
       .map(mapGutendexSummary);
 
+    // If user searched for a modern copyrighted title (e.g. "48 Laws of Power") not in Project Gutenberg,
+    // also search Open Library so they find it and can paste chapter notes to animate!
+    if (search && remoteBooks.length === 0 && page === 1) {
+      const openLibResults = await searchOpenLibraryCatalog(search);
+      return {
+        books: openLibResults,
+        totalCount: openLibResults.length,
+        page,
+        hasMore: false,
+        source: 'live-open-library',
+      };
+    }
+
     if (!search && !topic && page === 1) {
-      const curatedGutenbergIds = new Set(CURATED_PUBLIC_BOOKS.map((b) => b.gutenbergId).filter(Boolean));
+      const curatedGutenbergIds = new Set(
+        CURATED_PUBLIC_BOOKS.map((b) => b.gutenbergId).filter(Boolean),
+      );
       const dedupedRemote = remoteBooks.filter((b) => !curatedGutenbergIds.has(b.gutenbergId));
       return {
         books: [...curatedSummaries, ...dedupedRemote],
+        totalCount: data.count || remoteBooks.length,
+        page,
+        hasMore: Boolean(data.next),
         source: 'live-gutendex',
       };
     }
 
     return {
       books: remoteBooks,
+      totalCount: data.count || remoteBooks.length,
+      page,
+      hasMore: Boolean(data.next),
       source: 'live-gutendex',
     };
-  } catch (err) {
-    // Graceful offline fallback to curated public-domain classics
+  } catch {
     const lowerSearch = search.toLowerCase();
     const lowerTopic = topic.toLowerCase();
     const filtered = curatedSummaries.filter((b) => {
@@ -480,57 +576,111 @@ export async function searchPublicBooks(params: {
 
     return {
       books: filtered,
+      totalCount: filtered.length,
+      page: 1,
+      hasMore: false,
       source: 'curated-fallback',
     };
   }
 }
 
 export async function getPublicBookDetail(bookId: string): Promise<PublicBookDetail | null> {
-  // 1. Check curated public-domain books first
-  const curated = CURATED_PUBLIC_BOOKS.find((b) => b.id === bookId);
-  if (curated) {
-    return curated;
-  }
-
-  // 2. Check cached Gutenberg detail
   if (gutenbergBookCache.has(bookId)) {
     return gutenbergBookCache.get(bookId)!;
   }
 
-  // 3. Fetch live from Gutendex + Project Gutenberg plain text
+  // Curated local non-Gutenberg demo (e.g. atomic-habits)
+  const curated = CURATED_PUBLIC_BOOKS.find((b) => b.id === bookId && !b.gutenbergId);
+  if (curated) {
+    return curated;
+  }
+
+  // Handle legacy curated slugs -> Gutenberg IDs
+  const legacyMap: Record<string, number> = {
+    meditations: 2680,
+    'art-of-war': 132,
+    'as-a-man-thinketh': 4507,
+    phaedo: 1658,
+    'science-of-getting-rich': 59844,
+    'the-prince': 1232,
+  };
+
   const match = bookId.match(/^gutenberg-(\d+)$/);
-  if (!match) {
+  const gutenbergId = match ? Number(match[1]) : legacyMap[bookId];
+  if (!gutenbergId) {
     return null;
   }
 
-  const gutenbergId = Number(match[1]);
-  const metaRes = await fetch(`https://gutendex.com/books/${gutenbergId}/`);
-  if (!metaRes.ok) {
-    return null;
+  // Fetch metadata (with fast 4s timeout) + direct CDN plain text in parallel
+  const curatedMeta = CURATED_PUBLIC_BOOKS.find((b) => b.gutenbergId === gutenbergId);
+  let summary: PublicBookSummary | null = curatedMeta
+    ? { ...curatedMeta }
+    : null;
+  let preferredTextUrl: string | undefined;
+
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 4500);
+    const metaRes = await fetch(`https://gutendex.com/books/${gutenbergId}/`, {
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+    if (metaRes.ok) {
+      const meta = (await metaRes.json()) as GutendexBook;
+      summary = mapGutendexSummary(meta);
+      preferredTextUrl =
+        meta.formats?.['text/plain; charset=utf-8'] ||
+        meta.formats?.['text/plain; charset=us-ascii'] ||
+        meta.formats?.['text/plain'];
+    }
+  } catch {
+    // Proceed directly to Gutenberg CDN text download
   }
 
-  const meta = (await metaRes.json()) as GutendexBook;
-  const summary = mapGutendexSummary(meta);
+  const candidateUrls = [
+    preferredTextUrl,
+    `https://www.gutenberg.org/cache/epub/${gutenbergId}/pg${gutenbergId}.txt`,
+    `https://www.gutenberg.org/ebooks/${gutenbergId}.txt.utf-8`,
+    `https://www.gutenberg.org/files/${gutenbergId}/${gutenbergId}-0.txt`,
+  ].filter(Boolean) as string[];
 
-  const textUrl =
-    meta.formats?.['text/plain; charset=utf-8'] ||
-    meta.formats?.['text/plain; charset=us-ascii'] ||
-    meta.formats?.['text/plain'];
-
-  if (!textUrl) {
-    throw new Error(`No plain-text format available for Project Gutenberg book #${gutenbergId}`);
+  let rawText = '';
+  for (const url of candidateUrls) {
+    try {
+      const downloaded = await downloadTextWithFallback(url);
+      if (downloaded && downloaded.length > 500) {
+        rawText = downloaded;
+        break;
+      }
+    } catch {
+      continue;
+    }
   }
 
-  const txtRes = await fetch(textUrl);
-  if (!txtRes.ok) {
-    throw new Error(`Unable to download book text from Project Gutenberg (${txtRes.status})`);
+  if (!rawText) {
+    throw new Error(`Unable to download full text from Project Gutenberg (#${gutenbergId})`);
   }
 
-  const rawText = await txtRes.text();
-  const chapters = parsePlainTextIntoChapters(rawText, 10);
+  const chapters = parsePlainTextIntoChapters(rawText, 40);
+  const palette = paletteForId(gutenbergId);
+  const fallbackSummary: PublicBookSummary = summary || {
+    id: bookId,
+    gutenbergId,
+    title: `Project Gutenberg Book #${gutenbergId}`,
+    author: 'Public Domain Author',
+    category: 'Classics',
+    synopsis: `Free full-text public-domain book from Project Gutenberg (#${gutenbergId}).`,
+    coverUrl: `https://www.gutenberg.org/cache/epub/${gutenbergId}/pg${gutenbergId}.cover.medium.jpg`,
+    coverBg: palette.bg,
+    coverAccent: palette.accent,
+    textColor: palette.text,
+    source: 'project-gutenberg',
+    hasFullText: true,
+  };
 
   const detail: PublicBookDetail = {
-    ...summary,
+    ...fallbackSummary,
+    id: bookId,
     chapterCount: chapters.length,
     chapters,
   };

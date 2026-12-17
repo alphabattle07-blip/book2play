@@ -5,6 +5,7 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -22,6 +23,8 @@ export default function BookDetailScreen() {
   const { savedBookIds, toggleSaveBook, generatedPlays } = useOnboarding();
   const [book, setBook] = useState<LibraryBook | null>(null);
   const [loading, setLoading] = useState(true);
+  const [customTitle, setCustomTitle] = useState('Chapter 1 Notes');
+  const [customNotes, setCustomNotes] = useState('');
 
   useEffect(() => {
     let mounted = true;
@@ -45,7 +48,9 @@ export default function BookDetailScreen() {
       <SafeAreaView style={styles.safe}>
         <View style={styles.center}>
           <ActivityIndicator size="small" color={colors.blue} />
-          <Text style={styles.loadingText}>Loading book &amp; parsing chapters...</Text>
+          <Text style={styles.loadingText}>
+            Downloading full public-domain text &amp; parsing chapters...
+          </Text>
         </View>
       </SafeAreaView>
     );
@@ -55,7 +60,10 @@ export default function BookDetailScreen() {
     return (
       <SafeAreaView style={styles.safe}>
         <View style={styles.center}>
-          <Text style={styles.errorTitle}>Book not found</Text>
+          <Text style={styles.errorTitle}>Unable to load this book</Text>
+          <Text style={styles.loadingText}>
+            Check your internet connection and try again.
+          </Text>
           <PrimaryButton label="Go Back" variant="secondary" onPress={() => router.back()} />
         </View>
       </SafeAreaView>
@@ -65,8 +73,22 @@ export default function BookDetailScreen() {
   const isSaved = savedBookIds.includes(book.id);
   const chapters = book.chapters || [];
 
+  const handleAnimateCustomNotes = () => {
+    if (customNotes.trim().length < 30) return;
+    router.push({
+      pathname: '/chapter/[bookId]/[chapterId]',
+      params: {
+        bookId: book.id,
+        chapterId: 'custom-notes',
+        customTitle: customTitle.trim() || 'Chapter Excerpt',
+        customContent: customNotes.trim(),
+        mode: 'play',
+      },
+    });
+  };
+
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
+    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
       <View style={styles.topNav}>
         <Pressable onPress={() => router.back()} style={styles.iconBtn} hitSlop={8}>
           <Feather name="arrow-left" size={20} color={colors.navy} />
@@ -98,74 +120,147 @@ export default function BookDetailScreen() {
             <Text style={styles.bookAuthor}>{book.author}</Text>
             <Text style={styles.bookSource}>
               {book.gutenbergId
-                ? `Free Public Domain • Gutenberg #${book.gutenbergId}`
-                : 'Free Public Library Edition'}
+                ? `Free Full-Text Public Domain • Gutenberg #${book.gutenbergId}`
+                : book.hasFullText
+                  ? 'Full-Text Demo Edition'
+                  : 'Copyrighted Title (Open Library)'}
             </Text>
           </View>
         </View>
 
         <Text style={styles.synopsis}>{book.synopsis}</Text>
 
-        {chapters.length > 0 ? (
-          <View style={styles.ctaRow}>
+        {/* Full-text public-domain book: Read or Play Chapter 1 CTAs + All Real Chapters */}
+        {book.hasFullText && chapters.length > 0 ? (
+          <>
+            <View style={styles.dualCtaRow}>
+              <View style={{ flex: 1 }}>
+                <PrimaryButton
+                  label="Read Ch. 1"
+                  variant="secondary"
+                  leftIcon={<Feather name="book-open" size={15} color={colors.navy} />}
+                  onPress={() =>
+                    router.push({
+                      pathname: '/chapter/[bookId]/[chapterId]',
+                      params: { bookId: book.id, chapterId: chapters[0].id, mode: 'read' },
+                    })
+                  }
+                />
+              </View>
+              <View style={{ flex: 1 }}>
+                <PrimaryButton
+                  label="Animate Ch. 1"
+                  variant="primary"
+                  leftIcon={<Feather name="play" size={15} color={colors.navy} />}
+                  onPress={() =>
+                    router.push({
+                      pathname: '/chapter/[bookId]/[chapterId]',
+                      params: { bookId: book.id, chapterId: chapters[0].id, mode: 'play' },
+                    })
+                  }
+                />
+              </View>
+            </View>
+
+            <View style={styles.sectionHeader}>
+              <Text style={styles.sectionTitle}>{`All Chapters (${chapters.length})`}</Text>
+              <Text style={styles.sectionHint}>Read full text or animate</Text>
+            </View>
+
+            <View style={styles.chapterList}>
+              {chapters.map((chapter) => {
+                const playKey = `${book.id}:${chapter.id}`;
+                const hasPlay = Boolean(generatedPlays[playKey]);
+                return (
+                  <Pressable
+                    key={chapter.id}
+                    onPress={() =>
+                      router.push({
+                        pathname: '/chapter/[bookId]/[chapterId]',
+                        params: { bookId: book.id, chapterId: chapter.id, mode: 'read' },
+                      })
+                    }
+                    style={({ pressed }) => [styles.chapterCard, pressed && styles.pressed]}
+                  >
+                    <View style={styles.chapterNumBadge}>
+                      <Text style={styles.chapterNumText}>{chapter.number}</Text>
+                    </View>
+                    <View style={styles.chapterBody}>
+                      <Text style={styles.chapterTitle} numberOfLines={2}>
+                        {chapter.title}
+                      </Text>
+                      <Text style={styles.chapterPreview} numberOfLines={2}>
+                        {chapter.preview}
+                      </Text>
+                      <View style={styles.chapterMetaRow}>
+                        <Feather
+                          name={hasPlay ? 'check-circle' : 'book-open'}
+                          size={12}
+                          color={hasPlay ? '#15803D' : colors.blue}
+                        />
+                        <Text
+                          style={[
+                            styles.chapterMetaText,
+                            hasPlay && { color: '#15803D', fontWeight: '700' },
+                          ]}
+                        >
+                          {hasPlay
+                            ? `Play ready • ${chapter.wordCount.toLocaleString()} words`
+                            : `${chapter.wordCount.toLocaleString()} words • ${chapter.estimatedReadMinutes} min read • 1 min play`}
+                        </Text>
+                      </View>
+                    </View>
+                    <Pressable
+                      onPress={() =>
+                        router.push({
+                          pathname: '/chapter/[bookId]/[chapterId]',
+                          params: { bookId: book.id, chapterId: chapter.id, mode: 'play' },
+                        })
+                      }
+                      style={styles.playPillBtn}
+                      hitSlop={6}
+                    >
+                      <Feather name="play" size={14} color={colors.navy} />
+                    </Pressable>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </>
+        ) : (
+          /* Modern copyrighted title (Open Library): Paste your own chapter notes legally */
+          <View style={styles.customBox}>
+            <Text style={styles.customTitle}>Animate Your Own Chapter Notes</Text>
+            <Text style={styles.customDesc}>
+              Because this book is under copyright, full chapters cannot be fetched automatically.
+              Paste a chapter summary or your study notes below (min 30 characters) to generate a
+              60–90s hand-drawn animated play.
+            </Text>
+            <TextInput
+              value={customTitle}
+              onChangeText={setCustomTitle}
+              placeholder="Chapter title (e.g., Law 1: Never Outshine the Master)"
+              placeholderTextColor={colors.textMuted}
+              style={styles.input}
+            />
+            <TextInput
+              value={customNotes}
+              onChangeText={setCustomNotes}
+              placeholder="Paste chapter notes or key ideas here..."
+              placeholderTextColor={colors.textMuted}
+              multiline
+              textAlignVertical="top"
+              style={[styles.input, styles.textArea]}
+            />
             <PrimaryButton
-              label="Play Chapter 1 Animation"
+              label="Generate Animated Play from Notes"
               variant="primary"
-              leftIcon={<Feather name="play" size={16} color={colors.navy} />}
-              onPress={() => router.push(`/chapter/${book.id}/${chapters[0].id}`)}
+              disabled={customNotes.trim().length < 30}
+              leftIcon={<Feather name="film" size={16} color={colors.navy} />}
+              onPress={handleAnimateCustomNotes}
             />
           </View>
-        ) : null}
-
-        {/* Chapters List */}
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>{`Chapters (${chapters.length})`}</Text>
-          <Text style={styles.sectionHint}>Tap any chapter to animate</Text>
-        </View>
-
-        <View style={styles.chapterList}>
-          {chapters.map((chapter) => {
-            const playKey = `${book.id}:${chapter.id}`;
-            const hasPlay = Boolean(generatedPlays[playKey]);
-            return (
-              <Pressable
-                key={chapter.id}
-                onPress={() => router.push(`/chapter/${book.id}/${chapter.id}`)}
-                style={({ pressed }) => [styles.chapterCard, pressed && styles.pressed]}
-              >
-                <View style={styles.chapterNumBadge}>
-                  <Text style={styles.chapterNumText}>{chapter.number}</Text>
-                </View>
-                <View style={styles.chapterBody}>
-                  <Text style={styles.chapterTitle} numberOfLines={2}>
-                    {chapter.title}
-                  </Text>
-                  <Text style={styles.chapterPreview} numberOfLines={2}>
-                    {chapter.preview}
-                  </Text>
-                  <View style={styles.chapterMetaRow}>
-                    <Feather
-                      name={hasPlay ? 'check-circle' : 'film'}
-                      size={13}
-                      color={hasPlay ? '#15803D' : colors.blue}
-                    />
-                    <Text
-                      style={[
-                        styles.chapterMetaText,
-                        hasPlay && { color: '#15803D', fontWeight: '700' },
-                      ]}
-                    >
-                      {hasPlay
-                        ? 'Animated play ready'
-                        : `~${chapter.estimatedPlayMinutes} min hand-drawn play • ${chapter.wordCount} words`}
-                    </Text>
-                  </View>
-                </View>
-                <Feather name="play-circle" size={22} color={colors.navy} />
-              </Pressable>
-            );
-          })}
-        </View>
+        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -186,6 +281,7 @@ const styles = StyleSheet.create({
   loadingText: {
     ...typography.body,
     color: colors.textMuted,
+    textAlign: 'center',
   },
   errorTitle: {
     ...typography.h2,
@@ -256,7 +352,9 @@ const styles = StyleSheet.create({
     fontSize: 14.5,
     marginBottom: 18,
   },
-  ctaRow: {
+  dualCtaRow: {
+    flexDirection: 'row',
+    gap: 10,
     marginBottom: 24,
   },
   sectionHeader: {
@@ -309,7 +407,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   chapterTitle: {
-    fontSize: 15,
+    fontSize: 14.5,
     fontWeight: '700',
     color: colors.textPrimary,
   },
@@ -327,5 +425,41 @@ const styles = StyleSheet.create({
   chapterMetaText: {
     fontSize: 11.5,
     color: colors.textSecondary,
+  },
+  playPillBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: colors.brandGreen,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  customBox: {
+    backgroundColor: colors.surface,
+    borderRadius: radii.lg,
+    padding: 16,
+    gap: 12,
+  },
+  customTitle: {
+    ...typography.h2,
+    fontSize: 18,
+  },
+  customDesc: {
+    ...typography.body,
+    fontSize: 13.5,
+    color: colors.textMuted,
+  },
+  input: {
+    backgroundColor: colors.white,
+    borderRadius: radii.sm,
+    borderWidth: 1,
+    borderColor: colors.surfaceBorder,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    fontSize: 14,
+    color: colors.textPrimary,
+  },
+  textArea: {
+    minHeight: 130,
   },
 });
