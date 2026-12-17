@@ -29,6 +29,6 @@ app.use('/api/books', bookRouter);
 
 initBackgroundQueue();
 
-app.listen(env.port, () => {
-  console.log(`[Book2Play Server] Listening on http://localhost:${env.port}`);
+app.listen(env.port, '0.0.0.0', () => {
+  console.log(`[Book2Play Server] Listening on http://0.0.0.0:${env.port}`);
 });
