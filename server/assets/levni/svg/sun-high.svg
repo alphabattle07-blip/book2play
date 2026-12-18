@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (sun-high) - CC BY 4.0 by Ortak Alan -->
+  <path d="M64.9 64.9 a16.8 16.8 0 1 0 -23.8 -23.8 a16.8 16.8 0 0 0 23.8 23.8" fill="#FFFFFF" stroke="none" />
+  <path d="M61.9 61.9 a16.8 16.8 0 1 0 -23.8 -23.8 a16.8 16.8 0 0 0 23.8 23.8" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M26.2 73.8 l-5.9 5.9" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M26.2 26.2 l-5.9 -5.9" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M73.8 26.2 l5.9 -5.9" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M73.8 73.8 l5.9 5.9" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M16.4 50 h-8.4" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 16.4 v-8.4" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M83.6 50 h8.4" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 83.6 v8.4" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

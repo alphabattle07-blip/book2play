@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (traffic-light) - CC BY 4.0 by Ortak Alan -->
+  <path d="M34 10 L66 10 L66 74 L34 74 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M42 24 C42 19.5 45.5 16 50 16 C54.5 16 58 19.5 58 24 C58 28.5 54.5 32 50 32 C45.5 32 42 28.5 42 24 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M41 24 C41 19 45 15 50 15 C55 15 59 19 59 24 C59 29 55 33 50 33 C45 33 41 29 41 24 Z" fill="none" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M41 42 C41 37 45 33 50 33 C55 33 59 37 59 42 C59 47 55 51 50 51 C45 51 41 47 41 42 Z" fill="none" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M41 60 C41 55 45 51 50 51 C55 51 59 55 59 60 C59 65 55 69 50 69 C45 69 41 65 41 60 Z" fill="none" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 74 L50 90 M38 90 L62 90" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

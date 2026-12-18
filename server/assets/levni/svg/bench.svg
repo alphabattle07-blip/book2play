@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (bench) - CC BY 4.0 by Ortak Alan -->
+  <path d="M16 28 L84 28 M16 40 L84 40" fill="none" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M12 56 L88 56 L88 64 L12 64Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M20 28 L20 56 M80 28 L80 56 M22 64 L22 88 M78 64 L78 88" fill="none" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

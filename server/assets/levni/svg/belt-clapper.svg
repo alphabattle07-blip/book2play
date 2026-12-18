@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (belt-clapper) - CC BY 4.0 by Ortak Alan -->
+  <path d="M0 38 L100 38 L100 62 L0 62 Z" fill="#111111" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M2 44 L98 44" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M2 56 L98 56" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M26 50 a24 24 0 1,0 48 0 a24 24 0 1,0 -48 0" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M32 50 a18 18 0 1,0 36 0 a18 18 0 1,0 -36 0" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M38 46 L62 46 L62 62 L38 62 Z" fill="#111111" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M38 46 L62 46 L62 40 L38 40 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M42 40 L46 46 M50 40 L54 46 M58 40 L62 46" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M42 54 L58 54" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M10 50 L10 50 M90 50 L90 50" fill="none" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

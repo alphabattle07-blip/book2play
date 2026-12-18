@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (candle-group) - CC BY 4.0 by Ortak Alan -->
+  <path d="M8 92 L92 92" fill="none" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M20 56 L36 56 L36 90 L20 90 Z" fill="#FFFFFF" stroke="#111111" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M28 32 Q19.9 44.6 28 53.6 Q36.1 44.6 28 32Z" fill="#FFFFFF" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M42 40 L58 40 L58 90 L42 90 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 14 Q41 28 50 38 Q59 28 50 14Z" fill="#FFFFFF" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M64 62 L80 62 L80 90 L64 90 Z" fill="#FFFFFF" stroke="#111111" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M72 38 Q63.9 50.6 72 59.6 Q80.1 50.6 72 38Z" fill="#FFFFFF" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M28 56 L28 52" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 40 L50 36" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M72 62 L72 58" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

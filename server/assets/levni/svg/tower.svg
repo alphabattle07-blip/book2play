@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (tower) - CC BY 4.0 by Ortak Alan -->
+  <path d="M39 32 L67 32 L67 90 L39 90Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M36 30 L64 30 L64 88 L36 88Z" fill="none" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M36 30 L64 30 L64 88 L36 88Z" fill="none" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M30 30 L50 4 L72 30 Z" fill="#EFEFEF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M30 30 L72 30 L72 36 L30 36Z" fill="#FFFFFF" stroke="#111111" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M46 48 L46 56 M54 66 L54 74" fill="none" stroke="#111111" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M36 82 L64 82" fill="none" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

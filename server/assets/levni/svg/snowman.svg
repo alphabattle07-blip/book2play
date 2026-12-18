@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (snowman) - CC BY 4.0 by Ortak Alan -->
+  <path d="M53 15.2 a16.8 16.8 0 0 1 12.2 28.4 a25.2 25.2 0 1 1 -24.4 0 a16.8 16.8 0 0 1 12.2 -28.3" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 12.2 a16.8 16.8 0 0 1 12.2 28.4 a25.2 25.2 0 1 1 -24.4 0 a16.8 16.8 0 0 1 12.2 -28.3" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M73.1 47.9 l10.5 -6.3" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M26.9 47.9 l-10.5 -6.3" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 54.2 h0" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 66.8 h0" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

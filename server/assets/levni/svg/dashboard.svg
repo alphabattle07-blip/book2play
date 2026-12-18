@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (dashboard) - CC BY 4.0 by Ortak Alan -->
+  <path d="M50 76 L50 86 M32 88 L68 88" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M13 14 L87 15 Q92 15 92 20 L92 71 Q92 76 87 76 L13 76 Q8 76 8 71 L8 19 Q8 14 13 14 Z" fill="#FFFFFF" stroke="none" />
+  <path d="M16 16 L90 17 Q95 17 95 22 L95 73 Q95 78 90 78 L16 78 Q11 78 11 73 L11 21 Q11 16 16 16 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M13 14 L87 15 Q92 15 92 20 L92 71 Q92 76 87 76 L13 76 Q8 76 8 71 L8 19 Q8 14 13 14 Z" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M17 62 Q17 30 40 30 Q61 30 61 62" fill="none" stroke="#111111" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M40 62 L50 40" fill="none" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M36.4 62 C36.4 59.9 38 58.1 40 58.1 C42 58.1 43.6 59.9 43.6 62 C43.6 64.1 42 65.9 40 65.9 C38 65.9 36.4 64.1 36.4 62 Z" fill="#111111" stroke="none" />
+  <path d="M69 54 L73 54 Q74 54 74 55 L74 63 Q74 64 73 64 L69 64 Q68 64 68 63 L68 55 Q68 54 69 54 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M69 54 L73 54 Q74 54 74 55 L74 63 Q74 64 73 64 L69 64 Q68 64 68 63 L68 55 Q68 54 69 54 Z" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M77 46 L81 46 Q82 46 82 47 L82 63 Q82 64 81 64 L77 64 Q76 64 76 63 L76 47 Q76 46 77 46 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M77 46 L81 46 Q82 46 82 47 L82 63 Q82 64 81 64 L77 64 Q76 64 76 63 L76 47 Q76 46 77 46 Z" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M85 36 L88 36 Q89 36 89 37 L89 63 Q89 64 88 64 L85 64 Q84 64 84 63 L84 37 Q84 36 85 36 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M85 36 L88 36 Q89 36 89 37 L89 63 Q89 64 88 64 L85 64 Q84 64 84 63 L84 37 Q84 36 85 36 Z" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

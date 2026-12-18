@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (clock-mic) - CC BY 4.0 by Ortak Alan -->
+  <path d="M46 62 V96 M30 96 H70" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 4 a30 30 0 1 0 0.1 0 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 12 V34 L64 44" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 8 v4 M50 56 v4 M22 34 h4 M74 34 h4" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 34 L64 44 M50 12 V34" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 34 L38 24" fill="none" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M36 62 H64 V70 H36 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

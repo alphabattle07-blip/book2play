@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (redacted-horse-mask) - CC BY 4.0 by Ortak Alan -->
+  <path d="M62 6 Q86 -2 92 24 Q96 40 90 52 Q96 70 84 80 Q94 62 82 56 Q92 36 78 24 Q70 14 62 6 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M70 4 L80 -10 L86 8 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 4 Q82 6 80 46 Q78 86 50 98 Q22 86 20 46 Q18 6 50 4 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M26 36 Q34 29 42 36 M58 36 Q66 29 74 36" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M32 68 Q50 84 68 68" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M10 30 L90 24 L91 44 L11 50 Z" fill="#111111" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

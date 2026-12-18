@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (umbrella-tilted) - CC BY 4.0 by Ortak Alan -->
+  <path d="M25 33.4 a33.6 33.6 0 1 1 47.5 47.5 l-47.5 -47.5" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M22 30.4 a33.6 33.6 0 1 1 47.5 47.5 l-47.5 -47.5" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M45.1 55.6 l-17.8 17.8 a8.4 8.4 0 1 0 11.9 11.9" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (wine-bottle-price-tag) - CC BY 4.0 by Ortak Alan -->
+  <path d="M36 44 Q36 30 45 24 L45 6 L55 6 L55 24 Q64 30 64 44 L64 90 Q64 98 56 98 L44 98 Q36 98 36 90 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M44 2 L56 2 L56 12 L44 12 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M41 46 L41 88" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M45 20 Q70 24 76 38" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M62 46 L88 40 L96 48 L92 76 L66 80 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M62 46 L88 40 L96 48 L92 76 L66 80 Z" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M76 38 m-2.6 0 a2.6 2.6 0 1 0 5.2 0 a2.6 2.6 0 1 0 -5.2 0" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M72 56 L86 53 M72 62 L84 60 M72 68 L82 66" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

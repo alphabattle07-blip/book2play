@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (potted-plant) - CC BY 4.0 by Ortak Alan -->
+  <path d="M50 56 L50 30" fill="none" stroke="#111111" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 50 Q24 50 18 30 Q42 28 50 50 Z" fill="#FFFFFF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 42 Q76 42 82 22 Q58 20 50 42 Z" fill="#FFFFFF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 30 Q40 18 50 8 Q60 18 50 30 Z" fill="#FFFFFF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M48 48 Q34 42 26 34 M52 40 Q66 34 74 26" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M30 62 L70 62 L65 90 L35 90 Z" fill="#EFEFEF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M26 54 L74 54 L74 64 L26 64 Z" fill="#EFEFEF" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

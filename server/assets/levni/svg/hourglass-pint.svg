@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (hourglass-pint) - CC BY 4.0 by Ortak Alan -->
+  <path d="M22 10 H78 Q72 38 56 50 Q72 62 78 92 H22 Q28 62 44 50 Q28 38 22 10Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M25 18 H75 Q70 38 56 49 H44 Q30 38 25 18Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M22 10 Q26 2 34 6 Q40 -1 48 5 Q56 -2 62 5 Q72 0 78 10 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M44 51 Q50 56 56 51" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 52 V62" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 66 q-3 5 0 7 q3 -2 0 -7Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M30 88 H70 Q68 80 50 80 Q32 80 30 88Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M32 22 Q36 34 44 44" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

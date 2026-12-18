@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (mini-heart-bubble) - CC BY 4.0 by Ortak Alan -->
+  <path d="M10,20 Q10,10 20,10 L80,10 Q90,10 90,20 L90,60 Q90,70 80,70 L70,70 L78,90 L50,70 L20,70 Q10,70 10,60 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50,56 Q28,42 34,28 Q44,22 50,32 Q56,22 66,28 Q72,42 50,56 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

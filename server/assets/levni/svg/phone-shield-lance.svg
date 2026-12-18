@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (phone-shield-lance) - CC BY 4.0 by Ortak Alan -->
+  <path d="M6 96 L72 16" fill="none" stroke="#111111" stroke-width="2.31" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M72 14 L96 6 L90 16 L98 25 L70 21 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M26 18 L74 18 Q78 18 78 22 L78 62 Q78 86 50 96 Q22 86 22 62 L22 22 Q22 18 26 18 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M28 26 L72 26 L72 62 Q72 80 50 88 Q28 80 28 62 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M44 21.5 L56 21.5" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M32 32 L56 32 Q58 32 58 34 L58 42 Q58 44 56 44 L40 44 L35 49 L36 44 L34 44 Q32 44 32 42 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M44 52 L66 52 Q68 52 68 54 L68 62 Q68 64 66 64 L64 64 L66 69 L60 64 L46 64 Q44 64 44 62 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

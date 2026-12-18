@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (stone-cairn) - CC BY 4.0 by Ortak Alan -->
+  <path d="M6 92 L94 92" fill="none" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M14 90 Q10 70 34 66 L66 66 Q90 70 86 90 Z" fill="#EFEFEF" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M24 66 Q22 52 38 50 L62 50 Q78 52 76 66 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M34 50 Q34 40 44 38 L58 38 Q68 40 66 50 Z" fill="#EFEFEF" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M42 38 Q42 28 50 26 Q58 28 58 38 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M22 80 Q30 76 38 80" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M60 58 Q66 56 70 58" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

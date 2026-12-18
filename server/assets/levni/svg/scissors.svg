@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (scissors) - CC BY 4.0 by Ortak Alan -->
+  <path d="M15.2 32 a12.6 12.6 0 1 0 25.2 0 a12.6 12.6 0 1 0 -25.2 0" fill="#FFFFFF" stroke="none" />
+  <path d="M15.2 74 a12.6 12.6 0 1 0 25.2 0 a12.6 12.6 0 1 0 -25.2 0" fill="#FFFFFF" stroke="none" />
+  <path d="M12.2 29 a12.6 12.6 0 1 0 25.2 0 a12.6 12.6 0 1 0 -25.2 0" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M12.2 71 a12.6 12.6 0 1 0 25.2 0 a12.6 12.6 0 1 0 -25.2 0" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M35.7 35.7 l43.7 43.7" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M35.7 64.3 l43.7 -43.7" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

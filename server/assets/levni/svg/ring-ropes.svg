@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (ring-ropes) - CC BY 4.0 by Ortak Alan -->
+  <path d="M2 20 L98 20" fill="none" stroke="#FFFFFF" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M2 50 L98 50" fill="none" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M2 80 L98 80" fill="none" stroke="#FFFFFF" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M4 8 L4 94" fill="none" stroke="#111111" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M96 8 L96 94" fill="none" stroke="#111111" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

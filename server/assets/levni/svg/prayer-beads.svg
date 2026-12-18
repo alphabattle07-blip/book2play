@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (prayer-beads) - CC BY 4.0 by Ortak Alan -->
+  <path d="M45 14 A5 5 0 1 0 55 14 A5 5 0 1 0 45 14 Z M61 20 A5 5 0 1 0 71 20 A5 5 0 1 0 61 20 Z M73 32 A5 5 0 1 0 83 32 A5 5 0 1 0 73 32 Z M77 48 A5 5 0 1 0 87 48 A5 5 0 1 0 77 48 Z M71 64 A5 5 0 1 0 81 64 A5 5 0 1 0 71 64 Z M57 76 A5 5 0 1 0 67 76 A5 5 0 1 0 57 76 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M47 80 Q50 76 53 80 L53 88 Q50 92 47 88 Z" fill="#FFFFFF" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 88 L50 92" fill="none" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

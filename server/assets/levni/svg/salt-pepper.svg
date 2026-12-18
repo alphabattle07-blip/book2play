@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (salt-pepper) - CC BY 4.0 by Ortak Alan -->
+  <path d="M16 42 L34 42 Q40 42 40 48 L40 82 Q40 88 34 88 L16 88 Q10 88 10 82 L10 48 Q10 42 16 42 Z" fill="#EFEFEF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M8 42 Q25 14 42 42 Z" fill="#EFEFEF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M19 30 h.1" fill="none" stroke="#FFFFFF" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M31 30 h.1" fill="none" stroke="#FFFFFF" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M25 36 h.1" fill="none" stroke="#FFFFFF" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M66 42 L84 42 Q90 42 90 48 L90 82 Q90 88 84 88 L66 88 Q60 88 60 82 L60 48 Q60 42 66 42 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M58 42 Q75 14 92 42 Z" fill="#EFEFEF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M69 30 h.1" fill="none" stroke="#FFFFFF" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M81 30 h.1" fill="none" stroke="#FFFFFF" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M75 36 h.1" fill="none" stroke="#FFFFFF" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

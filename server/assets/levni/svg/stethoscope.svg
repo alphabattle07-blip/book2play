@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (stethoscope) - CC BY 4.0 by Ortak Alan -->
+  <path d="M30 14 Q30 40 50 48 Q70 40 70 14" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 48 L50 66 Q50 76 56 76" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M35 12 C35 14.8 32.8 17 30 17 C27.3 17 25 14.8 25 12 C25 9.3 27.3 7 30 7 C32.8 7 35 9.3 35 12 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M75 12 C75 14.8 72.8 17 70 17 C67.3 17 65 14.8 65 12 C65 9.3 67.3 7 70 7 C72.8 7 75 9.3 75 12 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M78 76 C78 82.6 72.6 88 66 88 C59.4 88 54 82.6 54 76 C54 69.4 59.4 64 66 64 C72.6 64 78 69.4 78 76 Z" fill="#EFEFEF" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M71 76 C71 78.8 68.8 81 66 81 C63.3 81 61 78.8 61 76 C61 73.3 63.3 71 66 71 C68.8 71 71 73.3 71 76 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

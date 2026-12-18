@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (handheld-mic) - CC BY 4.0 by Ortak Alan -->
+  <path d="M42 56 L58 56 L55 90 Q50 93 45 90 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M46 68 L60 68 L59 78 L47 78 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M43 66 L57 66 L56 76 L44 76 Z" fill="none" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M34 30 Q34 8 50 8 Q66 8 66 30 Q66 52 50 56 Q34 52 34 30 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M38 26 L62 26 M38 36 L62 36" fill="none" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (smartwatch) - CC BY 4.0 by Ortak Alan -->
+  <path d="M38 6 L62 6 L60 22 L40 22 Z" fill="#EFEFEF" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M40 78 L60 78 L62 94 L38 94 Z" fill="#EFEFEF" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M32 22 L68 22 Q78 22 78 32 L78 68 Q78 78 68 78 L32 78 Q22 78 22 68 L22 32 Q22 22 32 22 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M30 30 L70 30 L70 70 L30 70 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M38 64 L38 54" fill="none" stroke="#111111" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 64 L50 40" fill="none" stroke="#111111" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M62 64 L62 47" fill="none" stroke="#111111" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M80 42 L86 42" fill="none" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

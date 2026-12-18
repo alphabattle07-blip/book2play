@@ -8,9 +8,11 @@
     "build": "tsc",
     "start": "node dist/index.js",
     "typecheck": "tsc --noEmit",
-    "poc": "tsx src/scripts/runPoc.ts"
+    "import:assets": "tsx src/scripts/importAssets.ts",
+    "poc": "tsx src/scripts/runMultiSourcePoc.ts"
   },
   "dependencies": {
+    "@resvg/resvg-js": "^2.6.2",
     "@supabase/supabase-js": "^2.49.4",
     "bullmq": "^5.45.1",
     "cors": "^2.8.5",

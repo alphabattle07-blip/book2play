@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (rocket) - CC BY 4.0 by Ortak Alan -->
+  <path d="M66 14 Q82 10 86 16 Q84 28 76 40 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M28 70 Q22 40 52 20 Q74 8 86 12 Q88 28 74 52 Q52 76 28 70 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M53.5 36 A6.5 6.045 0 1 0 66.5 36 A6.5 6.045 0 1 0 53.5 36 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M30 54 L14 56 L24 70 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M46 74 L44 90 L58 80 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M24 74 Q8 80 6 94 Q20 90 30 80" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

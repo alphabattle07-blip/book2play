@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (bread-loaf) - CC BY 4.0 by Ortak Alan -->
+  <path d="M8 64 Q6 30 50 28 Q94 30 92 64 Q92 82 50 82 Q8 82 8 64 Z" fill="#EFEFEF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M28 42 Q34 54 30 66 M46 38 Q52 52 48 66 M64 40 Q70 54 66 66" fill="none" stroke="#111111" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M26 82 Q50 90 74 82" fill="none" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

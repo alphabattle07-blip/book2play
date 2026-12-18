@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (grape-leaf-motif) - CC BY 4.0 by Ortak Alan -->
+  <path d="M50 22 L66 30 L74 46 L66 62 L50 78 L34 62 L26 46 L34 30 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 30 L50 70" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 46 L38 38 M50 46 L62 38 M50 58 L40 52 M50 58 L60 52" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 78 L50 88" fill="none" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

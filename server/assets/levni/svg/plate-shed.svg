@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (plate-shed) - CC BY 4.0 by Ortak Alan -->
+  <path d="M2 80 Q50 70 98 80 Q98 92 86 94 L14 94 Q2 92 2 80 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M30 80 Q50 76 70 80" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M30 80 L30 48 L50 34 L70 48 L70 80 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M26 49 L50 30 L74 49" fill="none" stroke="#111111" stroke-width="1.89" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M44 80 L44 60 L56 60 L56 80" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M36 56 L40 56 L40 64 L36 64 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

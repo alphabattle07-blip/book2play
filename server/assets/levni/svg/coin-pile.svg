@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (coin-pile) - CC BY 4.0 by Ortak Alan -->
+  <path d="M10 88 V64 H36 V88 Z" fill="#EFEFEF" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M10 72 H36 M10 80 H36" fill="none" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M40 88 V36 H66 V88 Z" fill="#EFEFEF" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M40 46 H66 M40 56 H66 M40 66 H66 M40 76 H66" fill="none" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M70 88 V52 H92 V88 Z" fill="#EFEFEF" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M70 62 H92 M70 72 H92" fill="none" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M40 36 A13 5 0 1 0 66 36 A13 5 0 1 0 40 36 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

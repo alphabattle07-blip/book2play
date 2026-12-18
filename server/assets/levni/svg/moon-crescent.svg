@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (moon-crescent) - CC BY 4.0 by Ortak Alan -->
+  <path d="M58 14 A38 38 0 1 0 82 63 A30 30 0 0 1 58 14 Z" fill="#EFEFEF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M78 14 L81 21 L88 24 L81 27 L78 34 L75 27 L68 24 L75 21 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M84 40 L86 44 L90 46 L86 48 L84 52 L82 48 L78 46 L82 44 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

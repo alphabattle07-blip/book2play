@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (sun-rays) - CC BY 4.0 by Ortak Alan -->
+  <path d="M45.8 23.3 L50 4 L54.2 23.3 M59.7 24.8 L69 17.1 L67 29 M71 33 L89.8 27 L75.2 40.3 M76.7 45.8 L88 50 L76.7 54.2 M75.2 59.7 L89.8 73 L71 67 M67 71 L69 82.9 L59.7 75.2 M54.2 76.7 L50 96 L45.8 76.7 M40.3 75.2 L31 82.9 L33 71 M29 67 L10.2 73 L24.8 59.7 M23.3 54.2 L12 50 L23.3 45.8 M24.8 40.3 L10.2 27 L29 33 M33 29 L31 17.1 L40.3 24.8 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M26 50 A24 24 0 1 0 74 50 A24 24 0 1 0 26 50 Z" fill="#EFEFEF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

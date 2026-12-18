@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (rainbow) - CC BY 4.0 by Ortak Alan -->
+  <path d="M14 62 A36 36 0 0 1 86 62" fill="none" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M24 62 A26 26 0 0 1 76 62" fill="none" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M34 62 A16 16 0 0 1 66 62" fill="none" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M16 80 Q8 80 8 72 Q8 64 18 64 Q20 56 30 58 Q38 58 38 66 Q44 68 44 74 Q44 80 36 80 Z" fill="#FFFFFF" stroke="#111111" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M84 80 Q92 80 92 72 Q92 64 82 64 Q80 56 70 58 Q62 58 62 66 Q56 68 56 74 Q56 80 64 80 Z" fill="#FFFFFF" stroke="#111111" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

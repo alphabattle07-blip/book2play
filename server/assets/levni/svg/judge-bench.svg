@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (judge-bench) - CC BY 4.0 by Ortak Alan -->
+  <path d="M8 40 H92 V88 H8 Z" fill="#EFEFEF" stroke="#111111" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M20 50 H80 V78 H20 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M32 28 H68 V40 H32 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M40 20 H60 V28 H40 Z" fill="#FFFFFF" stroke="#111111" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

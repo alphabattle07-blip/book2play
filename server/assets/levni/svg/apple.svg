@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (apple) - CC BY 4.0 by Ortak Alan -->
+  <path d="M53 33 C43 23 22 27 23 53 C24 75 37 91 49 89 Q53 87 57 89 C69 91 83 75 83 53 C84 27 63 23 53 33 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 30 C40 20 19 24 20 50 C21 72 34 88 46 86 Q50 84 54 86 C66 88 80 72 80 50 C81 24 60 20 50 30 Z" fill="none" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 30 Q47 19 54 11" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M56 22 C62 10 76 12 78 12 C76 24 66 28 56 22 Z" fill="#FFFFFF" stroke="none" />
+  <path d="M54 20 C60 8 74 10 76 10 C74 22 64 26 54 20 Z" fill="none" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

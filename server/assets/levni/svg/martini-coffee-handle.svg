@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (martini-coffee-handle) - CC BY 4.0 by Ortak Alan -->
+  <path d="M10 14 L90 14 L50 60 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M20 24 L80 24 L50 54 Z" fill="#FFFFFF" stroke="none" />
+  <path d="M50 60 L50 90" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M28 93 Q50 86 72 93" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M70 24 Q100 20 96 40 Q92 54 62 46" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M72 28 Q92 26 90 38 Q88 46 66 43" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M60 8 L52 18" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M68 20 m-4 0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0" fill="#111111" stroke="none" />
+</svg>

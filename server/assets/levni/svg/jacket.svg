@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (jacket) - CC BY 4.0 by Ortak Alan -->
+  <path d="M34 8 L50 20 L66 8 L86 18 L97 84 L83 88 L76 44 L78 96 L22 96 L24 44 L17 88 L3 84 L14 18 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M34 8 L50 44 L66 8 M50 44 L50 96" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

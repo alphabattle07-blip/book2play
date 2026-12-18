@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (drop-note-ripples) - CC BY 4.0 by Ortak Alan -->
+  <path d="M10,96 a40,9 0 1,0 80,0 a40,9 0 1,0 -80,0" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M22,96 a28,6 0 1,0 56,0 a28,6 0 1,0 -56,0" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M34,96 a16,3.5 0 1,0 32,0 a16,3.5 0 1,0 -32,0" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M46,36 Q26,60 28,76 Q30,92 48,92 Q66,90 66,74 Q66,58 46,36 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M36,70 Q36,80 44,84" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M59,28 L65,28 L65,62 L59,62 Z" fill="#111111" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M62,2 L66,2 L66,36 L60,36 L60,2 Z" fill="#111111" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M64,2 Q92,10 86,38 Q84,22 64,16 Z" fill="#111111" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

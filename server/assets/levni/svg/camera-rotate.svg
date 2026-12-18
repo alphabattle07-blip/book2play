@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (camera-rotate) - CC BY 4.0 by Ortak Alan -->
+  <path d="M23.6 32 h4.2 a8.4 8.4 0 0 0 8.4 -8.4 a4.2 4.2 0 0 1 4.2 -4.2 h25.2 a4.2 4.2 0 0 1 4.2 4.2 a8.4 8.4 0 0 0 8.4 8.4 h4.2 a8.4 8.4 0 0 1 8.4 8.4 v37.8 a8.4 8.4 0 0 1 -8.4 8.4 h-58.8 a8.4 8.4 0 0 1 -8.4 -8.4 v-37.8 a8.4 8.4 0 0 1 8.4 -8.4" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M20.6 29 h4.2 a8.4 8.4 0 0 0 8.4 -8.4 a4.2 4.2 0 0 1 4.2 -4.2 h25.2 a4.2 4.2 0 0 1 4.2 4.2 a8.4 8.4 0 0 0 8.4 8.4 h4.2 a8.4 8.4 0 0 1 8.4 8.4 v37.8 a8.4 8.4 0 0 1 -8.4 8.4 h-58.8 a8.4 8.4 0 0 1 -8.4 -8.4 v-37.8 a8.4 8.4 0 0 1 8.4 -8.4" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M46.8 66.4 a12.6 12.6 0 0 0 15.8 -12.2 m-9.5 -12.2 a12.6 12.6 0 0 0 -15.7 12.2" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M58.4 54.2 h8.4 v8.4" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M41.6 54.2 h-8.4 v-8.4" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

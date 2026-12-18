@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (battery-pack) - CC BY 4.0 by Ortak Alan -->
+  <path d="M8 28 H92 V84 H8 Z" fill="#EFEFEF" stroke="#111111" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 28 V84 M29 28 V84 M71 28 V84" fill="none" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M18 18 H32 V28 H18 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M68 18 H82 V28 H68 Z" fill="#FFFFFF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M14 50 H24 V74 H14 Z" fill="#FFFFFF" stroke="none" />
+  <path d="M33 56 H43 V74 H33 Z" fill="#FFFFFF" stroke="none" />
+  <path d="M56 62 H66 V74 H56 Z" fill="#FFFFFF" stroke="none" />
+  <path d="M75 68 H85 V74 H75 Z" fill="#FFFFFF" stroke="none" />
+</svg>

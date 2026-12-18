@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (person-laptop) - CC BY 4.0 by Ortak Alan -->
+  <path d="M20 62 L44 62 Q46 62 46 64 L46 66 Q46 68 44 68 L20 68 Q18 68 18 66 L18 64 Q18 62 20 62 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M32 68 L32 90 M22 90 L42 90" fill="none" stroke="#111111" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M53 56 L91 56 Q92 56 92 57 L92 60 Q92 61 91 61 L53 61 Q52 61 52 60 L52 57 Q52 56 53 56 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M64 61 L64 90 M86 61 L86 90" fill="none" stroke="#111111" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M60 51 L84 51 L84 56 L60 56 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M80 51 L86 28 L90 29 L84 52 Z" fill="#FFFFFF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M29 32 L35 32 Q42 32 42 39 L42 55 Q42 62 35 62 L29 62 Q22 62 22 55 L22 39 Q22 32 29 32 Z" fill="#EFEFEF" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M32 60 L50 62 L50 86" fill="none" stroke="#111111" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M32 60 L50 62 L50 86" fill="none" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M48 89 a6 3 0 1,0 12 0 a6 3 0 1,0 -12 0 Z" fill="#FFFFFF" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M33 38 L44 48 L58 50" fill="none" stroke="#111111" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M33 38 L44 48 L58 50" fill="none" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M25 19 a9 9 0 1,0 18 0 a9 9 0 1,0 -18 0 Z" fill="#EFEFEF" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M56.4 49 a3.6 3.6 0 1,0 7.2 0 a3.6 3.6 0 1,0 -7.2 0 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

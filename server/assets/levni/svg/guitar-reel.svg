@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (guitar-reel) - CC BY 4.0 by Ortak Alan -->
+  <path d="M44 2 H56 V50 H44Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M40 0 H60 V8 H40Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 40 Q30 36 26 52 Q24 62 32 66 Q18 72 22 86 Q30 100 50 98 Q70 100 78 86 Q82 72 68 66 Q76 62 74 52 Q70 36 50 40Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 56 a12 12 0 1 0 0.1 0Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 62 a2.4 2.4 0 1 0 0.1 0Z M50 70 a2.4 2.4 0 1 0 0.1 0Z M44 66 a2.4 2.4 0 1 0 0.1 0Z M56 66 a2.4 2.4 0 1 0 0.1 0Z" fill="#111111" stroke="none" />
+  <path d="M36 88 H64" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M47 14 H53 M47 24 H53 M47 34 H53" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (caret-tip-pencil) - CC BY 4.0 by Ortak Alan -->
+  <path d="M30,42 L84,42 L84,58 L30,58 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M30,42 L30,58 L9,52 L9,48 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M42,42 L42,58 M56,42 L56,58" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M84,40 L91,40 L91,60 L84,60 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M91,42 Q99,42 99,50 Q99,58 91,58 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M0,43 L9,43 M4.5,43 L4.5,57 M0,57 L9,57" fill="none" stroke="#FFFFFF" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M34,47 L80,47" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

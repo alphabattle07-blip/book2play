@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (memorial-candle) - CC BY 4.0 by Ortak Alan -->
+  <path d="M30 48 L30 88 Q30 92 34 92 L66 92 Q70 92 70 88 L70 48 Z" fill="#EFEFEF" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M34 58 L66 58 L66 88 L34 88 Z" fill="#FFFFFF" stroke="none" />
+  <path d="M28 48 L72 48" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 48 L50 58" fill="none" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 20 Q40.1 35.400000000000006 50 46.400000000000006 Q59.9 35.400000000000006 50 20Z" fill="#FFFFFF" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M40 66 L40 82" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

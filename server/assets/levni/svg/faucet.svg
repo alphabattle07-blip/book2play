@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (faucet) - CC BY 4.0 by Ortak Alan -->
+  <path d="M22 -30 L42 -30 L42 22 L78 22 L78 36 L72 36 L72 42 L64 42 L64 36 L42 36 L22 36 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M60 18 L60 6" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M48 6 L72 6" fill="none" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M48 6 m-4 0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M72 6 m-4 0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M30 -10 L30 30" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

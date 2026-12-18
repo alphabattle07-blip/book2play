@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (chip) - CC BY 4.0 by Ortak Alan -->
+  <path d="M35 16 L35 29 M35 71 L35 84 M16 35 L29 35 M71 35 L84 35 M45 16 L45 29 M45 71 L45 84 M16 45 L29 45 M71 45 L84 45 M55 16 L55 29 M55 71 L55 84 M16 55 L29 55 M71 55 L84 55 M65 16 L65 29 M65 71 L65 84 M16 65 L29 65 M71 65 L84 65" fill="none" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M32 28 L68 28 Q72 28 72 32 L72 68 Q72 72 68 72 L32 72 Q28 72 28 68 L28 32 Q28 28 32 28 Z" fill="#FFFFFF" stroke="none" />
+  <path d="M35 30 L71 30 Q75 30 75 34 L75 70 Q75 74 71 74 L35 74 Q31 74 31 70 L31 34 Q31 30 35 30 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M32 28 L68 28 Q72 28 72 32 L72 68 Q72 72 68 72 L32 72 Q28 72 28 68 L28 32 Q28 28 32 28 Z" fill="none" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M41 39 L59 39 Q61 39 61 41 L61 59 Q61 61 59 61 L41 61 Q39 61 39 59 L39 41 Q39 39 41 39 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M32.2 34 C32.2 32.9 33 32.1 34 32.1 C35 32.1 35.8 32.9 35.8 34 C35.8 35.1 35 35.9 34 35.9 C33 35.9 32.2 35.1 32.2 34 Z" fill="#111111" stroke="none" />
+</svg>

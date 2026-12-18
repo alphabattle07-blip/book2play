@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (money-bag) - CC BY 4.0 by Ortak Alan -->
+  <path d="M38 20 L62 20 L56 34 Q90 48 88 72 Q86 92 50 92 Q14 92 12 72 Q10 48 44 34 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M39 30 L67 30 L65 40 L41 40 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M36 28 L64 28 L62 38 L38 38 Z" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M38 20 Q30 8 40 8 M62 20 Q70 8 60 8" fill="none" stroke="#111111" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 52 L50 78 M42 58 Q50 54 58 58 M42 72 Q50 78 58 72" fill="none" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

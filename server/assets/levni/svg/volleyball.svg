@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (volleyball) - CC BY 4.0 by Ortak Alan -->
+  <path d="M12 50 A38 38 0 1 0 88 50 A38 38 0 1 0 12 50 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M14.6 62.5 Q51.2 51.6 70.7 18.6 A37 37 -38 0 1 85.4 37.5 Q66 70.5 29.3 81.4 A37 37 -38 0 1 14.6 62.5 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M33 14.4 Q38.9 39 29 60.2 M71 39.8 Q60.9 63 67 85.6" fill="none" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M12 50 A38 38 0 1 0 88 50 A38 38 0 1 0 12 50 Z" fill="none" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

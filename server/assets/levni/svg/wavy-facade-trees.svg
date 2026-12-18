@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (wavy-facade-trees) - CC BY 4.0 by Ortak Alan -->
+  <path d="M10 52 L10 36" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M-3,26.9 a13,13 0 1,0 26,0 a13,13 0 1,0 -26,0" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M3.5,24.299999999999997 Q8.7,17.8 15.2,20.4" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M70 52 L70 34" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M55,23.5 a15,15 0 1,0 30,0 a15,15 0 1,0 -30,0" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M62.5,20.5 Q68.5,13 76,16" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M130 52 L130 36" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M117,26.9 a13,13 0 1,0 26,0 a13,13 0 1,0 -26,0" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M123.5,24.299999999999997 Q128.7,17.8 135.2,20.4" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M-10 62 Q10 40 30 62 T70 62 T110 62 T150 62 L150 120 L-10 120 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M-10 78 Q10 56 30 78 T70 78 T110 78 T150 78 M-10 94 Q10 72 30 94 T70 94 T110 94 T150 94" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M-6 56 Q10 44 24 58" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (bottle) - CC BY 4.0 by Ortak Alan -->
+  <path d="M42 8 L58 8 L58 18 L42 18 Z" fill="#FFFFFF" stroke="#111111" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M43 18 L57 18 L57 26 Q70 32 72 44 L72 86 Q72 92 66 92 L34 92 Q28 92 28 86 L28 44 Q30 32 43 26 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M33 54 Q42 50 50 54 Q58 58 67 54 L67 84 Q67 87 63 87 L37 87 Q33 87 33 84 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M36 36 L36 44" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

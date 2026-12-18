@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (lighthouse) - CC BY 4.0 by Ortak Alan -->
+  <path d="M68 28 L90 20 M68 33 L92 33 M32 28 L10 20 M32 33 L8 33" fill="none" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M24 92 Q30 84 40 86 L60 86 Q70 84 76 92 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M36 90 L40 38 L60 38 L64 90 Z" fill="#FFFFFF" stroke="none" />
+  <path d="M39.2 48 L60.8 48 L61.7 60 L38.3 60 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M37.4 72 L62.6 72 L63.5 84 L36.5 84 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M36 90 L40 38 L60 38 L64 90 Z" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M40 24 L60 24 L60 38 L40 38 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M38 24 L50 10 L62 24 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M34 38 L66 38" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

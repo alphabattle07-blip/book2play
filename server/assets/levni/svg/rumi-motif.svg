@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (rumi-motif) - CC BY 4.0 by Ortak Alan -->
+  <path d="M30 76 C18 64 18 44 32 30 C48 16 70 20 78 36 C68 34 58 38 52 46 C46 54 46 66 54 72 C46 80 38 82 30 76 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M72 36 C62 36 56 44 58 54 C60 64 72 66 76 58 C79 51 74 46 70 48" fill="none" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M34 70 C40 62 44 52 42 42" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

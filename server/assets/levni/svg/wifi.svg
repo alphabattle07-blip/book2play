@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (wifi) - CC BY 4.0 by Ortak Alan -->
+  <path d="M16 46 Q50 12 84 45" fill="none" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M29 58 Q50 38 71 57" fill="none" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M41 69 Q50 62 59 69" fill="none" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M44.5 81 C44.5 78.2 47 76 50 76 C53 76 55.5 78.2 55.5 81 C55.5 83.8 53 86 50 86 C47 86 44.5 83.8 44.5 81 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

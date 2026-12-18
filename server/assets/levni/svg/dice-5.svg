@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (dice-5) - CC BY 4.0 by Ortak Alan -->
+  <path d="M15.2 23.6 a8.4 8.4 0 0 1 8.4 -8.4 h58.8 a8.4 8.4 0 0 1 8.4 8.4 v58.8 a8.4 8.4 0 0 1 -8.4 8.4 h-58.8 a8.4 8.4 0 0 1 -8.4 -8.4 v-58.8" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M36.2 38.3 a2.1 2.1 0 1 0 4.2 0 a2.1 2.1 0 1 0 -4.2 0" fill="#FFFFFF" stroke="none" />
+  <path d="M65.6 38.3 a2.1 2.1 0 1 0 4.2 0 a2.1 2.1 0 1 0 -4.2 0" fill="#FFFFFF" stroke="none" />
+  <path d="M65.6 67.7 a2.1 2.1 0 1 0 4.2 0 a2.1 2.1 0 1 0 -4.2 0" fill="#FFFFFF" stroke="none" />
+  <path d="M36.2 67.7 a2.1 2.1 0 1 0 4.2 0 a2.1 2.1 0 1 0 -4.2 0" fill="#FFFFFF" stroke="none" />
+  <path d="M50.9 53 a2.1 2.1 0 1 0 4.2 0 a2.1 2.1 0 1 0 -4.2 0" fill="#FFFFFF" stroke="none" />
+  <path d="M12.2 20.6 a8.4 8.4 0 0 1 8.4 -8.4 h58.8 a8.4 8.4 0 0 1 8.4 8.4 v58.8 a8.4 8.4 0 0 1 -8.4 8.4 h-58.8 a8.4 8.4 0 0 1 -8.4 -8.4 v-58.8" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M33.2 35.3 a2.1 2.1 0 1 0 4.2 0 a2.1 2.1 0 1 0 -4.2 0" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M62.6 35.3 a2.1 2.1 0 1 0 4.2 0 a2.1 2.1 0 1 0 -4.2 0" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M62.6 64.7 a2.1 2.1 0 1 0 4.2 0 a2.1 2.1 0 1 0 -4.2 0" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M33.2 64.7 a2.1 2.1 0 1 0 4.2 0 a2.1 2.1 0 1 0 -4.2 0" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M47.9 50 a2.1 2.1 0 1 0 4.2 0 a2.1 2.1 0 1 0 -4.2 0" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

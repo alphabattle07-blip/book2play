@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (grape-bunch) - CC BY 4.0 by Ortak Alan -->
+  <path d="M50 30 L50 24" fill="none" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 30 Q34 22 26 28 Q36 38 50 36 Q64 38 74 28 Q66 22 50 30 Z" fill="#FFFFFF" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 30 C58 22 66 24 64 32 C62 38 56 36 58 30" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M38 42 A6 6 0 1 0 50 42 A6 6 0 1 0 38 42 Z M50 42 A6 6 0 1 0 62 42 A6 6 0 1 0 50 42 Z M34 54 A6 6 0 1 0 46 54 A6 6 0 1 0 34 54 Z M44 54 A6 6 0 1 0 56 54 A6 6 0 1 0 44 54 Z M54 54 A6 6 0 1 0 66 54 A6 6 0 1 0 54 54 Z M38 66 A6 6 0 1 0 50 66 A6 6 0 1 0 38 66 Z M50 66 A6 6 0 1 0 62 66 A6 6 0 1 0 50 66 Z M44 76 A6 6 0 1 0 56 76 A6 6 0 1 0 44 76 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

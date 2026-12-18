@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (half-comedy-half-tragedy-mask) - CC BY 4.0 by Ortak Alan -->
+  <path d="M50 4 Q88 4 88 44 Q88 84 50 98 Q12 84 12 44 Q12 4 50 4 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 4 Q88 4 88 44 Q88 84 50 98 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M24 42 Q33 30 43 42" fill="none" stroke="#111111" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M57 36 Q66 46 76 36" fill="none" stroke="#FFFFFF" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M56 26 L76 30" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M20 62 Q33 82 46 64" fill="none" stroke="#111111" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M54 78 Q66 62 80 76" fill="none" stroke="#FFFFFF" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M66 48 Q72 56 66 62 Q60 56 66 48 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M26 54 m-5 0 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

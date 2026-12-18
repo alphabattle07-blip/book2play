@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 320" width="260" height="320">
+  <!-- Book2Play Modular Character: Sam (char_sam) | pose=standing | expression=neutral -->
+  <g>
+    <path d="M116 200 L112 286 L128 286" fill="none" stroke="#111111" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M144 200 L148 286 L164 286" fill="none" stroke="#111111" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M130 98 L130 110" stroke="#111111" stroke-width="5" stroke-linecap="round" />
+    <path d="M100 110 Q130 104 160 110 L165 200 L95 200 Z" fill="#FFFFFF" stroke="#111111" stroke-width="4" stroke-linejoin="round" />
+    <path d="M112 112 Q130 132 148 112" fill="none" stroke="#111111" stroke-width="3" />
+    <line x1="123" y1="122" x2="123" y2="144" stroke="#111111" stroke-width="2.5" />
+    <line x1="137" y1="122" x2="137" y2="144" stroke="#111111" stroke-width="2.5" />
+    <path d="M100 118 L88 162 L94 194" fill="none" stroke="#111111" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M160 118 L172 162 L168 194" fill="none" stroke="#111111" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+    <ellipse cx="130" cy="68" rx="31" ry="30" fill="#FFFFFF" stroke="#111111" stroke-width="4" />
+    <circle cx="112" cy="42" r="11" fill="#111111" />
+    <circle cx="130" cy="36" r="12" fill="#111111" />
+    <circle cx="148" cy="42" r="11" fill="#111111" />
+    <circle cx="104" cy="56" r="8" fill="#111111" />
+    <circle cx="156" cy="56" r="8" fill="#111111" />
+    <circle cx="121" cy="65" r="3.4" fill="#111111" />
+    <circle cx="143" cy="65" r="3.4" fill="#111111" />
+    <line x1="116" y1="55" x2="126" y2="55" stroke="#111111" stroke-width="2.4" stroke-linecap="round" />
+    <line x1="138" y1="55" x2="148" y2="55" stroke="#111111" stroke-width="2.4" stroke-linecap="round" />
+    <path d="M124 82 Q132 87 140 82" fill="none" stroke="#111111" stroke-width="2.8" stroke-linecap="round" />
+  </g>
+</svg>

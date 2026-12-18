@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (witch-hat-mirror) - CC BY 4.0 by Ortak Alan -->
+  <path d="M44 66 L56 66 L58 98 L42 98 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 3 Q80 3 80 36 Q80 66 50 66 Q20 66 20 36 Q20 3 50 3 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 9 Q74 9 74 36 Q74 60 50 60 Q26 60 26 36 Q26 9 50 9 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M36 54 L64 54 L58 48 Q54 28 52 14 Q48 28 42 48 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M30 54 Q50 62 70 54 Q50 50 30 54 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M34 22 Q40 14 48 12" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

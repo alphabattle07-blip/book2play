@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (stopwatch) - CC BY 4.0 by Ortak Alan -->
+  <path d="M42 8 L58 8 L58 16 L42 16 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 16 L50 20" fill="none" stroke="#111111" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M16 56 C16 38.048 31.299999999999997 23.36 50 23.36 C68.7 23.36 84 38.048 84 56 C84 73.952 68.7 88.64 50 88.64 C31.299999999999997 88.64 16 73.952 16 56 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 30 L50 34 M50 78 L50 82 M24 56 L28 56 M72 56 L76 56" fill="none" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M52 58 L52 38 L68 46 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 56 L50 36" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 56 L50.4 56.3" fill="none" stroke="#111111" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M78 20 L84 14" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

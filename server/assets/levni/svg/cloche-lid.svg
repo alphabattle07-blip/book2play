@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (cloche-lid) - CC BY 4.0 by Ortak Alan -->
+  <path d="M6 80 L94 80 Q94 88 86 88 L14 88 Q6 88 6 80 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M10 78 Q10 26 50 26 Q90 26 90 78 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M20 70 Q20 42 38 34" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 26 Q38 14 42 8 Q47 0 54 1 Q64 2 64 10 Q64 16 50 26 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M52 8 m-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0" fill="#FFFFFF" stroke="none" />
+</svg>

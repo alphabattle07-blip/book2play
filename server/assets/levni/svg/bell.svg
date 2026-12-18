@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (bell) - CC BY 4.0 by Ortak Alan -->
+  <path d="M55 15 C55 17.8 52.8 20 50 20 C47.2 20 45 17.8 45 15 C45 12.2 47.2 10 50 10 C52.8 10 55 12.2 55 15 Z" fill="#FFFFFF" stroke="#111111" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 20 C34 20 30 36 30 50 C30 62 24 68 18 74 L82 74 C76 68 70 62 70 50 C70 36 66 20 50 20 Z" fill="#EFEFEF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M42 80 Q50 92 58 80 Z" fill="#FFFFFF" stroke="#111111" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M38 40 Q38 32 44 28" fill="none" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M83 24 C83 29 79 33 74 33 C69 33 65 29 65 24 C65 19 69 15 74 15 C79 15 83 19 83 24 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

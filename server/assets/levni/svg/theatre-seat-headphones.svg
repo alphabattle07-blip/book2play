@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (theatre-seat-headphones) - CC BY 4.0 by Ortak Alan -->
+  <path d="M26 6 Q50 0 74 6 L78 62 L22 62 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M24 64 L76 64 L80 82 L20 82 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M12 52 Q12 44 20 44 L22 44 L22 84 L14 84 Q12 84 12 80 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M88 52 Q88 44 80 44 L78 44 L78 84 L86 84 Q88 84 88 80 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M30 82 L30 98 M70 82 L70 98" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M32 14 Q32 -4 50 -4 Q68 -4 68 14" fill="none" stroke="#FFFFFF" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M26 10 L34 10 L34 30 L26 30 Z M66 10 L74 10 L74 30 L66 30 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

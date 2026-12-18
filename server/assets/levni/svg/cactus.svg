@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (cactus) - CC BY 4.0 by Ortak Alan -->
+  <path d="M24.8 37.4 v4.2 a12.6 12.6 0 0 0 12.6 12.6 h4.2" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M75.2 33.2 v21 a12.6 12.6 0 0 1 -12.6 12.6 h-4.2" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M41.6 87.8 v-67.2 a8.4 8.4 0 1 1 16.8 0 v67.2" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M29 87.8 h42" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

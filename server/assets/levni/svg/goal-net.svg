@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (goal-net) - CC BY 4.0 by Ortak Alan -->
+  <path d="M12 28 L88 28 L88 86 L12 86 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M28 28 V86 M44 28 V86 M60 28 V86 M76 28 V86 M12 43 H88 M12 57 H88 M12 71 H88" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M12 86 V28 H88 V86" fill="none" stroke="#111111" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M5 91 H95" fill="none" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

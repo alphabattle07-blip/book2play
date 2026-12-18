@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (headphones) - CC BY 4.0 by Ortak Alan -->
+  <path d="M18 62 Q16 12 50 12 Q84 12 82 62" fill="none" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M13 58 Q13 52 23 52 Q31 52 31 60 L31 84 Q31 92 23 92 Q13 92 13 84 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M8 54 Q8 48 18 48 Q26 48 26 56 L26 80 Q26 88 18 88 Q8 88 8 80 Z" fill="none" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M77 52 Q87 52 93 56 L93 84 Q93 92 85 92 Q75 92 75 84 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M72 56 Q72 48 80 48 Q92 48 92 54 L92 80 Q92 88 84 88 Q72 88 72 80 Z" fill="none" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

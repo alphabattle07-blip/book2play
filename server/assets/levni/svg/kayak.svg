@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (kayak) - CC BY 4.0 by Ortak Alan -->
+  <path d="M29.5 29.5 a8.4 8.4 0 0 0 0 -11.9 l-5.9 -5.9 l-11.9 11.9 l5.9 5.9 a8.4 8.4 0 0 0 11.9 0" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M76.5 76.5 a8.4 8.4 0 0 0 0 11.9 l5.9 5.9 l11.9 -11.9 l-5.9 -5.9 a8.4 8.4 0 0 0 -11.9 0" fill="#FFFFFF" stroke="none" />
+  <path d="M95 13.1 c-41.9 10.9 -74 33.4 -84 81.9 c41.9 -10.9 74 -33.4 84 -81.9" fill="#FFFFFF" stroke="none" />
+  <path d="M26.5 26.5 a8.4 8.4 0 0 0 0 -11.9 l-5.9 -5.9 l-11.9 11.9 l5.9 5.9 a8.4 8.4 0 0 0 11.9 0" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M73.5 73.5 a8.4 8.4 0 0 0 0 11.9 l5.9 5.9 l11.9 -11.9 l-5.9 -5.9 a8.4 8.4 0 0 0 -11.9 0" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M26.9 26.9 l46.2 46.2" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M92 10.1 c-41.9 10.9 -74 33.4 -84 81.9 c41.9 -10.9 74 -33.4 84 -81.9" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M26.9 52.1 l21 21" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M52.1 26.9 l21 21" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

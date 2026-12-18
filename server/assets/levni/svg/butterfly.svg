@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (butterfly) - CC BY 4.0 by Ortak Alan -->
+  <path d="M53 78.9 a12.6 12.6 0 1 1 -20.8 -10.3 l-0.1 0.1 a18.9 18.9 0 0 1 6.2 -36.7 c5.9 0 11.2 2.7 14.7 7 a18.9 18.9 0 1 1 20.9 29.7 a12.6 12.6 0 1 1 -20.9 9.5 l0 0.7" fill="#FFFFFF" stroke="none" />
+  <path d="M50 75.9 a12.6 12.6 0 1 1 -20.8 -10.3 l-0.1 0.1 a18.9 18.9 0 0 1 6.2 -36.7 c5.9 0 11.2 2.7 14.7 7 a18.9 18.9 0 1 1 20.9 29.7 a12.6 12.6 0 1 1 -20.9 9.5 l0 0.7" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 79.4 v-42" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M37.4 12.2 l12.6 8.4 l12.6 -8.4" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

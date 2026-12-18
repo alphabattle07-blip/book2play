@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (lamp) - CC BY 4.0 by Ortak Alan -->
+  <path d="M23.6 53 h58.8 l-16.8 -33.6 h-25.2 l-16.8 33.6" fill="#FFFFFF" stroke="none" />
+  <path d="M37.4 83.6 h25.2" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 83.6 v-33.6" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M20.6 50 h58.8 l-16.8 -33.6 h-25.2 l-16.8 33.6" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

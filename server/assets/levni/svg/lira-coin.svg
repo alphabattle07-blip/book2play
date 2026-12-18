@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (lira-coin) - CC BY 4.0 by Ortak Alan -->
+  <path d="M10 50 A40 40 0 1 0 90 50 A40 40 0 1 0 10 50 Z" fill="#EFEFEF" stroke="#111111" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M21 50 A29 29 0 1 0 79 50 A29 29 0 1 0 21 50 Z" fill="none" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 33 L64 50 L50 67 L36 50 Z" fill="#FFFFFF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

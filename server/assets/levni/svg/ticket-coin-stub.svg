@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (ticket-coin-stub) - CC BY 4.0 by Ortak Alan -->
+  <path d="M6 22 L94 22 L94 78 L6 78 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M66 22 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M66 78 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M70 27 L70 73" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M14 36 L56 36" fill="none" stroke="#FFFFFF" stroke-width="1.89" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M14 48 L48 48" fill="none" stroke="#FFFFFF" stroke-width="1.89" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M14 60 L40 60" fill="none" stroke="#FFFFFF" stroke-width="1.89" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M74 70 L74 64 a10 3.5 0 0 1 20 0 L94 70 a10 3.5 0 0 1 -20 0 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M74 64 a10 3.5 0 1 0 20 0 a10 3.5 0 1 0 -20 0" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M74 62 L74 56 a10 3.5 0 0 1 20 0 L94 62 a10 3.5 0 0 1 -20 0 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M74 56 a10 3.5 0 1 0 20 0 a10 3.5 0 1 0 -20 0" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M74 54 L74 48 a10 3.5 0 0 1 20 0 L94 54 a10 3.5 0 0 1 -20 0 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M74 48 a10 3.5 0 1 0 20 0 a10 3.5 0 1 0 -20 0" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M74 46 L74 40 a10 3.5 0 0 1 20 0 L94 46 a10 3.5 0 0 1 -20 0 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M74 40 a10 3.5 0 1 0 20 0 a10 3.5 0 1 0 -20 0" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M74 38 L74 32 a10 3.5 0 0 1 20 0 L94 38 a10 3.5 0 0 1 -20 0 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M74 32 a10 3.5 0 1 0 20 0 a10 3.5 0 1 0 -20 0" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

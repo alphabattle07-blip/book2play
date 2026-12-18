@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 320" width="260" height="320">
+  <!-- Book2Play Modular Character: Claire (char_claire) | pose=standing | expression=neutral -->
+  <g>
+    <circle cx="104" cy="42" r="14" fill="#111111" stroke="#111111" stroke-width="3" />
+    <path d="M116 200 L112 286 L128 286" fill="none" stroke="#111111" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M144 200 L148 286 L164 286" fill="none" stroke="#111111" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M130 101 L130 113" stroke="#111111" stroke-width="5" stroke-linecap="round" />
+    <path d="M100 113 Q130 107 160 113 L165 200 L95 200 Z" fill="#EFEFEF" stroke="#111111" stroke-width="4" stroke-linejoin="round" />
+    <path d="M116 113 L130 151 L144 113" fill="#FFFFFF" stroke="#111111" stroke-width="3" stroke-linejoin="round" />
+    <path d="M100 121 L88 165 L94 197" fill="none" stroke="#111111" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M160 121 L172 165 L168 197" fill="none" stroke="#111111" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+    <ellipse cx="130" cy="68" rx="27" ry="33" fill="#FFFFFF" stroke="#111111" stroke-width="4" />
+    <path d="M103 62 Q130 24 157 62 Q138 48 103 62 Z" fill="#111111" />
+    <circle cx="121" cy="65" r="3.4" fill="#111111" />
+    <circle cx="143" cy="65" r="3.4" fill="#111111" />
+    <line x1="116" y1="55" x2="126" y2="55" stroke="#111111" stroke-width="2.4" stroke-linecap="round" />
+    <line x1="138" y1="55" x2="148" y2="55" stroke="#111111" stroke-width="2.4" stroke-linecap="round" />
+    <rect x="112" y="58" width="18" height="14" rx="2" fill="none" stroke="#111111" stroke-width="2.4" />
+    <rect x="134" y="58" width="18" height="14" rx="2" fill="none" stroke="#111111" stroke-width="2.4" />
+    <line x1="130" y1="65" x2="134" y2="65" stroke="#111111" stroke-width="2.2" />
+    <path d="M124 82 Q132 87 140 82" fill="none" stroke="#111111" stroke-width="2.8" stroke-linecap="round" />
+  </g>
+</svg>

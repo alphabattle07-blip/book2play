@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (leashed-chat-bubble) - CC BY 4.0 by Ortak Alan -->
+  <path d="M52,38 Q36,56 22,48 Q8,40 12,70 Q16,84 24,74" fill="none" stroke="#111111" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M52,38 Q36,56 22,48 Q8,40 12,70 Q16,84 24,74" fill="none" stroke="#111111" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M10,76 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0" fill="none" stroke="#111111" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M48,6 Q48,0 54,0 L90,0 Q96,0 96,6 L96,34 Q96,40 90,40 L72,40 L76,52 L60,40 L54,40 Q48,40 48,34 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M56,20 a3.2,3.2 0 1,0 6.4,0 a3.2,3.2 0 1,0 -6.4,0 M68,20 a3.2,3.2 0 1,0 6.4,0 a3.2,3.2 0 1,0 -6.4,0 M80,20 a3.2,3.2 0 1,0 6.4,0 a3.2,3.2 0 1,0 -6.4,0" fill="#FFFFFF" stroke="none" />
+  <path d="M58,38 L72,38 L72,46 L58,46 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

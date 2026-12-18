@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (heart-handshake) - CC BY 4.0 by Ortak Alan -->
+  <path d="M84.5 55.4 l-31.5 31.2 l-31.5 -31.2 a21 21 0 1 1 31.5 -27.6 a21 21 0 1 1 31.5 27.6" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M81.5 52.4 l-31.5 31.2 l-31.5 -31.2 a21 21 0 1 1 31.5 -27.6 a21 21 0 1 1 31.5 27.6" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 24.8 l-13.8 13.8 a4.2 4.2 0 0 0 0 5.9 l2.3 2.3 c2.9 2.9 7.6 2.9 10.5 0 l4.2 -4.2 a13.4 13.4 0 0 1 18.9 0 l9.5 9.5" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M52.1 64.7 l8.4 8.4" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M62.6 54.2 l8.4 8.4" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

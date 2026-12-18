@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (tennis-racket) - CC BY 4.0 by Ortak Alan -->
+  <path d="M50 66 L42 56 L58 56 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M44 62 L44 90 Q50 95 56 90 L56 62 Z" fill="#EFEFEF" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M26 33 A24 26 0 1 0 74 33 A24 26 0 1 0 26 33 Z" fill="#EFEFEF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M40 12 V54 M50 8 V58 M60 12 V54 M30 21 H70 M27 33 H73 M30 45 H70" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M26 33 A24 26 0 1 0 74 33 A24 26 0 1 0 26 33 Z" fill="none" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M44 72 H56 M44 80 H56" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

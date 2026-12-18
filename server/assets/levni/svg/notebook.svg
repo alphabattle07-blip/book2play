@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (notebook) - CC BY 4.0 by Ortak Alan -->
+  <path d="M 25 16 L 83 14 L 85 92 L 27 94 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M22 14 L80 12 L82 90 L24 92 Z" fill="none" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M36 34 L68 33 L69 56 L37 57 Z" fill="#FFFFFF" stroke="none" />
+  <path d="M36 34 L68 33 L69 56 L37 57 Z" fill="none" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M42 42 L62 42 M42 49 L56 49" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M14 24 Q22 20 32 24 M14 38 Q22 34 32 38 M14 52 Q22 48 32 52 M14 66 Q22 62 32 66 M14 80 Q22 76 32 80" fill="none" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (oil-lamp) - CC BY 4.0 by Ortak Alan -->
+  <path d="M50 10 L50 24" fill="none" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M38 32 Q50 22 62 32 L58 38 L42 38 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M40 38 C32 48 30 64 38 76 L50 92 L62 76 C70 64 68 48 60 38 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M45 44 C39 52 39 64 44 74 L50 84 L56 74 C61 64 61 52 55 44 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 70 C46 64 48 56 50 50 C52 56 54 64 50 70 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

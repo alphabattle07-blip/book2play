@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 320" width="260" height="320">
+  <!-- Book2Play Modular Character: David (char_david) | pose=standing | expression=neutral -->
+  <g>
+    <path d="M116 200 L112 286 L128 286" fill="none" stroke="#111111" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M144 200 L148 286 L164 286" fill="none" stroke="#111111" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M130 101 L130 113" stroke="#111111" stroke-width="5" stroke-linecap="round" />
+    <path d="M100 113 Q130 107 160 113 L165 200 L95 200 Z" fill="#EFEFEF" stroke="#111111" stroke-width="4" stroke-linejoin="round" />
+    <path d="M116 113 L130 151 L144 113" fill="#FFFFFF" stroke="#111111" stroke-width="3" stroke-linejoin="round" />
+    <path d="M130 121 L124 159 L130 171 L136 159 Z" fill="#111111" />
+    <path d="M100 121 L88 165 L94 197" fill="none" stroke="#111111" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M160 121 L172 165 L168 197" fill="none" stroke="#111111" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+    <ellipse cx="130" cy="68" rx="27" ry="33" fill="#FFFFFF" stroke="#111111" stroke-width="4" />
+    <path d="M103 62 Q112 28 142 34 Q164 42 157 60 Q140 50 103 62 Z" fill="#111111" />
+    <circle cx="121" cy="65" r="3.4" fill="#111111" />
+    <circle cx="143" cy="65" r="3.4" fill="#111111" />
+    <line x1="116" y1="55" x2="126" y2="55" stroke="#111111" stroke-width="2.4" stroke-linecap="round" />
+    <line x1="138" y1="55" x2="148" y2="55" stroke="#111111" stroke-width="2.4" stroke-linecap="round" />
+    <path d="M124 82 Q132 87 140 82" fill="none" stroke="#111111" stroke-width="2.8" stroke-linecap="round" />
+  </g>
+</svg>

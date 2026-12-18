@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (scooter) - CC BY 4.0 by Ortak Alan -->
+  <path d="M11 78 C11 73.1 15 69.3 20 69.3 C25 69.3 29 73.1 29 78 C29 82.9 25 86.7 20 86.7 C15 86.7 11 82.9 11 78 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M73 78 C73 73.1 77 69.3 82 69.3 C87 69.3 91 73.1 91 78 C91 82.9 87 86.7 82 86.7 C77 86.7 73 82.9 73 78 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M20 70 L76 70 L76 62 L20 62 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M22 64 L78 64 L78 72 L22 72Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M20 62 L76 62 L76 70 L20 70Z" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M80 72 L72 14 M62 14 L82 14" fill="none" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

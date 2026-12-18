@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (giant-ticket) - CC BY 4.0 by Ortak Alan -->
+  <path d="M4 22 H96 V42 a8 8 0 0 0 0 16 V78 H4 V58 a8 8 0 0 0 0 -16Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M72 22 H96 V42 a8 8 0 0 0 0 16 V78 H72Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M72 24 V76" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M12 40 H60 M12 50 H52 M12 60 H56" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

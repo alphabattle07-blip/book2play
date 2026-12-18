@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (cloche-pin) - CC BY 4.0 by Ortak Alan -->
+  <path d="M4 80 L96 80 Q96 90 86 90 L14 90 Q4 90 4 80 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M10 78 Q10 24 50 24 Q90 24 90 78 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M20 70 Q20 40 38 32" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 25 L50 20" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 24 Q36 12 40 6 Q45 -2 52 -1 Q62 0 62 8 Q62 14 50 24 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 5 m-3 0 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0" fill="#FFFFFF" stroke="none" />
+</svg>

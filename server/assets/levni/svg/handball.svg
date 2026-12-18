@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (handball) - CC BY 4.0 by Ortak Alan -->
+  <path d="M12 50 A38 38 0 1 0 88 50 A38 38 0 1 0 12 50 Z" fill="#EFEFEF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M14.4 40 Q50 52 85.6 40 A37 37 0 0 1 85.6 60 Q50 72 14.4 60 A37 37 0 0 1 14.4 40 Z" fill="#FFFFFF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M34 15 Q40 40 36 58 M66 15 Q60 40 64 58" fill="none" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M12 50 A38 38 0 1 0 88 50 A38 38 0 1 0 12 50 Z" fill="none" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

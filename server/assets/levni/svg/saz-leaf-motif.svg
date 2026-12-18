@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (saz-leaf-motif) - CC BY 4.0 by Ortak Alan -->
+  <path d="M16 78 C16 44 46 16 86 14 C88 18 84 24 76 26 C52 34 34 48 30 72 C28 84 22 86 16 78 Z" fill="#FFFFFF" stroke="#111111" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M24 72 C40 46 58 32 80 24" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M44 64 L36 62 M54 50 L47 45 M66 38 L62 32" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

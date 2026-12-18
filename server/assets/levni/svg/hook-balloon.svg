@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (hook-balloon) - CC BY 4.0 by Ortak Alan -->
+  <path d="M22,32 a28,32 0 1,0 56,0 a28,32 0 1,0 -56,0" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M44,64 L50,70 L56,64 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50,64 Q44,72 54,78 V84 M54,84 V90 Q54,98 44,96 Q38,93 40,87 M40,87 L35,91" fill="none" stroke="#FFFFFF" stroke-width="1.89" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M38,16 Q42,10 50,10" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

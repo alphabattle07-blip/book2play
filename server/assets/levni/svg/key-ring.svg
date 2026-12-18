@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (key-ring) - CC BY 4.0 by Ortak Alan -->
+  <path d="M34 24 C34 16.2 41 10 50 10 C59 10 66 16.2 66 24 C66 31.8 59 38 50 38 C41 38 34 31.8 34 24 Z" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M47 38 L43 82 L53 82 L55 40Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M44 36 L40 80 L50 80 L52 38Z" fill="none" stroke="#111111" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M44 36 L40 80 L50 80 L52 38Z" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M40 80 L34 80 M40 70 L35 70" fill="none" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M56 38 L68 76 L76 72 L62 36Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

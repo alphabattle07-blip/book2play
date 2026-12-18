@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (crown) - CC BY 4.0 by Ortak Alan -->
+  <path d="M17 75L13 35L37 55L53 25L69 55L93 35L89 75Q53 81 17 75Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M18 79Q53 87 88 79L87 91Q53 97 19 91Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M14 72 L10 32 L34 52 L50 22 L66 52 L90 32 L86 72 Q50 78 14 72 Z" fill="none" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M15 76 Q50 84 85 76 L84 88 Q50 94 16 88 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M5 30 Q5 25 10 25 Q15 25 15 30 Q15 35 10 35 Q5 35 5 30 Z" fill="#FFFFFF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M45 18 Q45 13 50 13 Q55 13 55 18 Q55 23 50 23 Q45 23 45 18 Z" fill="#FFFFFF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M85 30 Q85 25 90 25 Q95 25 95 30 Q95 35 90 35 Q85 35 85 30 Z" fill="#FFFFFF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

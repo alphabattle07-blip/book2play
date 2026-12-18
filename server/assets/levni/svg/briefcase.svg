@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (briefcase) - CC BY 4.0 by Ortak Alan -->
+  <path d="M36 28 L36 18 Q36 14 40 14 L60 14 Q64 14 64 18 L64 28" fill="none" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M13 36 Q13 30 19 30 L87 30 Q93 30 93 36 L93 82 Q93 88 87 88 L19 88 Q13 88 13 82 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M10 34 Q10 28 16 28 L84 28 Q90 28 90 34 L90 80 Q90 86 84 86 L16 86 Q10 86 10 80 Z" fill="none" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M10 54 L90 54" fill="none" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M43 48 L58 48 L58 62 L43 62 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

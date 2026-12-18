@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (turkish-coffee-cup) - CC BY 4.0 by Ortak Alan -->
+  <path d="M22 82 Q50 74 78 82 Q84 86 78 90 L22 90 Q16 86 22 82 Z" fill="#EFEFEF" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M32 40 L68 40 C66 54 62 66 56 70 C52 72 48 72 44 70 C38 66 34 54 32 40 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M36 44 L64 44" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M37 45 Q50 51 63 45 Q50 49 37 45 Z" fill="#FFFFFF" stroke="none" />
+  <path d="M68 48 C78 48 78 60 68 60" fill="none" stroke="#111111" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (dolmus-minibus) - CC BY 4.0 by Ortak Alan -->
+  <path d="M40 20 L60 20 Q62 20 62 22 L62 28 Q62 30 60 30 L40 30 Q38 30 38 28 L38 22 Q38 20 40 20 Z" fill="#FFFFFF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M8 42 Q8 32 20 32 L72 32 Q80 32 86 46 L92 54 L92 76 L8 76 Z" fill="#EFEFEF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M18 38 L62 38 Q65 38 65 41 L65 51 Q65 54 62 54 L18 54 Q15 54 15 51 L15 41 Q15 38 18 38 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M70 38 L78 38 L86 52 L70 52 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M8 64 H92" fill="none" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M17 78 A11 11 0 1 0 39 78 A11 11 0 1 0 17 78 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M61 78 A11 11 0 1 0 83 78 A11 11 0 1 0 61 78 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M28 78 h.1" fill="none" stroke="#FFFFFF" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M72 78 h.1" fill="none" stroke="#FFFFFF" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

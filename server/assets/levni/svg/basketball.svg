@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (basketball) - CC BY 4.0 by Ortak Alan -->
+  <path d="M 15 54 Q 13 26 39 16 Q 67 8 85 28 Q 95 46 87 68 Q 75 92 49 90 Q 19 86 15 54 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M12 52 Q10 24 36 14 Q64 6 82 26 Q92 44 84 66 Q72 90 46 88 Q16 84 12 52 Z" fill="none" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M49 12 Q54 50 47 88 M12 52 Q50 56 86 48 M22 24 Q40 40 24 78 M78 22 Q60 42 76 80" fill="none" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

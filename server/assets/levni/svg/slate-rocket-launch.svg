@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (slate-rocket-launch) - CC BY 4.0 by Ortak Alan -->
+  <path d="M4 42 H96 V94 H4Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M4 58 H96 M4 74 H96" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M14 66 H40 M14 82 H56" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M4 36 H96 V42 H4Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M4 36 L96 10 L99 22 L4 42Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M10 37 L18 34.7 L23 21 L15 23.3Z" fill="#FFFFFF" stroke="none" />
+  <path d="M25 37 L33 34.7 L38 21 L30 23.3Z" fill="#FFFFFF" stroke="none" />
+  <path d="M40 37 L48 34.7 L53 21 L45 23.3Z" fill="#FFFFFF" stroke="none" />
+  <path d="M55 37 L63 34.7 L68 21 L60 23.3Z" fill="#FFFFFF" stroke="none" />
+  <path d="M70 37 L78 34.7 L83 21 L75 23.3Z" fill="#FFFFFF" stroke="none" />
+  <path d="M85 37 L93 34.7 L98 21 L90 23.3Z" fill="#FFFFFF" stroke="none" />
+</svg>

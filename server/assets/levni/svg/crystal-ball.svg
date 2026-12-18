@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (crystal-ball) - CC BY 4.0 by Ortak Alan -->
+  <path d="M22 92 L30 72 Q50 82 70 72 L78 92 Z" fill="#EFEFEF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M17 44 A33 33 0 1 0 83 44 A33 33 0 1 0 17 44 Z" fill="#EFEFEF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 31 L53.5 40.5 L63 44 L53.5 47.5 L50 57 L46.5 47.5 L37 44 L46.5 40.5 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M30 30 Q34 22 42 18" fill="none" stroke="#FFFFFF" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M66 60 h.1" fill="none" stroke="#FFFFFF" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

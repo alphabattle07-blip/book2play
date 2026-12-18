@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (heart-broken) - CC BY 4.0 by Ortak Alan -->
+  <path d="M84.5 55.4 l-31.5 31.2 l-31.5 -31.2 a21 21 0 1 1 31.5 -27.6 a21 21 0 1 1 31.5 27.6" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M81.5 52.4 l-31.5 31.2 l-31.5 -31.2 a21 21 0 1 1 31.5 -27.6 a21 21 0 1 1 31.5 27.6" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 24.8 l-8.4 16.8 l16.8 12.6 l-8.4 16.8 v12.6" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

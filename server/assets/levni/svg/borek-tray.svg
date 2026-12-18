@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (borek-tray) - CC BY 4.0 by Ortak Alan -->
+  <path d="M7 50 A43 43 0 1 0 93 50 A43 43 0 1 0 7 50 Z" fill="#EFEFEF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M18 50 A32 32 0 1 0 82 50 A32 32 0 1 0 18 50 Z" fill="#EFEFEF" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 50 Q58 50 58 58 Q58 68 47 68 Q34 68 34 54 Q34 38 52 38 Q70 38 70 58 Q70 76 48 76" fill="none" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

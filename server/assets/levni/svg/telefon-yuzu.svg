@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (telefon-yuzu) - CC BY 4.0 by Ortak Alan -->
+  <path d="M10 12 L90 12 L90 160 L10 160 Z" fill="#EFEFEF" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 40 Q64 40 64 54 Q64 68 50 68 Q36 68 36 54 Q36 40 50 40 Z M24 104 Q50 66 76 104" fill="none" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M24 116 L76 116 M24 128 L66 128" fill="none" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 156 Q28 140 32 130 Q38 122 50 130 Q62 122 68 130 Q72 140 50 156 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (credit-card) - CC BY 4.0 by Ortak Alan -->
+  <path d="M12 34.5 Q11.2 28.6 17.1 27.7 L80.5 18.8 Q86.5 18 87.3 23.9 L93.7 69.5 Q94.5 75.4 88.6 76.3 L25.2 85.2 Q19.3 86 18.4 80.1 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M9 31.5 Q8.2 25.6 14.1 24.7 L77.5 15.8 Q83.5 15 84.3 20.9 L90.7 66.5 Q91.5 72.4 85.6 73.3 L22.2 82.2 Q16.3 83 15.4 77.1 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M10.1 39.4 L85.4 28.9 L87.1 40.8 L11.8 51.3 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M13 45.1 L84.3 35.1" fill="none" stroke="#111111" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M20.8 58.1 L36.7 55.9 L38.6 69.8 L22.8 72 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M48 64.4 L79.7 60" fill="none" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

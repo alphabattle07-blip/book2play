@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (mic-lamp-empty-chair) - CC BY 4.0 by Ortak Alan -->
+  <path d="M52 34 L82 34 L100 98 L34 98Z" fill="#FFFFFF" stroke="none" />
+  <path d="M16 98 V24 Q16 8 34 8 H52" fill="none" stroke="#FFFFFF" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M6 98 H94" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M46 12 Q58 -4 76 6 L88 30 Q72 44 56 32Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M54 12 L70 36 M62 6 L80 32 M48 20 L60 38" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M56 66 V90 M80 66 V90" fill="none" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M54 64 H84 V70 H54Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M54 44 H61 V66 H54Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

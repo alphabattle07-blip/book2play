@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (stone-suitcase) - CC BY 4.0 by Ortak Alan -->
+  <path d="M34 26 Q34 8 50 8 Q66 8 66 26" fill="none" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M8 44 Q6 28 24 26 L50 22 L78 26 Q96 30 94 48 L96 72 Q96 92 74 92 L26 92 Q6 92 6 72Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M6 52 H94" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M24 52 V66 H36 V52 M64 52 V66 H76 V52" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M18 32 L26 42 L20 50 M70 70 L62 78 L72 86 M82 36 L76 44" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M36 78 Q44 72 52 78" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

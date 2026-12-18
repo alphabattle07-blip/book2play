@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (cushion) - CC BY 4.0 by Ortak Alan -->
+  <path d="M22 26 Q50 20 78 26 L78 74 Q50 80 22 74 Z" fill="#EFEFEF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M22 26 L50 50 M78 26 L50 50 M22 74 L50 50 M78 74 L50 50" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M44 50 A6 6 0 1 0 56 50 A6 6 0 1 0 44 50 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M20 24 L14 18 M80 24 L86 18 M20 76 L14 82 M80 76 L86 82" fill="none" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M14 18 h0.1 M86 18 h0.1 M14 82 h0.1 M86 82 h0.1" fill="none" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (medal) - CC BY 4.0 by Ortak Alan -->
+  <path d="M 33 8 L 51 8 L 59 46 L 43 50 Z M 55 8 L 73 8 L 65 50 L 53 46 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M30 6 L48 6 L58 46 M52 6 L70 6 L60 46" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M26 66 Q26 43.92 50 43.92 Q74 43.92 74 66 Q74 88.08 50 88.08 Q26 88.08 26 66 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M 52 55 L 55.5 63.1 L 64.4 64 L 57.7 69.9 L 59.6 78.5 L 52 74 L 44.4 78.5 L 46.3 69.9 L 39.6 64 L 48.5 63.1 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 53 L53.5 61.1 L62.4 62 L55.7 67.9 L57.6 76.5 L50 72 L42.4 76.5 L44.3 67.9 L37.6 62 L46.5 61.1 Z" fill="none" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

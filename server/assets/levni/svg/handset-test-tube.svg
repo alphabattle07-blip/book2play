@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (handset-test-tube) - CC BY 4.0 by Ortak Alan -->
+  <path d="M8 28 Q8 22 14 22 H28 Q32 22 32 28 V60 Q32 66 28 66 H14 Q8 66 8 60Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M32 36 Q50 30 68 36 V48 Q50 42 32 48Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M68 12 H90 V62 Q90 76 79 76 Q68 76 68 62Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M68 44 H90 V62 Q90 76 79 76 Q68 76 68 62Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M65 12 H93" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M79 -2 Q84 6 79 8 Q74 6 79 -2Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M14 30 H26 M14 38 H26 M14 46 H26" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M44 48 Q36 56 46 60 Q56 64 46 70 Q36 76 46 82 Q54 88 48 94" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

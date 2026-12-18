@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (keyhole-mask) - CC BY 4.0 by Ortak Alan -->
+  <path d="M50 4 Q86 6 84 46 Q82 86 50 98 Q18 86 16 46 Q14 6 50 4 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M26 36 Q34 29 42 36 M58 36 Q66 29 74 36" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M30 66 Q50 82 70 66" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 44 m-6 0 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 M47 48 L45 62 L55 62 L53 48 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

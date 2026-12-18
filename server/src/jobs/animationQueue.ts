@@ -3,10 +3,15 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { v4 as uuidv4 } from 'uuid';
 import { env } from '../config/env.js';
+import { VideoAttributionReport } from '../illustrations/licenceRegistry.js';
+import {
+  planChapterStoryboard,
+  PlannedChapterStoryboard,
+} from '../illustrations/scenePlanner.js';
+import { getUsageSummary, recordUsage } from '../illustrations/usageTracker.js';
 import { ChapterPlay } from '../schemas/chapterPlaySchema.js';
 import { analyzeChapterToPlay } from '../services/aiAnalyzer.js';
-import { generateHandDrawnAnimation } from '../services/animationEngine.js';
-import { adaptChapterPlayToKinoDraw, AdapterLimitation } from '../services/kinodrawAdapter.js';
+import { generateWhiteboardAnimation } from '../services/animationEngine.js';
 import { storeChapterAnimationAssets, StoredAssetSummary } from '../services/storageService.js';
 import { generateMultiVoiceAudio } from '../services/ttsService.js';
 import { processAndCombineVideo, VideoProbeInfo } from '../services/videoProcessor.js';
@@ -28,6 +33,7 @@ export interface GenerateChapterJobInput {
   chapterTitle: string;
   chapterContent: string;
   forceMock?: boolean;
+  extraMissingTestQuery?: string;
 }
 
 export interface AnimationJobRecord {
@@ -48,7 +54,11 @@ export interface AnimationJobRecord {
     localVideoPath: string;
     probe: VideoProbeInfo;
     storage: StoredAssetSummary;
-    limitations: AdapterLimitation[];
+    attribution: VideoAttributionReport;
+    illustrationMetrics: PlannedChapterStoryboard['metrics'];
+    characterBindings: PlannedChapterStoryboard['characterBindings'];
+    renderTimeMs: number;
+    usageTotals: Awaited<ReturnType<typeof getUsageSummary>>;
     play: ChapterPlay;
   };
 }
@@ -90,39 +100,55 @@ export async function runAnimationPipeline(
   await fs.mkdir(workDir, { recursive: true });
 
   try {
-    // Stage 1: AI Analysis + JSON Validation
-    updateJob(jobId, { status: 'analyzing', progress: 12 });
+    // Stage 1: AI Chapter Analysis + Validation + Multi-Source Visual Direction
+    updateJob(jobId, { status: 'analyzing', progress: 14 });
     const { play, providerUsed } = await analyzeChapterToPlay({
       bookTitle: input.bookTitle,
       chapterTitle: input.chapterTitle,
       chapterContent: input.chapterContent,
       forceMock: input.forceMock,
     });
+
+    await recordUsage({
+      kind: 'text_llm',
+      provider: providerUsed,
+      model: providerUsed === 'gemini' ? env.llmModel : providerUsed,
+      success: true,
+      estimatedCostUsd: providerUsed === 'local-dynamic-story-builder' ? 0 : 0.0015,
+      context: `${input.bookTitle} - ${input.chapterTitle}`,
+    });
+
     await fs.writeFile(path.join(workDir, 'play.json'), JSON.stringify(play, null, 2), 'utf-8');
 
-    // Stage 2: Dedicated JSON -> KinoDraw Adapter
-    const bundle = adaptChapterPlayToKinoDraw(play);
-    await fs.writeFile(path.join(workDir, 'script.md'), bundle.scriptMarkdown, 'utf-8');
+    // Resolve all illustrations across Levni, Open Peeps, Modular Characters, Kitbitz, CocoMaterial (+ optional AI fallback)
+    const storyboard = await planChapterStoryboard(play, input.extraMissingTestQuery);
     await fs.writeFile(
-      path.join(workDir, 'kinodraw_manifest.json'),
-      JSON.stringify(bundle, null, 2),
+      path.join(workDir, 'storyboard_manifest.json'),
+      JSON.stringify(storyboard, null, 2),
+      'utf-8',
+    );
+    await fs.writeFile(
+      path.join(workDir, 'attribution_report.json'),
+      JSON.stringify(storyboard.attribution, null, 2),
       'utf-8',
     );
 
-    // Stage 3: Multi-Voice Audio Generation (generated first so scene visuals match exact audio durations)
-    updateJob(jobId, { status: 'generating_audio', progress: 35 });
-    const audioResult = await generateMultiVoiceAudio(bundle, workDir);
+    // Stage 2: Multi-Voice Audio Generation
+    updateJob(jobId, { status: 'generating_audio', progress: 36 });
+    const audioResult = await generateMultiVoiceAudio(storyboard, workDir);
 
-    // Stage 4: Hand-Drawn Animation Generation (KinoDraw CLI or B&W 2D sketch engine)
-    updateJob(jobId, { status: 'generating_animation', progress: 60 });
-    const animationResult = await generateHandDrawnAnimation(bundle, audioResult, workDir);
+    // Stage 3: Multi-Source B&W Whiteboard 2D Animation Rendering
+    updateJob(jobId, { status: 'generating_animation', progress: 62 });
+    const renderStart = Date.now();
+    const animationResult = await generateWhiteboardAnimation(storyboard, audioResult, workDir);
+    const renderTimeMs = Date.now() - renderStart;
 
-    // Stage 5: FFmpeg Video + Audio Processing & Validation
-    updateJob(jobId, { status: 'processing_video', progress: 80 });
+    // Stage 4: FFmpeg Video + Audio Muxing & FFprobe Validation
+    updateJob(jobId, { status: 'processing_video', progress: 82 });
     const videoResult = await processAndCombineVideo(animationResult, audioResult, workDir);
 
-    // Stage 6: Supabase Storage Upload (or local disk fallback)
-    updateJob(jobId, { status: 'uploading', progress: 92 });
+    // Stage 5: Supabase Storage Upload (or local disk fallback)
+    updateJob(jobId, { status: 'uploading', progress: 93 });
     const storage = await storeChapterAnimationAssets({
       bookId: input.bookId,
       chapterId: input.chapterId,
@@ -131,6 +157,8 @@ export async function runAnimationPipeline(
       narrationDir: audioResult.narrationDir,
       scenesDir: animationResult.scenesDir,
     });
+
+    const usageTotals = await getUsageSummary();
 
     const completed = updateJob(jobId, {
       status: 'completed',
@@ -143,7 +171,11 @@ export async function runAnimationPipeline(
         localVideoPath: videoResult.outputPath,
         probe: videoResult.probe,
         storage,
-        limitations: bundle.limitations,
+        attribution: storyboard.attribution,
+        illustrationMetrics: storyboard.metrics,
+        characterBindings: storyboard.characterBindings,
+        renderTimeMs,
+        usageTotals,
         play,
       },
     });
@@ -223,7 +255,6 @@ export async function enqueueChapterAnimationJob(
   if (bullQueue) {
     await bullQueue.add('generate-chapter', { jobId, input }, { jobId });
   } else {
-    // Non-blocking background execution for local dev without Redis
     setImmediate(() => {
       void runAnimationPipeline(jobId, input);
     });

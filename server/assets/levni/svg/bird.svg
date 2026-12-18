@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (bird) - CC BY 4.0 by Ortak Alan -->
+  <path d="M48 78 L48 91 M58 76 L58 91" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M26 68 L8 80 L30 80 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M27 73 C23 55 39 45 55 49 C59 33 79 31 83 43 L96 49 L83 54 C83 67 69 81 49 82 Z" fill="#FFFFFF" stroke="none" />
+  <path d="M24 70 C20 52 36 42 52 46 C56 30 76 28 80 40 L93 46 L80 51 C80 64 66 78 46 79 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M34 60 C42 52 56 56 60 64 C52 72 40 72 34 60 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M32 58 C40 50 54 54 58 62 C50 70 38 70 32 58 Z" fill="none" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M73 38 L73.4 38.2" fill="none" stroke="#111111" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

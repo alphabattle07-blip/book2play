@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (clapper-roof-haunted-house) - CC BY 4.0 by Ortak Alan -->
+  <path d="M26,44 L74,44 L74,96 L26,96 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M36,54 L46,54 L46,70 L36,70 Z M56,54 L66,54 L66,70 L56,70 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M44,78 L56,78 L56,96 L44,96 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M18.0,32.0 L82.0,32.0 L82.0,44.0 L18.0,44.0 Z" fill="#111111" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M25.2,32.0 L31.6,32.0 L24.4,44.0 L18.0,44.0 Z" fill="#FFFFFF" stroke="none" />
+  <path d="M38.0,32.0 L44.4,32.0 L37.2,44.0 L30.8,44.0 Z" fill="#FFFFFF" stroke="none" />
+  <path d="M50.8,32.0 L57.2,32.0 L50.0,44.0 L43.6,44.0 Z" fill="#FFFFFF" stroke="none" />
+  <path d="M63.6,32.0 L70.0,32.0 L62.8,44.0 L56.4,44.0 Z" fill="#FFFFFF" stroke="none" />
+  <path d="M76.4,32.0 L82.8,32.0 L75.6,44.0 L69.2,44.0 Z" fill="#FFFFFF" stroke="none" />
+  <path d="M18.0,32.0 L78.1,10.1 L74.0,-1.2 L13.9,20.7 Z" fill="#111111" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M24.8,29.5 L30.8,27.3 L19.9,18.5 L13.9,20.7 Z" fill="#FFFFFF" stroke="none" />
+  <path d="M36.8,25.2 L42.8,23.0 L31.9,14.2 L25.9,16.3 Z" fill="#FFFFFF" stroke="none" />
+  <path d="M48.8,20.8 L54.8,18.6 L44.0,9.8 L38.0,12.0 Z" fill="#FFFFFF" stroke="none" />
+  <path d="M60.8,16.4 L66.9,14.2 L56.0,5.4 L50.0,7.6 Z" fill="#FFFFFF" stroke="none" />
+  <path d="M72.9,12.0 L78.9,9.8 L68.0,1.0 L62.0,3.2 Z" fill="#FFFFFF" stroke="none" />
+  <path d="M14,28 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

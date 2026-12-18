@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (question-cable) - CC BY 4.0 by Ortak Alan -->
+  <path d="M20 34 Q20 6 50 6 Q80 6 80 32 Q80 52 50 60 Q44 62 44 74" fill="none" stroke="#FFFFFF" stroke-width="1.89" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M44 84 m-4 0 a4 4 0 1 0 8 0 a4 4 0 1 0 -8 0" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

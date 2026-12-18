@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (app-grid) - CC BY 4.0 by Ortak Alan -->
+  <path d="M31 8 Q29 8 29 12 L29 88 Q29 92 33 92 L67 92 Q71 92 71 88 L71 12 Q71 8 67 8 Z" fill="#FFFFFF" stroke="none" />
+  <path d="M34 10 Q32 10 32 14 L32 90 Q32 94 36 94 L70 94 Q74 94 74 90 L74 14 Q74 10 70 10 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M31 8 Q29 8 29 12 L29 88 Q29 92 33 92 L67 92 Q71 92 71 88 L71 12 Q71 8 67 8 Z" fill="none" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M44 14 L56 14" fill="none" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M38 21 L42 21 Q44 21 44 23 L44 27 Q44 29 42 29 L38 29 Q36 29 36 27 L36 23 Q36 21 38 21 Z" fill="#FFFFFF" stroke="none" />
+  <path d="M48 21 L52 21 Q54 21 54 23 L54 27 Q54 29 52 29 L48 29 Q46 29 46 27 L46 23 Q46 21 48 21 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M58 21 L62 21 Q64 21 64 23 L64 27 Q64 29 62 29 L58 29 Q56 29 56 27 L56 23 Q56 21 58 21 Z" fill="#FFFFFF" stroke="none" />
+  <path d="M38 31 L42 31 Q44 31 44 33 L44 37 Q44 39 42 39 L38 39 Q36 39 36 37 L36 33 Q36 31 38 31 Z" fill="#FFFFFF" stroke="none" />
+  <path d="M48 31 L52 31 Q54 31 54 33 L54 37 Q54 39 52 39 L48 39 Q46 39 46 37 L46 33 Q46 31 48 31 Z" fill="#FFFFFF" stroke="none" />
+  <path d="M58 31 L62 31 Q64 31 64 33 L64 37 Q64 39 62 39 L58 39 Q56 39 56 37 L56 33 Q56 31 58 31 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M38 41 L42 41 Q44 41 44 43 L44 47 Q44 49 42 49 L38 49 Q36 49 36 47 L36 43 Q36 41 38 41 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M48 41 L52 41 Q54 41 54 43 L54 47 Q54 49 52 49 L48 49 Q46 49 46 47 L46 43 Q46 41 48 41 Z" fill="#FFFFFF" stroke="none" />
+  <path d="M58 41 L62 41 Q64 41 64 43 L64 47 Q64 49 62 49 L58 49 Q56 49 56 47 L56 43 Q56 41 58 41 Z" fill="#FFFFFF" stroke="none" />
+  <path d="M38 51 L42 51 Q44 51 44 53 L44 57 Q44 59 42 59 L38 59 Q36 59 36 57 L36 53 Q36 51 38 51 Z" fill="#FFFFFF" stroke="none" />
+  <path d="M48 51 L52 51 Q54 51 54 53 L54 57 Q54 59 52 59 L48 59 Q46 59 46 57 L46 53 Q46 51 48 51 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M58 51 L62 51 Q64 51 64 53 L64 57 Q64 59 62 59 L58 59 Q56 59 56 57 L56 53 Q56 51 58 51 Z" fill="#FFFFFF" stroke="none" />
+  <path d="M39 72 L61 72 Q64 72 64 75 L64 79 Q64 82 61 82 L39 82 Q36 82 36 79 L36 75 Q36 72 39 72 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M39 72 L61 72 Q64 72 64 75 L64 79 Q64 82 61 82 L39 82 Q36 82 36 79 L36 75 Q36 72 39 72 Z" fill="none" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

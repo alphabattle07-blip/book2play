@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (boxing-glove) - CC BY 4.0 by Ortak Alan -->
+  <path d="M24 42 Q20 14 48 10 Q80 6 88 36 Q94 60 76 69 L72 76 L32 76 Q26 62 24 42 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M28 44 Q46 34 58 46 Q58 60 42 60 Q28 60 28 44 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M32 76 L72 76 L70 94 L34 94 Z" fill="#FFFFFF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M37 83 L67 83 M38 89 L66 89" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M40 24 Q52 16 66 20" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

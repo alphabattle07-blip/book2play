@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (dog-plinth-banana) - CC BY 4.0 by Ortak Alan -->
+  <path d="M18 72 H82 V82 H18Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M24 82 H76 V96 H24Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M30 72 Q24 48 38 38 Q48 30 58 36 L60 22 Q60 8 72 8 L88 14 L90 22 L76 25 L70 40 Q74 58 66 72Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M60 12 Q50 18 56 32 Q64 28 64 14Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M30 66 Q16 66 18 52 Q22 58 30 58" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M76 14.2 a1.8 1.8 0 1 0 0.1 0Z" fill="#111111" stroke="none" />
+  <path d="M56 46 V72 M47 50 V72" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M64 98 Q74 90 92 94 Q80 96 70 100 Q84 100 94 98 Q80 104 66 102Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (sneaker) - CC BY 4.0 by Ortak Alan -->
+  <path d="M11 72 L12 38 Q12 31 20 33 L33 37 Q38 47 50 49 L74 55 Q92 59 92 71 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M 73 57 Q 95 61 95 73 L 63 73 Q 67 62 73 57 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M8 72 L92 70 Q95 79 86 83 L16 83 Q6 82 8 72 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M34 38 L42 32 M40 43 L49 37 M47 48 L56 43" fill="none" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M62 56 Q58 66 60 71" fill="none" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M12 62 L26 62" fill="none" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

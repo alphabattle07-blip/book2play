@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (bolt-badge) - CC BY 4.0 by Ortak Alan -->
+  <path d="M88 50 C88 71 71 88 50 88 C29 88 12 71 12 50 C12 29 29 12 50 12 C71 12 88 29 88 50 Z" fill="#EFEFEF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M56 20 L34 54 L48 54 L42 80 L66 44 L52 44 Z" fill="#FFFFFF" stroke="#111111" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

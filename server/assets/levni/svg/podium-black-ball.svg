@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (podium-black-ball) - CC BY 4.0 by Ortak Alan -->
+  <path d="M36 44 L64 44 L64 96 L36 96 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M6 62 L36 62 L36 96 L6 96 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M64 72 L94 72 L94 96 L64 96 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M33,28 a17,17 0 1,0 34,0 a17,17 0 1,0 -34,0" fill="#111111" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M46.6,18.1 a3.4000000000000004,3.4000000000000004 0 1,0 6.800000000000001,0 a3.4000000000000004,3.4000000000000004 0 1,0 -6.800000000000001,0" fill="#FFFFFF" stroke="none" />
+  <path d="M56,25 a3.4000000000000004,3.4000000000000004 0 1,0 6.800000000000001,0 a3.4000000000000004,3.4000000000000004 0 1,0 -6.800000000000001,0" fill="#FFFFFF" stroke="none" />
+  <path d="M52.4,36 a3.4000000000000004,3.4000000000000004 0 1,0 6.800000000000001,0 a3.4000000000000004,3.4000000000000004 0 1,0 -6.800000000000001,0" fill="#FFFFFF" stroke="none" />
+  <path d="M40.800000000000004,36 a3.4000000000000004,3.4000000000000004 0 1,0 6.800000000000001,0 a3.4000000000000004,3.4000000000000004 0 1,0 -6.800000000000001,0" fill="#FFFFFF" stroke="none" />
+  <path d="M37.2,25 a3.4000000000000004,3.4000000000000004 0 1,0 6.800000000000001,0 a3.4000000000000004,3.4000000000000004 0 1,0 -6.800000000000001,0" fill="#FFFFFF" stroke="none" />
+  <path d="M47.45,28 a2.55,2.55 0 1,0 5.1,0 a2.55,2.55 0 1,0 -5.1,0" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M42 56 L46 52 L46 70 M43 70 L49 70" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M12 76 Q17 70 22 76 Q22 82 12 84 L24 84" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M70 80 Q76 76 80 80 Q84 84 78 86 Q86 88 82 92 Q76 94 70 90" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

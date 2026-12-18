@@ -45,6 +45,7 @@ yarn-error.*
 server/node_modules/
 server/dist/
 server/output/
+server/assets/generated/
 server/.env
 server/worker/.venv/
 server/worker/__pycache__/

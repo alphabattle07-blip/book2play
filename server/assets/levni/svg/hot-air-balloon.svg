@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (hot-air-balloon) - CC BY 4.0 by Ortak Alan -->
+  <path d="M40 82 L60 82 L58 92 L42 92 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M42 72 L40 82 M58 72 L60 82" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 10 C20 10 12 36 20 52 C26 62 38 68 42 72 L58 72 C62 68 74 62 80 52 C88 36 80 10 50 10 Z" fill="#EFEFEF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 10 C36 18 34 50 42 72 L58 72 C66 50 64 18 50 10 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

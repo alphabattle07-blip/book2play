@@ -1,0 +1,202 @@
+import crypto from 'node:crypto';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { env } from '../config/env.js';
+import { loadCatalogue, registerAssetInCatalogue } from './assetCatalogue.js';
+import { buildEnglishKeywords } from './assetNormalizer.js';
+import { clearSearchCache } from './assetSearch.js';
+import { LICENCE_REGISTRY } from './licenceRegistry.js';
+import { IllustrationAsset, NormalizedCategory } from './types.js';
+import { recordUsage } from './usageTracker.js';
+
+export interface GenerateFallbackImageRequest {
+  description: string;
+  category: NormalizedCategory;
+  reason: string;
+}
+
+export interface GenerateFallbackImageResult {
+  status: 'generated' | 'reused_cache' | 'disabled' | 'failed';
+  asset?: IllustrationAsset;
+  error?: string;
+}
+
+function hashPrompt(description: string, category: string): string {
+  return crypto
+    .createHash('sha256')
+    .update(`${category.toLowerCase()}::${description.trim().toLowerCase()}`)
+    .digest('hex')
+    .slice(0, 12);
+}
+
+function buildBook2PlayImagePrompt(description: string): string {
+  return [
+    `Minimalist black-and-white 2D hand-drawn ink illustration of: ${description}.`,
+    'Pure flat white background (#FFFFFF), crisp uniform black ink line art (#111111),',
+    'educational whiteboard explainer style, simple recognizable silhouette,',
+    'NO color, NO gradients, NO 3D rendering, NO photorealism, NO text or letters, NO complex background.',
+  ].join(' ');
+}
+
+async function callGoogleImageModel(prompt: string): Promise<Buffer> {
+  if (!env.geminiApiKey) {
+    throw new Error('GEMINI_API_KEY is required when IMAGE_GEN_ENABLED=true');
+  }
+
+  const model = env.geminiImageModel;
+
+  // Path A: Imagen 3 / Imagen 4 (:predict endpoint)
+  if (model.startsWith('imagen-')) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:predict?key=${encodeURIComponent(env.geminiApiKey)}`;
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        instances: [{ prompt }],
+        parameters: {
+          sampleCount: 1,
+          aspectRatio: '1:1',
+        },
+      }),
+    });
+    if (!res.ok) {
+      const text = await res.text();
+      throw new Error(`Google Imagen API error (${res.status}): ${text}`);
+    }
+    const data = (await res.json()) as any;
+    const b64 = data?.predictions?.[0]?.bytesBase64Encoded;
+    if (!b64) {
+      throw new Error('Imagen API returned no image bytes');
+    }
+    return Buffer.from(b64, 'base64');
+  }
+
+  // Path B: Native Gemini image generation model (e.g. gemini-2.5-flash-image)
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(env.geminiApiKey)}`;
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      contents: [{ role: 'user', parts: [{ text: prompt }] }],
+      generationConfig: {
+        responseModalities: ['IMAGE'],
+      },
+    }),
+  });
+
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`Gemini Image API error (${res.status}): ${text}`);
+  }
+
+  const data = (await res.json()) as any;
+  const parts: any[] = data?.candidates?.[0]?.content?.parts || [];
+  const imgPart = parts.find((p) => p?.inlineData?.data);
+  if (!imgPart) {
+    throw new Error(`Model ${model} returned no inline image data`);
+  }
+  return Buffer.from(imgPart.inlineData.data, 'base64');
+}
+
+/**
+ * Fallback AI Image Generation Service.
+ * Strictly invoked ONLY after all integrated libraries (Levni, Open Peeps, Modular Characters,
+ * Kitbitz, CocoMaterial) and scene composition cannot satisfy the requested illustration.
+ */
+export async function generateMissingIllustrationFallback(
+  req: GenerateFallbackImageRequest,
+): Promise<GenerateFallbackImageResult> {
+  const hash = hashPrompt(req.description, req.category);
+  const assetId = `AI-${hash.toUpperCase()}`;
+
+  // 1. Always check permanent cache first (prevent duplicate API calls across books/chapters!)
+  const catalogue = await loadCatalogue();
+  const cached = catalogue.assets.find((a) => a.id === assetId && a.qualityStatus === 'approved');
+  if (cached) {
+    await recordUsage({
+      kind: 'image_generation',
+      provider: 'google',
+      model: env.geminiImageModel,
+      success: true,
+      imagesGenerated: 0,
+      estimatedCostUsd: 0,
+      cacheHit: true,
+      context: `Reused cached asset ${assetId} for "${req.description}"`,
+    });
+    return { status: 'reused_cache', asset: cached };
+  }
+
+  // 2. Respect configuration flag so image generation can be cleanly disabled
+  if (!env.imageGenEnabled) {
+    return {
+      status: 'disabled',
+      error: `Image generation is disabled (IMAGE_GEN_ENABLED=false). Missing asset recorded for: "${req.description}"`,
+    };
+  }
+
+  const prompt = buildBook2PlayImagePrompt(req.description);
+  const generatedDir = path.join(env.assetsDir, 'generated');
+  await fs.mkdir(generatedDir, { recursive: true });
+
+  const localRelPath = path.join('generated', `${assetId.toLowerCase()}.png`);
+  const localAbsPath = path.join(env.assetsDir, localRelPath);
+
+  try {
+    const pngBytes = await callGoogleImageModel(prompt);
+    await fs.writeFile(localAbsPath, pngBytes);
+
+    const policy = LICENCE_REGISTRY.ai_generated;
+    const newAsset: IllustrationAsset = {
+      id: assetId,
+      name: req.description.slice(0, 64),
+      source: 'ai_generated',
+      category: req.category,
+      subcategory: 'generated_fallback',
+      description: `AI-generated B&W hand-drawn illustration: ${req.description}`,
+      keywords: buildEnglishKeywords({
+        name: req.description,
+        category: req.category,
+        extra: ['generated', 'custom'],
+      }),
+      originalTags: [req.description],
+      language: 'en',
+      visualStyle: 'black-white-hand-drawn',
+      qualityStatus: 'approved',
+      format: 'png',
+      localPath: localRelPath,
+      license: policy.license,
+      attribution: policy.attributionText,
+      commercialUseAllowed: policy.commercialUseAllowed,
+    };
+
+    await registerAssetInCatalogue(newAsset);
+    clearSearchCache();
+
+    await recordUsage({
+      kind: 'image_generation',
+      provider: 'google',
+      model: env.geminiImageModel,
+      success: true,
+      imagesGenerated: 1,
+      estimatedCostUsd: 0.03, // Verified Imagen/Gemini standard per-image estimate
+      cacheHit: false,
+      context: `Generated ${assetId}: ${req.description}`,
+    });
+
+    return { status: 'generated', asset: newAsset };
+  } catch (err: any) {
+    const errorMsg = err?.message || String(err);
+    await recordUsage({
+      kind: 'image_generation',
+      provider: 'google',
+      model: env.geminiImageModel,
+      success: false,
+      imagesGenerated: 0,
+      estimatedCostUsd: 0,
+      cacheHit: false,
+      error: errorMsg,
+      context: req.description,
+    });
+    return { status: 'failed', error: errorMsg };
+  }
+}

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (pliers) - CC BY 4.0 by Ortak Alan -->
+  <path d="M44 4 L48 4 L50 30 L52 4 L56 4 L58 34 L52 44 L48 44 L42 34 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M48 44 L30 98 L20 96 L44 40 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M52 44 L70 98 L80 96 L56 40 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 42 Q54 42 54 46 Q54 50 50 50 Q46 50 46 46 Q46 42 50 42 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

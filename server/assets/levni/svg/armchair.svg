@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (armchair) - CC BY 4.0 by Ortak Alan -->
+  <path d="M20 78 L18 91 M80 78 L82 91" fill="none" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M26 24 C26 12 74 12 74 24 L77 58 L23 58 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M6 44 C6 36 22 36 22 44 L22 76 L8 78 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M78 44 C78 36 94 36 94 44 L92 78 L78 76 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M25 58 L81 58 L83 76 L23 76 Z" fill="#FFFFFF" stroke="none" />
+  <path d="M22 56 L78 56 L80 74 L20 74 Z" fill="none" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

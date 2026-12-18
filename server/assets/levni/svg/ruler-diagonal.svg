@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (ruler-diagonal) - CC BY 4.0 by Ortak Alan -->
+  <path d="M74 15.2 l16.8 16.8 l-58.8 58.8 l-16.8 -16.8 l58.8 -58.8" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M71 12.2 l16.8 16.8 l-58.8 58.8 l-16.8 -16.8 l58.8 -58.8" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M66.8 29 l-6.3 -6.3" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M54.2 41.6 l-6.3 -6.3" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M41.6 54.2 l-6.3 -6.3" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M29 66.8 l-6.3 -6.3" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

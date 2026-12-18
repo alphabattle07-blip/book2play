@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (dog-ear-chat-bubble) - CC BY 4.0 by Ortak Alan -->
+  <path d="M18,26 Q-10,22 -6,58 Q0,76 18,56 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M82,26 Q110,22 106,58 Q100,76 82,56 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M12,24 Q12,16 20,16 L80,16 Q88,16 88,24 L88,62 Q88,70 80,70 L46,70 L28,90 L30,70 L20,70 Q12,70 12,62 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M34,44 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 M47,44 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 M60,44 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0" fill="#FFFFFF" stroke="none" />
+</svg>

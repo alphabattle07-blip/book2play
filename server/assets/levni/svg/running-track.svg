@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (running-track) - CC BY 4.0 by Ortak Alan -->
+  <path d="M38 20 L62 20 Q92 20 92 50 L92 50 Q92 80 62 80 L38 80 Q8 80 8 50 L8 50 Q8 20 38 20 Z" fill="#EFEFEF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M38 26 L62 26 Q86 26 86 50 L86 50 Q86 74 62 74 L38 74 Q14 74 14 50 L14 50 Q14 26 38 26 Z" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M38 32 L62 32 Q80 32 80 50 L80 50 Q80 68 62 68 L38 68 Q20 68 20 50 L20 50 Q20 32 38 32 Z" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M38 40 L62 40 Q72 40 72 50 L72 50 Q72 60 62 60 L38 60 Q28 60 28 50 L28 50 Q28 40 38 40 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 20 V32" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

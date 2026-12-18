@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (cup) - CC BY 4.0 by Ortak Alan -->
+  <path d="M23.6 48.8 h58.8 v-12.6 h-58.8 l0 12.6" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M20.6 45.8 h58.8 v-12.6 h-58.8 l0 12.6" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M73.1 45.8 l-6.3 42 h-33.6 l-6.3 -42" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M24.8 33.2 v-4.2 a8.4 8.4 0 0 1 8.4 -8.4 h33.6 a8.4 8.4 0 0 1 8.4 8.4 v4.2" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M62.6 20.6 v-8.4" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

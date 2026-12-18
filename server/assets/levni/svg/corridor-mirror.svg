@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (corridor-mirror) - CC BY 4.0 by Ortak Alan -->
+  <path d="M44,70 H56 L58,97 H42 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M19,38 a31,35 0 1,0 62,0 a31,35 0 1,0 -62,0" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M25,38 a25,29 0 1,0 50,0 a25,29 0 1,0 -50,0" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M32,22 H68 V54 H32 Z M40,28 H60 V48 H40 Z M45,33 H55 V43 H45 Z M32,22 L45,33 M68,22 L55,33 M32,54 L45,43 M68,54 L55,43" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M46,35 H54 V43 H46 Z" fill="#EFEFEF" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

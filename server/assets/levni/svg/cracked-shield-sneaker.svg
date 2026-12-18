@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (cracked-shield-sneaker) - CC BY 4.0 by Ortak Alan -->
+  <path d="M12 10 L88 10 L88 52 Q88 80 50 98 Q12 80 12 52 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M20 17 L80 17 L80 52 Q80 74 50 90 Q20 74 20 52 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M 28.8 49.9 L 71.2 49.9 Q 73.0 49.9 73.0 52.6 Q 73.0 56.3 69.3 56.3 L 31.6 56.3 Q 27.9 56.3 27.9 52.6 Q 27.9 49.9 28.8 49.9 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M 31.1 49.9 L 31.1 40.7 Q 31.1 37.0 34.4 36.1 L 40.8 34.2 L 45.4 37.0 Q 50.9 39.8 57.4 41.6 Q 68.4 43.4 71.6 48.0 L 71.6 49.9 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M 40.8 34.2 L 42.2 27.8 Q 44.9 25.5 47.7 28.3 L 46.3 37.0" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M 46.3 37.0 L 51.8 40.7 M 48.6 35.2 L 54.1 39.3 M 50.9 37.9 L 56.0 41.6" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M62 10 L54 30 L64 38 L50 58 L60 66 L44 98" fill="none" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M62 10 L54 30 L64 38 L50 58 L60 66 L44 98" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

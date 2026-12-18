@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (hooked-envelope) - CC BY 4.0 by Ortak Alan -->
+  <path d="M8,30 H92 V76 H8 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M8,30 L50,60 L92,30 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M8,76 L38,52 M92,76 L62,52" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50,76 V92 Q50,106 36,104 Q27,101 29,92 M29,92 L24,97 M29,92 L35,96" fill="none" stroke="#FFFFFF" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

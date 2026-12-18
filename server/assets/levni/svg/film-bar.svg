@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (film-bar) - CC BY 4.0 by Ortak Alan -->
+  <path d="M10 44 L90 44 L90 56 L10 56 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M14 47 L18 47 L18 53 L14 53 Z M24 47 L28 47 L28 53 L24 53 Z M34 47 L38 47 L38 53 L34 53 Z M44 47 L48 47 L48 53 L44 53 Z M54 47 L58 47 L58 53 L54 53 Z M64 47 L68 47 L68 53 L64 53 Z M74 47 L78 47 L78 53 L74 53 Z" fill="#FFFFFF" stroke="none" />
+</svg>

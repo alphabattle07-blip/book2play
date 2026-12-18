@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (tambourine) - CC BY 4.0 by Ortak Alan -->
+  <path d="M20 50 A30 30 0 1 0 80 50 A30 30 0 1 0 20 50 Z M32 50 A18 18 0 1 0 68 50 A18 18 0 1 0 32 50 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M47 23 A3 3 0 1 0 53 23 A3 3 0 1 0 47 23 Z M47 77 A3 3 0 1 0 53 77 A3 3 0 1 0 47 77 Z M23 47 A3 3 0 1 0 29 47 A3 3 0 1 0 23 47 Z M71 47 A3 3 0 1 0 77 47 A3 3 0 1 0 71 47 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

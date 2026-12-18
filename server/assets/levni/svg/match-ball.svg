@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (match-ball) - CC BY 4.0 by Ortak Alan -->
+  <path d="M30 50 H96 V58 H30Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M36 54 H92" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M10 54 a18 18 0 1 0 36 0 a18 18 0 1 0 -36 0" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M28 46 L35 51 L32 59 L24 59 L21 51Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M28 46 V38 M35 51 L42 48 M32 59 L36 66 M24 59 L20 66 M21 51 L14 48" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M16 36 Q6 24 18 8 Q18 20 26 18 Q24 6 32 -2 Q40 14 36 28 Q42 24 40 36 Q32 40 16 36Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

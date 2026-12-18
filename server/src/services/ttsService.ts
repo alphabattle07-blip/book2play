@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { env, WORKER_DIR } from '../config/env.js';
-import { KinoDrawBundle } from './kinodrawAdapter.js';
+import { PlannedChapterStoryboard } from '../illustrations/scenePlanner.js';
 
 const execFileAsync = promisify(execFile);
 
@@ -36,14 +36,14 @@ export interface AudioGenerationResult {
 }
 
 export async function generateMultiVoiceAudio(
-  bundle: KinoDrawBundle,
+  storyboard: PlannedChapterStoryboard,
   workDir: string,
 ): Promise<AudioGenerationResult> {
   const narrationDir = path.join(workDir, 'narration');
   await fs.mkdir(narrationDir, { recursive: true });
 
-  const manifestInputPath = path.join(workDir, 'kinodraw_manifest.json');
-  await fs.writeFile(manifestInputPath, JSON.stringify(bundle, null, 2), 'utf-8');
+  const storyboardInputPath = path.join(workDir, 'storyboard_manifest.json');
+  await fs.writeFile(storyboardInputPath, JSON.stringify(storyboard, null, 2), 'utf-8');
 
   const scriptPath = path.join(WORKER_DIR, 'tts_generator.py');
   const audioManifestPath = path.join(narrationDir, 'audio_manifest.json');
@@ -54,7 +54,7 @@ export async function generateMultiVoiceAudio(
       [
         scriptPath,
         '--manifest',
-        manifestInputPath,
+        storyboardInputPath,
         '--out-dir',
         narrationDir,
         '--provider',

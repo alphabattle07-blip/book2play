@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (chess-knight) - CC BY 4.0 by Ortak Alan -->
+  <path d="M 33 82 Q 33 64 43 52 Q 33 54 29 59 Q 23 56 25 49 Q 29 40 41 30 L 43 17 L 50 24 Q 55 15 60 16 L 61 26 Q 79 36 77 60 Q 76 72 75 82 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M30 80 Q30 62 40 50 Q30 52 26 57 Q20 54 22 47 Q26 38 38 28 L40 15 L47 22 Q52 13 57 14 L58 24 Q76 34 74 58 Q73 70 72 80 Z" fill="none" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M24 80 L76 80 Q80 80 80 86 Q80 92 76 92 L24 92 Q20 92 20 86 Q20 80 24 80 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M44 33 L44.2 33.1" fill="none" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M58 24 Q64 36 62 52 M66 34 Q70 46 68 58" fill="none" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M24 50 L32 50" fill="none" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

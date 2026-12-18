@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (flaming-fastball) - CC BY 4.0 by Ortak Alan -->
+  <path d="M10 52 L30 56 M4 66 L24 66 M10 80 L30 76" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M30 70 Q22 44 34 30 Q34 42 42 46 Q38 24 52 6 Q52 24 60 32 Q66 18 78 14 Q74 30 82 42 Q92 52 84 74 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M42 68 Q40 54 48 46 Q50 56 56 58 Q62 52 66 56 Q70 62 66 68 Z" fill="#FFFFFF" stroke="none" />
+  <path d="M30,68 a26,26 0 1,0 52,0 a26,26 0 1,0 -52,0" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M42 48 Q54 66 42 88 M70 48 Q58 66 70 88" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M43 53 L49 54 M46 61 L52 62 M46 71 L52 70 M43 80 L49 78 M69 53 L63 54 M66 61 L60 62 M66 71 L60 70 M69 80 L63 78" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

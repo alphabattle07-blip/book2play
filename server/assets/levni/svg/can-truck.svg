@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (can-truck) - CC BY 4.0 by Ortak Alan -->
+  <path d="M4 28 H66 V70 H4 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M4 28 Q-2 49 4 70" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M66 28 Q72 49 66 70" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M18 28 V70 M54 28 V70" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M24 36 H48 V62 H24 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M30 49 H42" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M70 42 H88 L98 56 V72 H70 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M76 46 H86 L93 56 H76 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M66 66 H72" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M22 67 a9 9 0 1 0 0.1 0Z" fill="#111111" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M22 72.5 a3.5 3.5 0 1 0 0.1 0Z" fill="#FFFFFF" stroke="none" />
+  <path d="M52 67 a9 9 0 1 0 0.1 0Z" fill="#111111" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M52 72.5 a3.5 3.5 0 1 0 0.1 0Z" fill="#FFFFFF" stroke="none" />
+  <path d="M84 67 a9 9 0 1 0 0.1 0Z" fill="#111111" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M84 72.5 a3.5 3.5 0 1 0 0.1 0Z" fill="#FFFFFF" stroke="none" />
+</svg>

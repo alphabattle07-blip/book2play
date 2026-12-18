@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (salad-bowl) - CC BY 4.0 by Ortak Alan -->
+  <path d="M18 54 Q14 34 30 30 Q38 40 34 54 Z" fill="#FFFFFF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M34 54 Q34 24 52 22 Q62 34 56 54 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M54 54 Q58 30 76 30 Q88 40 82 54 Z" fill="#FFFFFF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M53 48 C53 51.9 49.9 55 46 55 C42.2 55 39 51.9 39 48 C39 44.2 42.2 41 46 41 C49.9 41 53 44.2 53 48 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M10 52 L90 52 Q88 82 66 88 L34 88 Q12 82 10 52 Z" fill="#EFEFEF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M22 64 Q50 72 78 64" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

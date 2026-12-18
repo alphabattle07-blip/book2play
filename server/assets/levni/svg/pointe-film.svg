@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (pointe-film) - CC BY 4.0 by Ortak Alan -->
+  <path d="M18 70 Q10 40 34 24 Q50 14 62 30 Q70 48 82 54 Q96 60 92 72 Q80 84 50 82 Q28 82 18 70Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M24 66 Q34 76 50 74 Q70 74 86 66" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M30 40 Q46 36 56 44" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M40 30 Q20 16 6 6 L2 14 Q18 24 34 38Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M10 8 l4 -2 M8 12 l4 -2 M16 14 l4 -2 M14 18 l4 -2 M22 20 l4 -2" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M44 40 Q56 24 74 22 L78 30 Q62 32 52 46Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

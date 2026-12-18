@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (ball-football) - CC BY 4.0 by Ortak Alan -->
+  <path d="M15.2 53 a37.8 37.8 0 1 0 75.6 0 a37.8 37.8 0 1 0 -75.6 0" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M53 32 l20 14.5 l-7.4 23.3 h-25.2 l-7.4 -23.3 l20 -14.5" fill="#FFFFFF" stroke="none" />
+  <path d="M12.2 50 a37.8 37.8 0 1 0 75.6 0 a37.8 37.8 0 1 0 -75.6 0" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 29 l20 14.5 l-7.4 23.3 h-25.2 l-7.4 -23.3 l20 -14.5" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 29 v-16.8 m12.6 54.6 l10.5 12.6 m-3.1 -35.9 l15.7 -6.1 m-48 29.6 l-10.8 12.4 m3.1 -35.9 l-15.7 -6.1" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

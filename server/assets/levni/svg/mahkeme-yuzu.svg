@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (mahkeme-yuzu) - CC BY 4.0 by Ortak Alan -->
+  <path d="M0 30 L100 30" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M10 36 L10 74 M26 36 L26 74 M42 36 L42 74 M58 36 L58 74 M74 36 L74 74 M90 36 L90 74" fill="none" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

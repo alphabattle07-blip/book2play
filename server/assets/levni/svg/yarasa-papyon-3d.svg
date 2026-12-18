@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (yarasa-papyon-3d) - CC BY 4.0 by Ortak Alan -->
+  <path d="M44 50 Q22 20 4 28 L12 40 L4 52 L12 64 L4 74 Q24 80 44 54 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M56 50 Q78 20 96 28 L88 40 L96 52 L88 64 L96 74 Q76 80 56 54 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M42 40 L58 40 L60 66 L40 66 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M30 50 Q18 44 10 40 M70 50 Q82 44 90 40" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

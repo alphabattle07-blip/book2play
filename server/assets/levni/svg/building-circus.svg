@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (building-circus) - CC BY 4.0 by Ortak Alan -->
+  <path d="M16.4 45.8 h67.2" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 26.9 c0 4.2 -21 18.9 -33.6 18.9" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 26.9 c0 4.2 21 18.9 33.6 18.9" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M24.8 45.8 c-1.4 22.4 -4.2 36.4 -8.4 42 h16.8 c4.2 0 16.8 -16.8 16.8 -37.8 v-4.2" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M75.2 45.8 c1.4 22.4 4.2 36.4 8.4 42 h-16.8 c-4.2 0 -16.8 -16.8 -16.8 -37.8 v-4.2" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 29 v-16.8 l8.4 4.2 h-8.4" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

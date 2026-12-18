@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (lightbulb) - CC BY 4.0 by Ortak Alan -->
+  <path d="M53 12Q79 12 79 40Q79 54 67 64L67 70L39 70L39 64Q27 54 27 40Q27 12 53 12Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 10 Q76 10 76 38 Q76 52 64 62 L64 68 L36 68 L36 62 Q24 52 24 38 Q24 10 50 10 Z" fill="none" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M38 68 L62 68 L61 84 Q50 90 39 84 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M40 76 L61 76" fill="none" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M44 58 L44 46 Q50 38 56 46 L56 58" fill="none" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M10 14 L18 20 M90 14 L82 20 M6 40 L14 40 M94 40 L86 40" fill="none" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

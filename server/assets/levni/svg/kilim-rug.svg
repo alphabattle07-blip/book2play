@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (kilim-rug) - CC BY 4.0 by Ortak Alan -->
+  <path d="M20 26 L20 30 M28 26 L28 30 M36 26 L36 30 M44 26 L44 30 M52 26 L52 30 M60 26 L60 30 M68 26 L68 30 M76 26 L76 30" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M20 70 L20 74 M28 70 L28 74 M36 70 L36 74 M44 70 L44 74 M52 70 L52 74 M60 70 L60 74 M68 70 L68 74 M76 70 L76 74" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M16 30 L84 30 L84 70 L16 70 Z" fill="#EFEFEF" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M22 36 L78 36 L78 64 L22 64 Z" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 40 L60 50 L50 60 L40 50 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M30 44 L34 50 L30 56 L26 50 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M70 44 L74 50 L70 56 L66 50 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

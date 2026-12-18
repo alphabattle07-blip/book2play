@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (curtain-back-sofa) - CC BY 4.0 by Ortak Alan -->
+  <path d="M18 10 L82 10 L82 56 L18 56 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M18 10 Q40 30 38 56 L18 56 Z M82 10 Q60 30 62 56 L82 56 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M38 56 L38 12 L62 12 L62 56 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 12 L40 56 L60 56 Z" fill="#FFFFFF" stroke="none" />
+  <path d="M22 14 Q30 30 30 54 M28 12 Q34 28 34 54 M78 14 Q70 30 70 54 M72 12 Q66 28 66 54" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M6 52 Q6 44 14 44 L22 44 L22 78 L6 78 Z M94 52 Q94 44 86 44 L78 44 L78 78 L94 78 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M18 58 L82 58 Q86 58 86 64 L86 78 L14 78 L14 64 Q14 58 18 58 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 60 L50 76" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M12 78 L12 90 M88 78 L88 90" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (zodiac-scorpio) - CC BY 4.0 by Ortak Alan -->
+  <path d="M8 50 A42 42 0 1 0 92 50 A42 42 0 1 0 8 50 Z" fill="#EFEFEF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M24 30 V62 M24 38 Q24 30 36 34 Q40 36 40 44 V62 M40 38 Q40 30 52 34 Q56 36 56 44 V64 Q56 72 66 72 L76 62 M76 62 L66 62 M76 62 L76 72" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

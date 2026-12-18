@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (padlock-clapper-film-shackle) - CC BY 4.0 by Ortak Alan -->
+  <path d="M32 48 V28 Q32 4 50 4 Q68 4 68 28 V48" fill="none" stroke="#111111" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M32 48 V28 Q32 4 50 4 Q68 4 68 28 V48" fill="none" stroke="#FFFFFF" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M32 48 V28 Q32 4 50 4 Q68 4 68 28 V48" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M18 50 H82 V96 H18Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M15 38 L85 34 L85 50 L15 50Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M30 37 L24 50 M46 36 L40 50 M62 36 L56 50 M78 35 L72 50" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M44,68 a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M48.5 72 L46 87 H54 L51.5 72Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

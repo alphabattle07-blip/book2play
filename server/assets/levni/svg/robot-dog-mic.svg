@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (robot-dog-mic) - CC BY 4.0 by Ortak Alan -->
+  <path d="M44,40 H56 V54 H44 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M32,24 a18,18 0 1,0 36,0 a18,18 0 1,0 -36,0" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M38,16 H62 M34,24 H66 M38,32 H62 M44,8 V40 M56,8 V40" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M44,42 H56 V52 H44 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M18,52 H82 V64 H18 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M26,64 L18,80 L28,96 M38,64 L36,80 L44,96 M62,64 L64,80 L56,96 M74,64 L82,80 L72,96" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M15,80 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M79,80 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

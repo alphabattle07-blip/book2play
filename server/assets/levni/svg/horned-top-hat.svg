@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (horned-top-hat) - CC BY 4.0 by Ortak Alan -->
+  <path d="M25 34 L75 34 L77 80 L23 80 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M25 34 Q50 22 75 34 Q50 46 25 34 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M23.5 66 L76.5 66 L77 79 L23 79 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M2 86 Q50 70 98 86 Q50 110 2 86 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M30 33 Q16 30 16 14 Q15 6 20 0 Q24 14 31 18 Q40 22 42 30 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M70 33 Q84 30 84 14 Q85 6 80 0 Q76 14 69 18 Q60 22 58 30 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (puzzle-piece) - CC BY 4.0 by Ortak Alan -->
+  <path d="M25 33 L43 33 C39 23 45 15 55 15 C65 15 71 23 67 33 L83 33 L83 47 C95 41 101 53 99 60 C97 71 91 73 83 71 L83 87 L25 87 L25 71 C41 77 49 53 25 49 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M22 30 L40 30 C36 20 42 12 52 12 C62 12 68 20 64 30 L80 30 L80 44 C92 38 98 50 96 57 C94 68 88 70 80 68 L80 84 L22 84 L22 68 C38 74 46 50 22 46 Z" fill="none" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M28 38 L28 50" fill="none" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

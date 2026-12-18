@@ -4,6 +4,7 @@ import { env } from './config/env.js';
 import { initBackgroundQueue } from './jobs/animationQueue.js';
 import { animationRouter } from './routes/animationRoutes.js';
 import { bookRouter } from './routes/bookRoutes.js';
+import { illustrationRouter } from './routes/illustrationRoutes.js';
 
 const app = express();
 
@@ -18,6 +19,9 @@ app.get('/health', (_req, res) => {
     status: 'ok',
     service: 'book2play-animation-engine',
     llmProvider: env.llmProvider,
+    textModel: env.llmModel,
+    imageGenEnabled: env.imageGenEnabled,
+    imageModel: env.geminiImageModel,
     ttsProvider: env.ttsProvider,
     queueMode: env.redisUrl ? 'bullmq-redis' : 'in-process',
     storageMode: env.supabaseUrl && env.supabaseServiceRoleKey ? 'supabase' : 'local',
@@ -26,6 +30,7 @@ app.get('/health', (_req, res) => {
 
 app.use('/api/animations', animationRouter);
 app.use('/api/books', bookRouter);
+app.use('/api/illustrations', illustrationRouter);
 
 initBackgroundQueue();
 

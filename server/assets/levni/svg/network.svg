@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (network) - CC BY 4.0 by Ortak Alan -->
+  <path d="M50 50 L18 26 M50 50 L82 24 M50 50 L20 76 M50 50 L80 78" fill="none" stroke="#111111" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M9 26 C9 21.3 13 17.5 18 17.5 C23 17.5 27 21.3 27 26 C27 30.7 23 34.5 18 34.5 C13 34.5 9 30.7 9 26 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M73 24 C73 19.3 77 15.5 82 15.5 C87 15.5 91 19.3 91 24 C91 28.7 87 32.5 82 32.5 C77 32.5 73 28.7 73 24 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M11 76 C11 71.3 15 67.5 20 67.5 C25 67.5 29 71.3 29 76 C29 80.7 25 84.5 20 84.5 C15 84.5 11 80.7 11 76 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M71 78 C71 73.3 75 69.5 80 69.5 C85 69.5 89 73.3 89 78 C89 82.7 85 86.5 80 86.5 C75 86.5 71 82.7 71 78 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M39 52 C39 44.8 45.3 39 53 39 C60.7 39 67 44.8 67 52 C67 59.2 60.7 65 53 65 C45.3 65 39 59.2 39 52 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M36 50 C36 42.8 42.3 37 50 37 C57.7 37 64 42.8 64 50 C64 57.2 57.7 63 50 63 C42.3 63 36 57.2 36 50 Z" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

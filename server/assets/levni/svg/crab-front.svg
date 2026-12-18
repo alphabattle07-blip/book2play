@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (crab-front) - CC BY 4.0 by Ortak Alan -->
+  <path d="M10 55 a40 28 0 1 0 80 0 a40 28 0 1 0 -80 0" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M16 44 Q-2 24 14 10 Q26 16 28 32" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M84 44 Q102 24 86 10 Q74 16 72 32" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M20 72 L4 88 M32 80 L22 98 M80 72 L96 88 M68 80 L78 98" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

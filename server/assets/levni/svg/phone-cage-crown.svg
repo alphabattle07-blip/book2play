@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (phone-cage-crown) - CC BY 4.0 by Ortak Alan -->
+  <path d="M31 2 h38 a7 7 0 0 1 7 7 v82 a7 7 0 0 1 -7 7 h-38 a7 7 0 0 1 -7 -7 v-82 a7 7 0 0 1 7 -7 z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M30 12 h40 v70 h-40 z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M36 12 L36 82 M43 12 L43 82 M50 12 L50 82 M57 12 L57 82 M64 12 L64 82" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M37 62 L37 42 L44 51 L50 38 L56 51 L63 42 L63 62 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M43 90 h14" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

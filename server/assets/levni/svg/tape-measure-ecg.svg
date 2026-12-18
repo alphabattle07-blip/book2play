@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (tape-measure-ecg) - CC BY 4.0 by Ortak Alan -->
+  <path d="M34,66 L52,66 L58,38 L66,86 L72,62 L100,62" fill="none" stroke="#111111" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M34,66 L52,66 L58,38 L66,86 L72,62 L100,62" fill="none" stroke="#FFFFFF" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M40,59 L40,64 M45,59 L45,66 M50,59 L50,64 M76,55 L76,60 M81,55 L81,62 M86,55 L86,60 M91,55 L91,62 M96,55 L96,60" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M6,40 Q6,28 18,28 L32,28 Q44,28 44,40 L44,78 Q44,90 32,90 L18,90 Q6,90 6,78 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M14,44 L36,44 L36,74 L14,74 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M20,54 L25,54 L28,48 L30,66 L33,58" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M48,58 L56,58 L56,72 L48,72 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (film-camera) - CC BY 4.0 by Ortak Alan -->
+  <path d="M50 62 L30 92 M50 62 L70 92 M50 62 L50 92" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M22 20 Q22 6 34 6 Q46 6 46 20 Q46 30 34 30 Q22 30 22 20 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M46 24 Q46 10 58 10 Q70 10 70 24 Q70 34 58 34 Q46 34 46 24 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M20 34 L74 34 L74 62 L20 62 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M77 40 L95 34 L95 66 L77 60 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M74 38 L92 32 L92 64 L74 58 Z" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

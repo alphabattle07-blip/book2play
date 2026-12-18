@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (hall-hard-hat) - CC BY 4.0 by Ortak Alan -->
+  <path d="M6 94 L94 94" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M14 52 h72 v38 h-72 z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M26 56 L26 88 M38 56 L38 88 M50 56 L50 88 M62 56 L62 88 M74 56 L74 88" fill="none" stroke="#111111" stroke-width="2.31" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M10 86 h80 v8 h-80 z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M14 48 h72 v6 h-72 z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M22 48 Q22 14 50 12 Q78 14 78 48 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M44 6 h12 v12 h-12 z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 14 L50 44 M36 22 Q32 34 32 46 M64 22 Q68 34 68 46" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M14 44 h72 v6 h-72 z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

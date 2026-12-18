@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (carnation) - CC BY 4.0 by Ortak Alan -->
+  <path d="M50 52 Q52 72 50 94" fill="none" stroke="#111111" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 72 Q40 64 32 66 Q40 74 50 76 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 82 Q60 74 68 76 Q60 84 50 86 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M34 40 L28 28 L36 30 L37 18 L44 25 L50 13 L56 25 L63 18 L64 30 L72 28 L66 40 Q50 48 34 40 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M40 36 L44 26 M50 36 L50 22 M60 36 L56 26" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M43 40 L46 54 L54 54 L57 40 Z" fill="#FFFFFF" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

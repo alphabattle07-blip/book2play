@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (car) - CC BY 4.0 by Ortak Alan -->
+  <path d="M16 66 L16 54 L32 50 L42 36 L66 36 L78 50 L92 54 L92 68 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M10 68 L11 52 L28 48 L38 32 L62 32 L74 47 L90 51 L90 66 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M12 58 L88 58 L88 67 L12 68 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M40 36 L48 36 L48 47 L33 47 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M52 36 L60 36 L68 47 L52 47 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M21 70 A9 8.370000000000001 0 1 0 39 70 A9 8.370000000000001 0 1 0 21 70 Z" fill="#111111" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M63 70 A9 8.370000000000001 0 1 0 81 70 A9 8.370000000000001 0 1 0 63 70 Z" fill="#111111" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M27 70 A3 2.79 0 1 0 33 70 A3 2.79 0 1 0 27 70 Z" fill="#FFFFFF" stroke="none" />
+  <path d="M69 70 A3 2.79 0 1 0 75 70 A3 2.79 0 1 0 69 70 Z" fill="#FFFFFF" stroke="none" />
+</svg>

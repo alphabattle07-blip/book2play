@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (heart-eye-mask) - CC BY 4.0 by Ortak Alan -->
+  <path d="M3 44 Q2 24 28 30 Q50 40 72 30 Q98 24 97 44 Q98 70 72 66 Q56 63 50 54 Q44 63 28 66 Q2 70 3 44 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M26 58 C10 46 14 34 22 36 Q27 38 27 43 Q27 38 32 36 C40 34 42 46 26 58 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M74 58 C58 46 62 34 70 36 Q75 38 75 43 Q75 38 80 36 C88 34 90 46 74 58 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 34 L46 42 L53 48 L48 56" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M3 44 L-12 40 M97 44 L112 40" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (ringlight-whistle) - CC BY 4.0 by Ortak Alan -->
+  <path d="M14,50 a36,36 0 1,0 72,0 a36,36 0 1,0 -72,0" fill="none" stroke="#FFFFFF" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M14,50 a36,36 0 1,0 72,0 a36,36 0 1,0 -72,0" fill="none" stroke="#111111" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M24,50 a26,26 0 1,0 52,0 a26,26 0 1,0 -52,0" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M46 24 Q50 14 54 24 M50 14 L50 -2" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 24 Q44 34 48 44" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M30 44 L58 44 Q72 44 72 56 Q72 68 58 68 L40 68 Q30 68 30 58 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M30 44 L12 40 L12 54 L30 54" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M54,56 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M42 46 L42 52" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

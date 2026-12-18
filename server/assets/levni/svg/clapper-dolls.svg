@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (clapper-dolls) - CC BY 4.0 by Ortak Alan -->
+  <path d="M6 34 H94 V92 H6Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M6 34 H94 V44 H6Z" fill="#111111" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M12 34 L22 44 M30 34 L40 44 M48 34 L58 44 M66 34 L76 44 M84 34 L94 44" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M24 53 Q31.65 53 31.65 62.35 Q37.6 71.7 35.9 80.2 Q34.2 87 24 87 Q13.8 87 12.100000000000001 80.2 Q10.399999999999999 71.7 16.35 62.35 Q16.35 53 24 53Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M44 61 Q49.85 61 49.85 68.15 Q54.4 75.3 53.1 81.8 Q51.8 87 44 87 Q36.2 87 34.9 81.8 Q33.6 75.3 38.15 68.15 Q38.15 61 44 61Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M60 67 Q64.5 67 64.5 72.5 Q68.0 78.0 67.0 83.0 Q66.0 87 60 87 Q54.0 87 53.0 83.0 Q52.0 78.0 55.5 72.5 Q55.5 67 60 67Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M73 72.5 Q76.375 72.5 76.375 76.625 Q79.0 80.75 78.25 84.5 Q77.5 87.5 73 87.5 Q68.5 87.5 67.75 84.5 Q67.0 80.75 69.625 76.625 Q69.625 72.5 73 72.5Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M83 76.5 Q85.475 76.5 85.475 79.525 Q87.4 82.55 86.85 85.3 Q86.3 87.5 83 87.5 Q79.7 87.5 79.15 85.3 Q78.6 82.55 80.525 79.525 Q80.525 76.5 83 76.5Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M4 10 L96 -2 L98 10 L6 24Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M10 22 L22 10 M28 20 L40 8 M46 18 L58 6 M64 15 L76 3 M82 12 L92 0" fill="none" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

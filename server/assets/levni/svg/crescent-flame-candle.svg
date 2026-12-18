@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (crescent-flame-candle) - CC BY 4.0 by Ortak Alan -->
+  <path d="M32,46 L68,46 L68,92 Q50,98 32,92 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M32,52 L68,52 L68,60 Q64,66 62,60 Q60,72 55,62 Q50,56 44,64 Q40,70 38,60 Q34,62 32,60 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50,46 L52,36" fill="none" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M58,-2 C10,6 12,40 56,42 C28,32 32,10 58,-2 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M26,92 Q50,102 74,92" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (mouse-buttons) - CC BY 4.0 by Ortak Alan -->
+  <path d="M27.8 32 a16.8 16.8 0 0 1 16.8 -16.8 h16.8 a16.8 16.8 0 0 1 16.8 16.8 v42 a16.8 16.8 0 0 1 -16.8 16.8 h-16.8 a16.8 16.8 0 0 1 -16.8 -16.8 l0 -42" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M24.8 29 a16.8 16.8 0 0 1 16.8 -16.8 h16.8 a16.8 16.8 0 0 1 16.8 16.8 v42 a16.8 16.8 0 0 1 -16.8 16.8 h-16.8 a16.8 16.8 0 0 1 -16.8 -16.8 l0 -42" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 12.2 v29.4" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M24.8 41.6 h50.4" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

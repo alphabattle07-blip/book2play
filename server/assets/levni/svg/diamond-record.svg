@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (diamond-record) - CC BY 4.0 by Ortak Alan -->
+  <path d="M2 50 a48 48 0 1 0 96 0 a48 48 0 1 0 -96 0" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M10 50 a40 40 0 1 0 80 0 a40 40 0 1 0 -80 0 M17 50 a33 33 0 1 0 66 0 a33 33 0 1 0 -66 0" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M28 50 a22 22 0 1 0 44 0 a22 22 0 1 0 -44 0" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 32 L68 50 L50 68 L32 50 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M47 63 L53 63 L53 69 L47 69 Z M63 47 L69 47 L69 53 L63 53 Z M31 47 L37 47 L37 53 L31 53 Z M47 31 L53 31 L53 37 L47 37 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M49 49 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0" fill="#111111" stroke="none" />
+</svg>

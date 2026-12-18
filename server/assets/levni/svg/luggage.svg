@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (luggage) - CC BY 4.0 by Ortak Alan -->
+  <path d="M27.8 36.2 a8.4 8.4 0 0 1 8.4 -8.4 h33.6 a8.4 8.4 0 0 1 8.4 8.4 v42 a8.4 8.4 0 0 1 -8.4 8.4 h-33.6 a8.4 8.4 0 0 1 -8.4 -8.4 l0 -42" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M24.8 33.2 a8.4 8.4 0 0 1 8.4 -8.4 h33.6 a8.4 8.4 0 0 1 8.4 8.4 v42 a8.4 8.4 0 0 1 -8.4 8.4 h-33.6 a8.4 8.4 0 0 1 -8.4 -8.4 l0 -42" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M37.4 24.8 v-4.2 a8.4 8.4 0 0 1 8.4 -8.4 h8.4 a8.4 8.4 0 0 1 8.4 8.4 v4.2" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M24.8 41.6 h50.4" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M24.8 66.8 h50.4" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M37.4 83.6 v4.2" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M62.6 83.6 v4.2" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (stage-pick) - CC BY 4.0 by Ortak Alan -->
+  <path d="M50 6 Q88 6 92 40 Q94 68 50 96 Q6 68 8 40 Q12 6 50 6Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M28 66 V42 Q28 24 50 24 Q72 24 72 42 V66Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M42 66 L50 34 L58 66Z" fill="#FFFFFF" stroke="none" />
+  <path d="M28 66 V42 Q28 28 38 25 Q44 46 40 66Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M72 66 V42 Q72 28 62 25 Q56 46 60 66Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M32 32 V62 M35 28 V64" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M68 32 V62 M65 28 V64" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M26 66 H74" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

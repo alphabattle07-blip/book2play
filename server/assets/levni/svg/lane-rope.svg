@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (lane-rope) - CC BY 4.0 by Ortak Alan -->
+  <path d="M6 74 L94 30" fill="none" stroke="#111111" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M8 68.5 A9 14 0 1 0 26 68.5 A9 14 0 1 0 8 68.5 Z" fill="#EFEFEF" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M25 60 A9 14 0 1 0 43 60 A9 14 0 1 0 25 60 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M42 51.5 A9 14 0 1 0 60 51.5 A9 14 0 1 0 42 51.5 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M59 43 A9 14 0 1 0 77 43 A9 14 0 1 0 59 43 Z" fill="#EFEFEF" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M76 34.5 A9 14 0 1 0 94 34.5 A9 14 0 1 0 76 34.5 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M8 86 Q18 79 28 86 Q38 93 48 86 Q58 79 68 86 Q78 93 88 86" fill="none" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (saturn-note) - CC BY 4.0 by Ortak Alan -->
+  <path d="M60 58 L60 4" fill="none" stroke="#FFFFFF" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M60 4 Q80 12 86 30 Q88 42 80 50 Q78 32 60 26 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M38 62 m-22 0 a22 22 0 1 0 44 0 a22 22 0 1 0 -44 0" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M22 54 Q28 46 40 44" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M-2 74 Q38 52 80 54 Q66 80 14 82 Q-6 82 -2 74 Z" fill="none" stroke="#FFFFFF" stroke-width="1.89" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

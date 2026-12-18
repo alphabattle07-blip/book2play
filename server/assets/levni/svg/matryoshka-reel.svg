@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (matryoshka-reel) - CC BY 4.0 by Ortak Alan -->
+  <path d="M50 4 Q74 4 76 30 Q92 50 90 76 Q86 96 50 96 Q14 96 10 76 Q8 50 24 30 Q26 4 50 4Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M30 22 Q50 34 70 22 Q74 10 50 6 Q26 10 30 22Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M34 30 Q50 36 66 30" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 24 a10 10 0 1 0 0.1 0Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M44 24 q2 -2 4 0 M52 24 q2 -2 4 0 M46 29 q4 3 8 0" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 44 a26 26 0 1 0 0.1 0Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 70 a6 6 0 1 0 0.1 0Z M50 52 a5 5 0 1 0 0.1 0Z M36 60 a5 5 0 1 0 0.1 0Z M64 60 a5 5 0 1 0 0.1 0Z M41 77 a5 5 0 1 0 0.1 0Z M59 77 a5 5 0 1 0 0.1 0Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 60 a5 5 0 1 0 0.1 0Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

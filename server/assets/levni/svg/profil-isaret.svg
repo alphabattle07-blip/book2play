@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (profil-isaret) - CC BY 4.0 by Ortak Alan -->
+  <path d="M30 30 a14,14 0 1,0 28,0 a14,14 0 1,0 -28,0 M20 70 Q44 40 68 70" fill="none" stroke="#111111" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M62 30 L88 30 M62 42 L82 42 M20 84 L88 84" fill="none" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

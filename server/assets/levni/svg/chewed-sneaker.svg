@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (chewed-sneaker) - CC BY 4.0 by Ortak Alan -->
+  <path d="M6,70 L8,30 Q18,28 26,40 L34,44 L46,26 Q54,24 58,36 Q66,46 80,50 Q96,54 98,70 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M4,70 L98,70 L98,82 Q50,86 4,82 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M30,50 L40,42 M38,52 L48,44 M48,50 L56,42" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M62,41 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 M74,47 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0 M86,54 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M90,60 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0 M82,52 a6,6 0 1,0 12,0 a6,6 0 1,0 -12,0 M74,49 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M10,60 Q30,66 56,62" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

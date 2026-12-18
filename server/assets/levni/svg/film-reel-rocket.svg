@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (film-reel-rocket) - CC BY 4.0 by Ortak Alan -->
+  <path d="M42 68 L58 68 L58 100 L42 100 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M44 72 h12 v6 h-12z M44 82 h12 v6 h-12z M44 92 h12 v5 h-12z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M28 56 L8 84 L36 70 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M72 56 L92 84 L64 70 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M29 28 Q50 -10 71 28 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M25,46 a25,25 0 1,0 50,0 a25,25 0 1,0 -50,0" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M46,46 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M45.5,32 a4.5,4.5 0 1,0 9,0 a4.5,4.5 0 1,0 -9,0 M58.5,41 a4.5,4.5 0 1,0 9,0 a4.5,4.5 0 1,0 -9,0 M53.5,58 a4.5,4.5 0 1,0 9,0 a4.5,4.5 0 1,0 -9,0 M37.5,58 a4.5,4.5 0 1,0 9,0 a4.5,4.5 0 1,0 -9,0 M32.5,41 a4.5,4.5 0 1,0 9,0 a4.5,4.5 0 1,0 -9,0" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

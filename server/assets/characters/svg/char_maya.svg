@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 320" width="260" height="320">
+  <!-- Book2Play Modular Character: Maya (char_maya) | pose=standing | expression=neutral -->
+  <g>
+    <path d="M96 60 Q88 94 94 120 L166 120 Q172 94 164 60 Q130 22 96 60 Z" fill="#111111" stroke="#111111" stroke-width="3" stroke-linejoin="round" />
+    <path d="M116 200 L112 286 L128 286" fill="none" stroke="#111111" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M144 200 L148 286 L164 286" fill="none" stroke="#111111" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M130 98 L130 110" stroke="#111111" stroke-width="5" stroke-linecap="round" />
+    <path d="M100 110 Q130 104 160 110 L165 200 L95 200 Z" fill="#FFFFFF" stroke="#111111" stroke-width="4" stroke-linejoin="round" />
+    <path d="M100 118 L88 162 L94 194" fill="none" stroke="#111111" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M160 118 L172 162 L168 194" fill="none" stroke="#111111" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+    <ellipse cx="130" cy="68" rx="31" ry="30" fill="#FFFFFF" stroke="#111111" stroke-width="4" />
+    <path d="M99 60 Q122 34 161 58 Q142 48 99 60 Z" fill="#111111" />
+    <circle cx="121" cy="65" r="3.4" fill="#111111" />
+    <circle cx="143" cy="65" r="3.4" fill="#111111" />
+    <line x1="116" y1="55" x2="126" y2="55" stroke="#111111" stroke-width="2.4" stroke-linecap="round" />
+    <line x1="138" y1="55" x2="148" y2="55" stroke="#111111" stroke-width="2.4" stroke-linecap="round" />
+    <circle cx="121" cy="65" r="9" fill="none" stroke="#111111" stroke-width="2.4" />
+    <circle cx="143" cy="65" r="9" fill="none" stroke="#111111" stroke-width="2.4" />
+    <line x1="130" y1="65" x2="134" y2="65" stroke="#111111" stroke-width="2.2" />
+    <path d="M124 82 Q132 87 140 82" fill="none" stroke="#111111" stroke-width="2.8" stroke-linecap="round" />
+  </g>
+</svg>

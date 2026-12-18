@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (strip-house) - CC BY 4.0 by Ortak Alan -->
+  <path d="M20 36 H80 V98 H20Z" fill="#111111" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M23 40 h4 v5 h-4Z M73 40 h4 v5 h-4Z" fill="#FFFFFF" stroke="none" />
+  <path d="M23 48 h4 v5 h-4Z M73 48 h4 v5 h-4Z" fill="#FFFFFF" stroke="none" />
+  <path d="M23 56 h4 v5 h-4Z M73 56 h4 v5 h-4Z" fill="#FFFFFF" stroke="none" />
+  <path d="M23 64 h4 v5 h-4Z M73 64 h4 v5 h-4Z" fill="#FFFFFF" stroke="none" />
+  <path d="M23 72 h4 v5 h-4Z M73 72 h4 v5 h-4Z" fill="#FFFFFF" stroke="none" />
+  <path d="M23 80 h4 v5 h-4Z M73 80 h4 v5 h-4Z" fill="#FFFFFF" stroke="none" />
+  <path d="M23 88 h4 v5 h-4Z M73 88 h4 v5 h-4Z" fill="#FFFFFF" stroke="none" />
+  <path d="M31 40 H69 V56 H31Z" fill="#EFEFEF" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M31 60 H69 V76 H31Z" fill="#EFEFEF" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M31 80 H69 V96 H31Z" fill="#EFEFEF" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 42 V54 M38 48 H62" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M40 70 H60 V76 H40Z" fill="#111111" stroke="none" />
+  <path d="M44 90 Q50 82 56 90 V96 H44Z" fill="#111111" stroke="none" />
+  <path d="M14 38 L50 6 L86 38Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M44 28 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M72 24 V10 H80 V30" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M0 98 H100" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

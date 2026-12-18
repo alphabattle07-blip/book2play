@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (bus) - CC BY 4.0 by Ortak Alan -->
+  <path d="M8 28 Q8 22 14 22 L88 22 Q92 22 92 28 L92 74 L8 74 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M11 60 L95 60 L95 76 L11 76Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M8 58 L92 58 L92 74 L8 74Z" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M8 58 L92 58" fill="none" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M14 30 L84 30 L84 50 L14 50 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M32 30 L32 50 M50 30 L50 50 M68 30 L68 50" fill="none" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M17 76 C17 71.1 21 67.3 26 67.3 C31 67.3 35 71.1 35 76 C35 80.9 31 84.7 26 84.7 C21 84.7 17 80.9 17 76 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M65 76 C65 71.1 69 67.3 74 67.3 C79 67.3 83 71.1 83 76 C83 80.9 79 84.7 74 84.7 C69 84.7 65 80.9 65 76 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

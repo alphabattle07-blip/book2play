@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (beanie) - CC BY 4.0 by Ortak Alan -->
+  <path d="M20 74 Q16 26 50 22 Q84 26 80 74 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M32 66 Q29 40 38 31 M44 68 Q43 40 47 25 M56 68 Q57 40 53 25 M68 66 Q71 40 62 31" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M14 74 L86 74 L86 90 L14 90 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M26 76 L26 88 M38 76 L38 88 M50 76 L50 88 M62 76 L62 88 M74 76 L74 88" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M42 23 Q50 5 58 23 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

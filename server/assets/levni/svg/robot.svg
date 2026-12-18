@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (robot) - CC BY 4.0 by Ortak Alan -->
+  <path d="M50 28 L52 17" fill="none" stroke="#111111" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M47.4 14 C47.4 11.6 49.5 9.7 52 9.7 C54.5 9.7 56.6 11.6 56.6 14 C56.6 16.4 54.5 18.3 52 18.3 C49.5 18.3 47.4 16.4 47.4 14 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M18 38 L23 38 Q25 38 25 40 L25 52 Q25 54 23 54 L18 54 Q16 54 16 52 L16 40 Q16 38 18 38 Z" fill="#FFFFFF" stroke="#111111" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M77 38 L82 38 Q84 38 84 40 L84 52 Q84 54 82 54 L77 54 Q75 54 75 52 L75 40 Q75 38 77 38 Z" fill="#FFFFFF" stroke="#111111" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 64 L50 70" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M36 69 L64 69 Q68 69 68 73 L68 86 Q68 90 64 90 L36 90 Q32 90 32 86 L32 73 Q32 69 36 69 Z" fill="#FFFFFF" stroke="none" />
+  <path d="M39 71 L67 71 Q71 71 71 75 L71 88 Q71 92 67 92 L39 92 Q35 92 35 88 L35 75 Q35 71 39 71 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M36 69 L64 69 Q68 69 68 73 L68 86 Q68 90 64 90 L36 90 Q32 90 32 86 L32 73 Q32 69 36 69 Z" fill="none" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M42 78 L58 78" fill="none" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M30 28 L70 29 Q76 29 76 35 L76 58 Q76 64 70 64 L30 64 Q24 64 24 58 L24 34 Q24 28 30 28 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M35 36 L65 36 Q69 36 69 40 L69 53 Q69 57 65 57 L35 57 Q31 57 31 53 L31 40 Q31 36 35 36 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M37.6 47 C37.6 45 39.1 43.3 41 43.3 C42.9 43.3 44.4 45 44.4 47 C44.4 49 42.9 50.7 41 50.7 C39.1 50.7 37.6 49 37.6 47 Z" fill="#111111" stroke="none" />
+  <path d="M55.6 47 C55.6 45 57.1 43.3 59 43.3 C60.9 43.3 62.4 45 62.4 47 C62.4 49 60.9 50.7 59 50.7 C57.1 50.7 55.6 49 55.6 47 Z" fill="#111111" stroke="none" />
+  <path d="M44 54 Q50 57 56 53" fill="none" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

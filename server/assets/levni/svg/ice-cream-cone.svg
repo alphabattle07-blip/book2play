@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (ice-cream-cone) - CC BY 4.0 by Ortak Alan -->
+  <path d="M32 50 L68 50 L50 92 Z" fill="#EFEFEF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M38 58 L52 84 M62 58 L48 84" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M64 28 C64 35.7 57.7 42 50 42 C42.3 42 36 35.7 36 28 C36 20.3 42.3 14 50 14 C57.7 14 64 20.3 64 28 Z" fill="#EFEFEF" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M28 52 Q22 36 38 32 Q50 28 62 32 Q78 36 72 52 Q64 58 58 52 Q50 60 42 52 Q34 58 28 52 Z" fill="#EFEFEF" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M55 9 C55 11.8 52.8 14 50 14 C47.3 14 45 11.8 45 9 C45 6.3 47.3 4 50 4 C52.8 4 55 6.3 55 9 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

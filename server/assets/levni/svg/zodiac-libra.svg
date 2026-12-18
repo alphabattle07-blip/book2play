@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (zodiac-libra) - CC BY 4.0 by Ortak Alan -->
+  <path d="M8 50 A42 42 0 1 0 92 50 A42 42 0 1 0 8 50 Z" fill="#EFEFEF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M24 72 H76 M26 58 H38 Q38 34 50 34 Q62 34 62 58 H74" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

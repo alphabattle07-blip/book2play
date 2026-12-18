@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (pizza-slice) - CC BY 4.0 by Ortak Alan -->
+  <path d="M20 22 L80 22 L50 90 Z" fill="#EFEFEF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M16 16 Q50 8 84 16 L82 28 Q50 20 18 28 Z" fill="#EFEFEF" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M46 40 C46 43.3 43.3 46 40 46 C36.7 46 34 43.3 34 40 C34 36.7 36.7 34 40 34 C43.3 34 46 36.7 46 40 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M64 44 C64 47.3 61.3 50 58 50 C54.7 50 52 47.3 52 44 C52 40.7 54.7 38 58 38 C61.3 38 64 40.7 64 44 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M53 62 C53 64.8 50.8 67 48 67 C45.3 67 43 64.8 43 62 C43 59.3 45.3 57 48 57 C50.8 57 53 59.3 53 62 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

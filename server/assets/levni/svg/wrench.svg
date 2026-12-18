@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (wrench) - CC BY 4.0 by Ortak Alan -->
+  <path d="M44 90 L44 40 Q28 36 28 20 Q28 10 36 6 L36 20 L44 22 L52 20 L52 6 Q60 10 60 20 Q60 36 52 40 L52 90 Q52 96 48 96 Q44 96 44 90 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M48 52 V84" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

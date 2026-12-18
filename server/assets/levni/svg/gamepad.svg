@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (gamepad) - CC BY 4.0 by Ortak Alan -->
+  <path d="M22 38 Q22 28 34 28 L66 28 Q78 28 79 38 L86 66 Q88 77 77 77 Q70 77 64 66 L36 66 Q30 77 23 77 Q12 77 14 66 Z" fill="#FFFFFF" stroke="#111111" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M31 41 L31 55 M24 48 L38 48" fill="none" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M66 42 a3.5 3.5 0 1 0 0.01 0 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M73 50 a3.5 3.5 0 1 0 0.01 0 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (camera-drone) - CC BY 4.0 by Ortak Alan -->
+  <path d="M50 52 L10 14" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 52 L10 66" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 52 L90 14" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 52 L90 66" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M-7 14 a17 5 0 1 0 34 0 a17 5 0 1 0 -34 0Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M10 11.8 a2.2 2.2 0 1 0 0.1 0Z" fill="#111111" stroke="none" />
+  <path d="M-7 66 a17 5 0 1 0 34 0 a17 5 0 1 0 -34 0Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M10 63.8 a2.2 2.2 0 1 0 0.1 0Z" fill="#111111" stroke="none" />
+  <path d="M73 14 a17 5 0 1 0 34 0 a17 5 0 1 0 -34 0Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M90 11.8 a2.2 2.2 0 1 0 0.1 0Z" fill="#111111" stroke="none" />
+  <path d="M73 66 a17 5 0 1 0 34 0 a17 5 0 1 0 -34 0Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M90 63.8 a2.2 2.2 0 1 0 0.1 0Z" fill="#111111" stroke="none" />
+  <path d="M30 40 H70 V68 H30 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M70 46 L86 40 V68 L70 62 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M40 28 a8 8 0 1 0 0.1 0Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M58 28 a8 8 0 1 0 0.1 0Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M36 54 H56" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

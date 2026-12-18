@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (coins) - CC BY 4.0 by Ortak Alan -->
+  <path d="M18 76 L18 86 Q18 92 50 92 Q82 92 82 86 L82 76 Q82 70 50 70 Q18 70 18 76 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M18 62 L18 72 Q18 78 50 78 Q82 78 82 72 L82 62 Q82 56 50 56 Q18 56 18 62 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M18 48 L18 58 Q18 64 50 64 Q82 64 82 58 L82 48 Q82 42 50 42 Q18 42 18 48 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M21 32 L21 46 Q21 52 53 52 Q85 52 85 46 L85 32 Q85 26 53 26 Q21 26 21 32 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M18 30 L18 44 Q18 50 50 50 Q82 50 82 44 L82 30 Q82 24 50 24 Q18 24 18 30 Z" fill="none" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

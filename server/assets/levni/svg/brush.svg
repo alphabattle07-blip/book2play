@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (brush) - CC BY 4.0 by Ortak Alan -->
+  <path d="M15.2 90.8 v-16.8 a16.8 16.8 0 1 1 16.8 16.8 h-16.8" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M12.2 87.8 v-16.8 a16.8 16.8 0 1 1 16.8 16.8 h-16.8" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M87.8 12.2 a67.2 67.2 0 0 0 -53.8 42.8" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M87.8 12.2 a67.2 67.2 0 0 1 -42.8 53.8" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M44.1 37.4 a37.8 37.8 0 0 1 18.5 18.5" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

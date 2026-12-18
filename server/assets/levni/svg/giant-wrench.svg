@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (giant-wrench) - CC BY 4.0 by Ortak Alan -->
+  <path d="M-6 42 L66 42 L66 58 L-6 58 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M-16,50 a10,10 0 1,0 20,0 a10,10 0 1,0 -20,0" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M-10,50 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M60 34 Q70 26 84 30 L96 26 L100 40 L90 46 L90 54 L100 60 L96 74 L84 70 Q70 74 60 66 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M14 46 L58 46" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

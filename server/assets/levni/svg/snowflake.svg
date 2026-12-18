@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (snowflake) - CC BY 4.0 by Ortak Alan -->
+  <path d="M50 50 L88 50 M50 50 L69 82.9 M50 50 L31 82.9 M50 50 L12 50 M50 50 L31 17.1 M50 50 L69 17.1" fill="none" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M74 50 L80.8 41.4 M74 50 L80.8 58.6 M62 70.8 L72.9 72.4 M62 70.8 L58 81 M38 70.8 L42 81 M38 70.8 L27.1 72.4 M26 50 L19.2 58.6 M26 50 L19.2 41.4 M38 29.2 L27.1 27.6 M38 29.2 L42 19 M62 29.2 L58 19 M62 29.2 L72.9 27.6" fill="none" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

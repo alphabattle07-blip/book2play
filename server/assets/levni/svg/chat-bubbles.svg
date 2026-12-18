@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (chat-bubbles) - CC BY 4.0 by Ortak Alan -->
+  <path d="M20 16 L56 16 Q64 16 64 24 L64 44 Q64 52 56 52 L36 52 L24 64 L24 52 L20 52 Q12 52 12 44 L12 24 Q12 16 20 16 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M20 28 L50 28 M20 38 L42 38" fill="none" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M44 40 L80 40 Q88 40 88 48 L88 68 Q88 76 80 76 L76 76 L76 88 L64 76 L44 76 Q36 76 36 68 L36 48 Q36 40 44 40 Z" fill="#EFEFEF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 58 h.1" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M62 58 h.1" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M74 58 h.1" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

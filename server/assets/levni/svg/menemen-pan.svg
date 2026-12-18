@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (menemen-pan) - CC BY 4.0 by Ortak Alan -->
+  <path d="M75 44 L91 44 Q96 44 96 49 L96 52 Q96 57 91 57 L75 57 Q70 57 70 52 L70 49 Q70 44 75 44 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M10 50 A34 34 0 1 0 78 50 A34 34 0 1 0 10 50 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M44 28 Q64 26 68 44 Q70 66 46 72 Q22 72 20 50 Q20 30 44 28 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M34 40 Q44 34 52 42 Q50 54 38 52 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 56 Q60 50 64 60 Q58 68 50 64 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M30 58 L38 62 M52 36 L58 32" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

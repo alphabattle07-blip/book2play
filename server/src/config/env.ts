@@ -9,6 +9,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 export const SERVER_ROOT = path.resolve(__dirname, '../..');
 export const WORKER_DIR = path.join(SERVER_ROOT, 'worker');
+export const ASSETS_DIR = path.join(SERVER_ROOT, 'assets');
 export const DEFAULT_OUTPUT_DIR = path.join(SERVER_ROOT, 'output');
 
 function resolvePythonBin(): string {
@@ -25,8 +26,8 @@ function resolveLlmProvider(): LlmProvider {
   if (explicit === 'openai' || explicit === 'gemini' || explicit === 'anthropic' || explicit === 'mock') {
     return explicit;
   }
-  if (process.env.OPENAI_API_KEY) return 'openai';
   if (process.env.GEMINI_API_KEY) return 'gemini';
+  if (process.env.OPENAI_API_KEY) return 'openai';
   if (process.env.ANTHROPIC_API_KEY) return 'anthropic';
   return 'mock';
 }
@@ -37,16 +38,19 @@ export const env = {
   openAiApiKey: process.env.OPENAI_API_KEY || '',
   geminiApiKey: process.env.GEMINI_API_KEY || '',
   anthropicApiKey: process.env.ANTHROPIC_API_KEY || '',
-  llmModel: process.env.LLM_MODEL || '',
+  llmModel: process.env.GEMINI_TEXT_MODEL || process.env.LLM_MODEL || 'gemini-2.5-flash',
+  // Independent image-generation configuration (strictly fallback only)
+  imageGenEnabled: process.env.IMAGE_GEN_ENABLED === 'true',
+  geminiImageModel: process.env.GEMINI_IMAGE_MODEL || 'imagen-3.0-generate-002',
   redisUrl: process.env.REDIS_URL || '',
   supabaseUrl: process.env.SUPABASE_URL || '',
   supabaseServiceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY || '',
   supabaseStorageBucket: process.env.SUPABASE_STORAGE_BUCKET || 'book2play',
   supabasePublicBucket: process.env.SUPABASE_PUBLIC_BUCKET === 'true',
   ttsProvider: (process.env.TTS_PROVIDER || 'edge-tts') as 'edge-tts' | 'macos-say',
-  kinodrawBin: process.env.KINODRAW_BIN || 'kinodraw',
   ffmpegBin: process.env.FFMPEG_BIN || 'ffmpeg',
   ffprobeBin: process.env.FFPROBE_BIN || 'ffprobe',
   pythonBin: resolvePythonBin(),
+  assetsDir: process.env.ASSETS_DIR || ASSETS_DIR,
   outputDir: process.env.OUTPUT_DIR || DEFAULT_OUTPUT_DIR,
 };

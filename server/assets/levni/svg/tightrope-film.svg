@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (tightrope-film) - CC BY 4.0 by Ortak Alan -->
+  <path d="M4 100 V30 H26 V100Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M74 100 V14 H96 V100Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M9 40 h4 v5 h-4Z M17 40 h4 v5 h-4Z" fill="#111111" stroke="none" />
+  <path d="M79 26 h4 v5 h-4Z M87 26 h4 v5 h-4Z" fill="#111111" stroke="none" />
+  <path d="M9 52 h4 v5 h-4Z M17 52 h4 v5 h-4Z" fill="#111111" stroke="none" />
+  <path d="M79 38 h4 v5 h-4Z M87 38 h4 v5 h-4Z" fill="#111111" stroke="none" />
+  <path d="M9 64 h4 v5 h-4Z M17 64 h4 v5 h-4Z" fill="#111111" stroke="none" />
+  <path d="M79 50 h4 v5 h-4Z M87 50 h4 v5 h-4Z" fill="#111111" stroke="none" />
+  <path d="M9 76 h4 v5 h-4Z M17 76 h4 v5 h-4Z" fill="#111111" stroke="none" />
+  <path d="M79 62 h4 v5 h-4Z M87 62 h4 v5 h-4Z" fill="#111111" stroke="none" />
+  <path d="M9 88 h4 v5 h-4Z M17 88 h4 v5 h-4Z" fill="#111111" stroke="none" />
+  <path d="M79 74 h4 v5 h-4Z M87 74 h4 v5 h-4Z" fill="#111111" stroke="none" />
+  <path d="M26 34 Q50 44 74 24" fill="none" stroke="#111111" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M26 34 Q50 44 74 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M51 12.2 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0" fill="#111111" stroke="none" />
+  <path d="M54 16 V28 M54 28 L50 35 M54 28 L58 35" fill="none" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M36 21 L72 17" fill="none" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

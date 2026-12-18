@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (tea-tray-two-glasses) - CC BY 4.0 by Ortak Alan -->
+  <path d="M6 78 A44 12 0 1 0 94 78 A44 12 0 1 0 6 78 Z" fill="#EFEFEF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M18 32 C21 42 23 46 23 56 Q23 68 33 68 Q43 68 43 56 C43 46 45 42 48 32 Z" fill="#EFEFEF" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M52 32 C55 42 57 46 57 56 Q57 68 67 68 Q77 68 77 56 C77 46 79 42 82 32 Z" fill="#EFEFEF" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M24 38 H42 M58 38 H76" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M30 26 Q26 18 32 12 M66 26 Q62 18 68 12" fill="none" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

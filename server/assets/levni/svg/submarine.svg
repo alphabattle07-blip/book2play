@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (submarine) - CC BY 4.0 by Ortak Alan -->
+  <path d="M15.2 48.8 v25.2 h8.4 l4.2 -6.3 l12.6 6.3 h42 a12.6 12.6 0 0 0 0 -25.2 h-42 l-12.6 6.3 l-4.2 -6.3 h-8.4" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M12.2 45.8 v25.2 h8.4 l4.2 -6.3 l12.6 6.3 h42 a12.6 12.6 0 0 0 0 -25.2 h-42 l-12.6 6.3 l-4.2 -6.3 h-8.4" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M71 45.8 l-4.2 -12.6 h-21 l-4.2 12.6" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M54.2 33.2 v-8.4 a4.2 4.2 0 0 1 4.2 -4.2 h4.2" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

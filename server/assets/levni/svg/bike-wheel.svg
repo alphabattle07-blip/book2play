@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (bike-wheel) - CC BY 4.0 by Ortak Alan -->
+  <path d="M50 4 Q96 4 96 50 Q96 96 50 96 Q4 96 4 50 Q4 4 50 4 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 14 Q86 14 86 50 Q86 86 50 86 Q14 86 14 50 Q14 14 50 14 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 50 L90.0 50.0 M50 50 L84.6 70.0 M50 50 L70.0 84.6 M50 50 L50.0 90.0 M50 50 L30.0 84.6 M50 50 L15.4 70.0 M50 50 L10.0 50.0 M50 50 L15.4 30.0 M50 50 L30.0 15.4 M50 50 L50.0 10.0 M50 50 L70.0 15.4 M50 50 L84.6 30.0" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 42 Q58 42 58 50 Q58 58 50 58 Q42 58 42 50 Q42 42 50 42 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

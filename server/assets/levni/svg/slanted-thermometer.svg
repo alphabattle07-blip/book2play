@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (slanted-thermometer) - CC BY 4.0 by Ortak Alan -->
+  <path d="M40,4 Q50,-1 60,4 L60,66 a20,20 0 1,1 -20,0 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M31,82 a19,19 0 1,0 38,0 a19,19 0 1,0 -38,0" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M46,70 L46,26 Q50,20 54,26 L54,70 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M60,14 L68,14 M60,26 L66,26 M60,38 L68,38 M60,50 L66,50" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

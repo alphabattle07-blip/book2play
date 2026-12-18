@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (hourglass-empty) - CC BY 4.0 by Ortak Alan -->
+  <path d="M27.8 86.6 v-8.4 a25.2 25.2 0 1 1 50.4 0 v8.4 a4.2 4.2 0 0 1 -4.2 4.2 h-42 a4.2 4.2 0 0 1 -4.2 -4.2" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M27.8 19.4 v8.4 a25.2 25.2 0 1 0 50.4 0 v-8.4 a4.2 4.2 0 0 0 -4.2 -4.2 h-42 a4.2 4.2 0 0 0 -4.2 4.2" fill="#FFFFFF" stroke="none" />
+  <path d="M24.8 83.6 v-8.4 a25.2 25.2 0 1 1 50.4 0 v8.4 a4.2 4.2 0 0 1 -4.2 4.2 h-42 a4.2 4.2 0 0 1 -4.2 -4.2" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M24.8 16.4 v8.4 a25.2 25.2 0 1 0 50.4 0 v-8.4 a4.2 4.2 0 0 0 -4.2 -4.2 h-42 a4.2 4.2 0 0 0 -4.2 4.2" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

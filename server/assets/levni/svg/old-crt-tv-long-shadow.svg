@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (old-crt-tv-long-shadow) - CC BY 4.0 by Ortak Alan -->
+  <path d="M40 24 L24 4 M62 24 L78 6" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M22 88 L18 99 M82 88 L86 99" fill="none" stroke="#FFFFFF" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M6 28 Q6 24 10 24 L92 24 Q96 24 96 28 L96 86 Q96 90 92 90 L10 90 Q6 90 6 86 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M14 32 L68 32 Q72 32 72 36 L72 78 Q72 82 68 82 L14 82 Q10 82 10 78 L10 36 Q10 32 14 32 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M17 38 L40 38 M17 43 L28 43" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M78 40 a7 7 0 1,0 14 0 a7 7 0 1,0 -14 0" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M78 60 a7 7 0 1,0 14 0 a7 7 0 1,0 -14 0" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M77 76 L93 76 M77 80 L93 80 M77 84 L93 84" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (chip-clubhouse-ladder) - CC BY 4.0 by Ortak Alan -->
+  <path d="M27 58 L27 98 M73 58 L73 98" fill="none" stroke="#FFFFFF" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M27 80 L73 80" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M24 12 L24 3 M36 12 L36 3 M48 12 L48 3 M60 12 L60 3 M72 12 L72 3 M16 22 L7 22 M16 34 L7 34 M16 46 L7 46 M84 22 L93 22 M84 34 L93 34 M84 46 L93 46" fill="none" stroke="#FFFFFF" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M16 12 L84 12 L84 58 L16 58 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M26 20 L74 20 L74 50 L26 50 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M30 24 L30 46 M34 28 L40 28 L40 34 M70 24 L70 46 M66 28 L60 28 L60 34 M34 44 L40 44 M66 44 L60 44" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M43 36 L57 36 L57 58 L43 58 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M54 48 L54 49" fill="none" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M45 58 L43 84 M55 58 L57 84" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M44.4 66 L55.6 66 M43.8 73 L56.2 73 M43.2 80 L56.8 80" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

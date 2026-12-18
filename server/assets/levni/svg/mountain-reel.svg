@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (mountain-reel) - CC BY 4.0 by Ortak Alan -->
+  <path d="M4,50 a46,46 0 1,0 92,0 a46,46 0 1,0 -92,0" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M8,64 L24,48 L34,58 L50,34 L64,56 L78,42 L92,64 A44,44 0 0,1 8,64 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M44,38 L50,34 L56,41" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M23.5,24 a6.5,6.5 0 1,0 13,0 a6.5,6.5 0 1,0 -13,0" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M43.5,17 a6.5,6.5 0 1,0 13,0 a6.5,6.5 0 1,0 -13,0" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M63.5,24 a6.5,6.5 0 1,0 13,0 a6.5,6.5 0 1,0 -13,0" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M47,50 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

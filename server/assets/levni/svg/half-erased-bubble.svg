@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (half-erased-bubble) - CC BY 4.0 by Ortak Alan -->
+  <path d="M12 20 Q12 12 20 12 L80 12 Q88 12 88 20 L88 60 Q88 68 80 68 L48 68 L30 86 L34 68 L20 68 Q12 68 12 60 Z" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M56 12 L20 12 Q12 12 12 20 L12 60 Q12 68 20 68 L34 68 L30 86 L48 68 L56 68 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M20 26 L44 26 M20 37 L50 37 M20 48 L40 48" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M64 26 L80 26 M60 37 L82 37 M64 48 L76 48" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M52 30 L70 22 L80 46 L62 54 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M52 30 L61 26 L71 50 L62 54 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M84 56 L86 58 M88 52 L90 53 M80 60 L82 62" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

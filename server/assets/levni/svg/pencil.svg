@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (pencil) - CC BY 4.0 by Ortak Alan -->
+  <path d="M 28.7 55.9 L 71.9 23.5 L 85.2 40.6 L 43.3 74.7 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M 25.7 53.9 L 68.9 21.5 L 82.2 38.6 L 40.3 72.7 Z" fill="none" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M 25.7 53.9 L 15.1 77.3 L 40.3 72.7 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M 19.1 70.1 L 15.1 77.3 L 23.1 75.2 Z" fill="#111111" stroke="none" />
+  <path d="M 71.9 23.5 L 81.9 17.1 Q 92.1 21.4 93.9 32.4 L 85.2 40.6 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M 68.9 21.5 L 78.9 15.1 Q 89.1 19.4 90.9 30.4 L 82.2 38.6 Z" fill="none" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M 63.8 25.5 L 77.1 42.6" fill="none" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M 38.8 53.2 L 62.7 34.6" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

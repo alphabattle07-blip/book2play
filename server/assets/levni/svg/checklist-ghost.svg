@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (checklist-ghost) - CC BY 4.0 by Ortak Alan -->
+  <path d="M22 6 H78 Q84 6 84 14 V88 Q78 80 72 90 Q64 80 56 92 Q48 82 40 92 Q32 80 26 90 Q20 82 16 88 V14 Q16 6 22 6Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M30 20 a6 8 0 1 0 0.1 0Z M60 20 a6 8 0 1 0 0.1 0Z" fill="#111111" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M26 42 h6 v6 h-6Z M26 56 h6 v6 h-6Z M26 70 h6 v6 h-6Z" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M27 45 l2 3 l4 -6 M27 59 l2 3 l4 -6" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M38 46 H72 M38 60 H66 M38 74 H58" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M52 6 L48 24 L58 34 L50 48 L60 62 L54 80" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

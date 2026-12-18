@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (microphone) - CC BY 4.0 by Ortak Alan -->
+  <path d="M50 56 L50 84 M34 90 L66 90 M50 84 L36 90 M50 84 L64 90" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M31 40 Q31 62 50 62 Q69 62 69 40" fill="none" stroke="#111111" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M41 14 Q53 10 65 14 L66 44 Q53 52 40 44 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M37 11 Q50 7 62 11 L63 41 Q50 49 37 41 Z" fill="none" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M38 22 L62 22 M38 31 L62 31" fill="none" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (gas-canister) - CC BY 4.0 by Ortak Alan -->
+  <path d="M50 22 V12 M40 12 H60" fill="none" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M36 22 H64 V30 H36 Z" fill="#111111" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M30 30 H70 Q74 34 74 42 V84 Q74 92 66 92 H34 Q26 92 26 84 V42 Q26 34 30 30 Z" fill="#EFEFEF" stroke="#111111" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 74 Q40 66 50 48 Q60 66 50 74 Z" fill="#FFFFFF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

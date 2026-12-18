@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (train) - CC BY 4.0 by Ortak Alan -->
+  <path d="M24 14 Q24 10 28 10 L72 10 Q76 10 76 14 L76 74 Q76 78 72 78 L28 78 Q24 78 24 74 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M30 20 L70 20 L70 44 L30 44 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M24 52 L76 52 L76 58 L24 58 Z" fill="#EFEFEF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M38 66 C38 68.2 36.2 70 34 70 C31.8 70 30 68.2 30 66 C30 63.8 31.8 62 34 62 C36.2 62 38 63.8 38 66 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M70 66 C70 68.2 68.2 70 66 70 C63.8 70 62 68.2 62 66 C62 63.8 63.8 62 66 62 C68.2 62 70 63.8 70 66 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M28 78 L72 78 L72 84 L28 84 Z" fill="#FFFFFF" stroke="#111111" stroke-width="2.52" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M30 84 L22 92 M70 84 L78 92" fill="none" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

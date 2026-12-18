@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (tree-stump) - CC BY 4.0 by Ortak Alan -->
+  <path d="M14 50 L14 78 Q10 92 2 96 L30 94 Q50 100 70 94 L98 96 Q90 92 86 78 L86 50 Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M32 80 L32 92 M50 80 L50 96 M66 80 L66 92" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M14 50 Q14 28 50 28 Q86 28 86 50 Q86 72 50 72 Q14 72 14 50 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M26 50 Q26 36 50 36 Q74 36 74 50 Q74 64 50 64 Q26 64 26 50 Z" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M38 50 Q38 43 50 43 Q62 43 62 50 Q62 57 50 57 Q38 57 38 50 Z" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M48 50 L52 50" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

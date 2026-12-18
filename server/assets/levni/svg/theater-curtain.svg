@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (theater-curtain) - CC BY 4.0 by Ortak Alan -->
+  <path d="M18 24 L82 24 L82 86 L18 86 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M 17 14 L 53 14 Q 45 42 33 54 Q 27 72 29 90 L 15 90 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M 89 14 L 53 14 Q 61 42 73 54 Q 79 72 77 90 L 91 90 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M12 12 L50 12 Q42 40 30 52 Q24 70 26 88 L12 88 Z" fill="none" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M88 12 L50 12 Q58 40 70 52 Q76 70 74 88 L88 88 Z" fill="none" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M18 28 Q22 52 18 80 M23 36 Q26 56 23 80 M82 28 Q78 52 82 80 M77 36 Q74 56 77 80" fill="none" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M10 90 L90 90" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M10 8 L90 8 L88 18 Q50 24 12 18 Z" fill="#FFFFFF" stroke="#111111" stroke-width="2.94" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (shield-lock) - CC BY 4.0 by Ortak Alan -->
+  <path d="M53 15.2 a50.4 50.4 0 0 0 35.7 12.6 a50.4 50.4 0 0 1 -35.7 63 a50.4 50.4 0 0 1 -35.7 -63 a50.4 50.4 0 0 0 35.7 -12.6" fill="#FFFFFF" stroke="none" />
+  <path d="M48.8 48.8 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0" fill="#FFFFFF" stroke="none" />
+  <path d="M50 12.2 a50.4 50.4 0 0 0 35.7 12.6 a50.4 50.4 0 0 1 -35.7 63 a50.4 50.4 0 0 1 -35.7 -63 a50.4 50.4 0 0 0 35.7 -12.6" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M45.8 45.8 a4.2 4.2 0 1 0 8.4 0 a4.2 4.2 0 1 0 -8.4 0" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M50 50 l0 10.5" fill="none" stroke="#111111" stroke-width="3.36" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

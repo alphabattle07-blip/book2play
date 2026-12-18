@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">
+  <!-- Source: Levni Folio (ticket) - CC BY 4.0 by Ortak Alan -->
+  <path d="M 7.3 35.6 L 86.1 23.1 L 88.5 38.1 A 5.7 5.7 0 0 0 90.3 49.4 L 92.7 64.4 L 13.9 76.9 L 11.5 61.9 A 5.7 5.7 0 0 0 9.7 50.6 Z" fill="#FFFFFF" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M 66.8 29.3 L 85.6 26.3 L 87.6 39.4 A 5.7 5.7 0 0 0 89.4 50.7 L 91.5 63.8 L 72.7 66.8 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M 7.3 35.6 L 86.1 23.1 L 88.5 38.1 A 5.7 5.7 0 0 0 90.3 49.4 L 92.7 64.4 L 13.9 76.9 L 11.5 61.9 A 5.7 5.7 0 0 0 9.7 50.6 Z" fill="none" stroke="#111111" stroke-width="3.78" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M 65.5 26.4 L 66.7 33.9 M 67.9 41.4 L 69.7 52.7 M 70.8 60.2 L 72 67.7" fill="none" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M 39 42.5 L 43.1 49.2 L 50.9 48.6 L 45.9 54.6 L 48.8 61.8 L 41.6 58.9 L 35.5 63.9 L 36.1 56.2 L 29.5 52 L 37.1 50.1 Z" fill="#EFEFEF" stroke="#111111" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M 37 40.5 L 41.1 47.2 L 48.9 46.6 L 43.9 52.6 L 46.8 59.8 L 39.6 56.9 L 33.5 61.9 L 34.1 54.2 L 27.5 50 L 35.1 48.1 Z" fill="none" stroke="#111111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+</svg>
