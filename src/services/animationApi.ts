@@ -1,3 +1,5 @@
+import Constants from 'expo-constants';
+
 export type AnimationJobStatus =
   | 'pending'
   | 'analyzing'
@@ -36,9 +38,58 @@ export interface AnimationJobResponse {
   };
 }
 
-const DEFAULT_API_BASE = process.env.EXPO_PUBLIC_ANIMATION_API_URL || 'http://localhost:4100';
+/**
+ * Resolves the animation backend base URL:
+ * 1. If EXPO_PUBLIC_ANIMATION_API_URL is a public HTTPS production URL, always use it.
+ * 2. In Expo Go / Dev Client, auto-detect the live Mac/PC LAN IP from Metro's hostUri
+ *    so changing Wi-Fi networks never breaks phone-to-backend connectivity!
+ * 3. Fall back to EXPO_PUBLIC_ANIMATION_API_URL or http://localhost:4100.
+ */
+export function getAnimationApiBase(): string {
+  const envUrl = (process.env.EXPO_PUBLIC_ANIMATION_API_URL || '').trim().replace(/\/$/, '');
+  if (envUrl.startsWith('https://')) {
+    return envUrl;
+  }
 
-export function resolveVideoUrl(videoUrl: string, apiBase: string = DEFAULT_API_BASE): string {
+  // Extract live dev server IP (e.g. "10.153.222.200:8081" -> "http://10.153.222.200:4100")
+  const hostUri =
+    Constants.expoConfig?.hostUri ||
+    (Constants as any)?.manifest2?.extra?.expoGo?.debuggerHost ||
+    (Constants as any)?.manifest?.debuggerHost ||
+    '';
+  const host = typeof hostUri === 'string' ? hostUri.split(':')[0] : '';
+  if (host && /^\d{1,3}(\.\d{1,3}){3}$/.test(host)) {
+    return `http://${host}:4100`;
+  }
+
+  return envUrl || 'http://localhost:4100';
+}
+
+async function fetchWithTimeout(
+  url: string,
+  options: RequestInit = {},
+  timeoutMs = 15000,
+): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } catch (err: any) {
+    if (err?.name === 'AbortError') {
+      throw new Error(
+        `Timed out connecting to animation server (${url}). Make sure the backend is running (cd server && npm run dev) on the same Wi-Fi.`,
+      );
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export function resolveVideoUrl(
+  videoUrl: string,
+  apiBase: string = getAnimationApiBase(),
+): string {
   if (videoUrl.startsWith('http://') || videoUrl.startsWith('https://')) {
     return videoUrl;
   }
@@ -53,13 +104,17 @@ export async function startChapterAnimation(
     chapterTitle: string;
     chapterContent: string;
   },
-  apiBase: string = DEFAULT_API_BASE,
+  apiBase: string = getAnimationApiBase(),
 ): Promise<{ job: AnimationJobResponse; deduplicated: boolean }> {
-  const res = await fetch(`${apiBase}/api/animations/generate`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-  });
+  const res = await fetchWithTimeout(
+    `${apiBase}/api/animations/generate`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    },
+    15000,
+  );
   const data = await res.json();
   if (!res.ok) {
     throw new Error(data?.error || `Generation request failed (${res.status})`);
@@ -69,9 +124,13 @@ export async function startChapterAnimation(
 
 export async function fetchAnimationJobStatus(
   jobId: string,
-  apiBase: string = DEFAULT_API_BASE,
+  apiBase: string = getAnimationApiBase(),
 ): Promise<AnimationJobResponse> {
-  const res = await fetch(`${apiBase}/api/animations/jobs/${encodeURIComponent(jobId)}`);
+  const res = await fetchWithTimeout(
+    `${apiBase}/api/animations/jobs/${encodeURIComponent(jobId)}`,
+    {},
+    12000,
+  );
   const data = await res.json();
   if (!res.ok) {
     throw new Error(data?.error || `Failed to fetch job status (${res.status})`);

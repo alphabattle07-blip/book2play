@@ -22,6 +22,8 @@
   },
   "scripts": {
     "start": "expo start",
+    "server": "npm --prefix server run dev",
+    "dev:all": "npm --prefix server run dev & expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web"

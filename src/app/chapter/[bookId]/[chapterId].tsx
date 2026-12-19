@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  AppState,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -67,6 +68,9 @@ export default function ChapterPlayScreen() {
   const [activeTab, setActiveTab] = useState<LearningTab>('overview');
 
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const activeJobIdRef = useRef<string | null>(null);
+  const consecutivePollErrorsRef = useRef<number>(0);
+  const appStateRef = useRef<string>(AppState.currentState || 'active');
 
   const videoUri = job?.result?.videoUrl ? resolveVideoUrl(job.result.videoUrl) : null;
   const player = useVideoPlayer(videoUri, (instance) => {
@@ -131,7 +135,55 @@ export default function ChapterPlayScreen() {
       clearInterval(pollRef.current);
       pollRef.current = null;
     }
+    activeJobIdRef.current = null;
+    consecutivePollErrorsRef.current = 0;
   };
+
+  const pollOnce = async (jobId: string, currentBook: LibraryBook, currentChapter: BookChapter) => {
+    // Skip network calls while the app is backgrounded; AppState listener resumes immediately on return
+    if (appStateRef.current !== 'active') return;
+    try {
+      const latest = await fetchAnimationJobStatus(jobId);
+      consecutivePollErrorsRef.current = 0;
+      setErrorMsg(null);
+      setJob(latest);
+      if (latest.status === 'completed' || latest.status === 'failed') {
+        stopPolling();
+        if (latest.status === 'completed' && latest.result) {
+          recordGeneratedPlay({
+            bookId: currentBook.id,
+            chapterId: currentChapter.id,
+            bookTitle: currentBook.title,
+            chapterTitle: currentChapter.title,
+            videoUrl: latest.result.videoUrl,
+            durationSeconds: latest.result.probe?.durationSeconds,
+          });
+        }
+      }
+    } catch (pollErr: any) {
+      // Transient hiccups happen when switching apps or waking Wi-Fi; retry before surfacing error
+      consecutivePollErrorsRef.current += 1;
+      if (consecutivePollErrorsRef.current >= 6) {
+        stopPolling();
+        setErrorMsg(
+          pollErr?.message ||
+            'Lost connection to the Book2Play server. Check that `cd server && npm run dev` is still running and tap Retry.',
+        );
+      }
+    }
+  };
+
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (nextState) => {
+      const prev = appStateRef.current;
+      appStateRef.current = nextState;
+      if (prev !== 'active' && nextState === 'active' && activeJobIdRef.current && book && chapter) {
+        consecutivePollErrorsRef.current = 0;
+        void pollOnce(activeJobIdRef.current, book, chapter);
+      }
+    });
+    return () => sub.remove();
+  }, [book, chapter]);
 
   const handleGeneratePlay = async () => {
     if (!book || !chapter) return;
@@ -166,33 +218,18 @@ export default function ChapterPlayScreen() {
         return;
       }
 
-      pollRef.current = setInterval(async () => {
-        try {
-          const latest = await fetchAnimationJobStatus(initialJob.jobId);
-          setJob(latest);
-          if (latest.status === 'completed' || latest.status === 'failed') {
-            stopPolling();
-            if (latest.status === 'completed' && latest.result) {
-              recordGeneratedPlay({
-                bookId: book.id,
-                chapterId: chapter.id,
-                bookTitle: book.title,
-                chapterTitle: chapter.title,
-                videoUrl: latest.result.videoUrl,
-                durationSeconds: latest.result.probe?.durationSeconds,
-              });
-            }
-          }
-        } catch (pollErr: any) {
-          stopPolling();
-          setErrorMsg(pollErr?.message || 'Lost connection while polling generation job.');
+      activeJobIdRef.current = initialJob.jobId;
+      consecutivePollErrorsRef.current = 0;
+      pollRef.current = setInterval(() => {
+        if (activeJobIdRef.current) {
+          void pollOnce(activeJobIdRef.current, book, chapter);
         }
-      }, 1500);
+      }, 2000);
     } catch (err: any) {
       setStarting(false);
       setErrorMsg(
         err?.message ||
-          'Could not reach Book2Play animation server. Start `cd server && npm run dev` and set EXPO_PUBLIC_ANIMATION_API_URL to your computer LAN IP when testing on a phone.',
+          'Could not reach Book2Play animation server. Make sure both the backend (`cd server && npm run dev`) and Expo are running on the same Wi-Fi.',
       );
     }
   };
