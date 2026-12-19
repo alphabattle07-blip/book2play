@@ -143,10 +143,27 @@ def apply_draw_on_reveal(img: Image.Image, progress: float) -> Image.Image:
     return cropped
 
 
-def load_rgba_safe(path_str: Optional[str]) -> Optional[Image.Image]:
+def load_rgba_safe(path_str: Optional[str], knockout_white: bool = False) -> Optional[Image.Image]:
     if not path_str or not Path(path_str).exists():
         return None
-    return Image.open(path_str).convert("RGBA")
+    img = Image.open(path_str).convert("RGBA")
+    if knockout_white:
+        # Smoothly knock out pure-white paper background on FLUX/Gemini raster sketches
+        # so charcoal ink + amber/blue watercolor art floats seamlessly on our warm speckled paper!
+        px = img.getdata()
+        new_data = []
+        for r, g, b, a in px:
+            # Luminance near white -> transparent with smooth soft edge
+            min_c = min(r, g, b)
+            if min_c >= 246:
+                new_data.append((r, g, b, 0))
+            elif min_c >= 220:
+                fade = int(((246 - min_c) / 26.0) * a)
+                new_data.append((r, g, b, fade))
+            else:
+                new_data.append((r, g, b, a))
+        img.putdata(new_data)
+    return img
 
 
 def paste_centered(
@@ -320,23 +337,38 @@ def draw_editorial_sketch_beat(
         sd.ellipse([cx - sr, int(height * 0.44) - int(sr * 0.75), cx + sr, int(height * 0.44) + int(sr * 0.75)], fill=(*accent_wash, 145))
         canvas.alpha_composite(splash_layer)
 
-    # 2. Primary hero illustration (smooth draw-on + gentle Ken Burns zoom)
+    # 2. Primary hero illustration (full-bleed bespoke FLUX editorial sketch or spot-colored vector!)
+    has_bespoke = bool(beat.get("hasBespokeHero"))
     if len(obj_sprites) >= 1:
-        hero_scale = 1.0 + 0.07 * frac
-        paste_centered(
-            canvas,
-            obj_sprites[0],
-            cx - (35 if len(obj_sprites) > 1 else 0),
-            int(height * 0.44),
-            int(width * 0.56),
-            int(height * 0.34),
-            scale=hero_scale,
-            opacity=ease_out_cubic(t / 0.8),
-            draw_on_p=min(1.0, t / 1.8),
-        )
+        hero_scale = 1.0 + 0.065 * frac
+        if has_bespoke:
+            # Let the bespoke FLUX ink-and-watercolor illustration command the entire sketchpad cleanly!
+            paste_centered(
+                canvas,
+                obj_sprites[0],
+                cx,
+                int(height * 0.455),
+                int(width * 0.78),
+                int(height * 0.48),
+                scale=hero_scale,
+                opacity=ease_out_cubic(t / 0.75),
+                draw_on_p=min(1.0, t / 1.5),
+            )
+        else:
+            paste_centered(
+                canvas,
+                obj_sprites[0],
+                cx - (35 if len(obj_sprites) > 1 else 0),
+                int(height * 0.44),
+                int(width * 0.56),
+                int(height * 0.34),
+                scale=hero_scale,
+                opacity=ease_out_cubic(t / 0.8),
+                draw_on_p=min(1.0, t / 1.8),
+            )
 
-    # 3. Secondary supporting illustration
-    if len(obj_sprites) >= 2:
+    # 3. Secondary supporting illustration (only when not using a full-bleed bespoke FLUX sketch)
+    if len(obj_sprites) >= 2 and not has_bespoke:
         u2 = ease_out_cubic((t - 1.1) / 0.9)
         bob = int(math.sin(t * 2.2) * 7)
         paste_centered(
@@ -350,8 +382,8 @@ def draw_editorial_sketch_beat(
             opacity=u2,
         )
 
-    # 4. Expressive character spot sketch tucked cleanly at bottom-left of sketchpad
-    if char_sprite is not None:
+    # 4. Expressive character spot sketch tucked cleanly at bottom-left (skipped if full-bleed bespoke FLUX art already depicts the scene!)
+    if char_sprite is not None and not has_bespoke:
         uc = ease_out_cubic((t - 0.5) / 0.8)
         paste_centered(
             canvas,
@@ -670,9 +702,12 @@ def render_scene(
     char_display_name = ""
 
     for layer in scene.get("layers", []):
-        base_img = load_rgba_safe(layer.get("pngPath"))
+        is_ai_raster = layer.get("source") == "ai_generated" and layer.get("format") == "png"
+        base_img = load_rgba_safe(layer.get("pngPath"), knockout_white=is_ai_raster)
         if base_img is None:
             continue
+        if is_ai_raster and layer.get("role") == "environment":
+            visual_beat["hasBespokeHero"] = True
         if layer.get("role") == "character" and char_frames is None:
             char_display_name = (layer.get("characterDisplayName") or layer.get("assetName") or "").strip().lower()
             char_frames = {

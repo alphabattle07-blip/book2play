@@ -31,11 +31,11 @@ function hashPrompt(description: string, category: string): string {
 
 function buildBook2PlayImagePrompt(description: string): string {
   return [
-    `Minimalist editorial whiteboard pen-and-ink illustration of: ${description}.`,
-    'Warm off-white paper background (#FAF8F3), crisp hand-drawn charcoal black ink outlines (#1E242B),',
-    'subtle selective warm burnt-orange (#E69F4C) and slate-blue (#1982C4) watercolor marker accents,',
-    'clean educational book-summary style like NotebookLM / New Yorker spot art, centered subject with clean paper margin,',
-    'NO photography, NO 3D render, NO desk or physical pen, NO text, NO letters, NO watermark.',
+    `Minimalist 2D editorial whiteboard ink illustration of: ${description}.`,
+    'Pure clean white background (#FFFFFF), crisp hand-drawn charcoal black ink line art (#1E242B),',
+    'selective subtle warm burnt-orange (#E69F4C) and slate-blue (#1982C4) watercolor wash accents,',
+    'clean educational editorial book spot-art style, centered subject with generous white margin,',
+    'flat 2D drawing only, no desk, no frame, no photograph, no 3D render, strictly no text, no words, no letters, no signature, no watermark.',
   ].join(' ');
 }
 
@@ -50,7 +50,7 @@ async function callCloudflareWorkersAiImage(prompt: string): Promise<Buffer> {
       Authorization: `Bearer ${env.cloudflareApiToken}`,
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({ prompt, num_steps: 4 }),
+    body: JSON.stringify({ prompt, steps: 4 }),
   });
   if (!res.ok) {
     const errText = await res.text();
@@ -125,6 +125,27 @@ async function callGoogleImageModel(prompt: string): Promise<Buffer> {
     throw new Error(`Model ${model} returned no inline image data`);
   }
   return Buffer.from(imgPart.inlineData.data, 'base64');
+}
+
+/**
+ * Generates (or reuses from permanent local disk cache) a bespoke editorial ink+spot-color
+ * illustration for a specific scene when IMAGE_GEN_ENABLED=true (e.g. free Cloudflare FLUX).
+ * Returns null gracefully if image generation is disabled or fails, so callers fall back seamlessly.
+ */
+export async function generateBespokeEditorialSketch(
+  description: string,
+  category: NormalizedCategory,
+): Promise<{ asset: IllustrationAsset; reusedCache: boolean } | null> {
+  if (!env.imageGenEnabled) return null;
+  const res = await generateMissingIllustrationFallback({
+    description,
+    category,
+    reason: 'Bespoke editorial scene illustration',
+  });
+  if (res.asset && (res.status === 'generated' || res.status === 'reused_cache')) {
+    return { asset: res.asset, reusedCache: res.status === 'reused_cache' };
+  }
+  return null;
 }
 
 /**

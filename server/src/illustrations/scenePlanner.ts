@@ -1,3 +1,4 @@
+import { env } from '../config/env.js';
 import { ChapterPlay, SceneSpec } from '../schemas/chapterPlaySchema.js';
 import { resolveVisualRequest } from './assetResolver.js';
 import {
@@ -5,6 +6,7 @@ import {
   ModularCharacterProfile,
   resolveCharacterProfile,
 } from './characterProfiles.js';
+import { generateBespokeEditorialSketch } from './imageGenerationService.js';
 import { buildAttributionReport, VideoAttributionReport } from './licenceRegistry.js';
 import {
   AnimationActionType,
@@ -371,8 +373,93 @@ export async function planChapterStoryboard(
     const layers: SceneLayerSpec[] = [];
     const selectionRecords: AssetSelectionRecord[] = [];
     const usedIdsInScene = new Set<string>();
+    const visualBeat = buildVisualBeatForScene(play, scene, sIdx);
 
-    // A. Resolve objects & environments first (center/background layer)
+    // A0. When free Cloudflare FLUX / Gemini Image is enabled, generate bespoke cached editorial ink art
+    // for Scenes 1 (hero sketchpad), 2 (editorial thinker below temple), and 3 (turning-point illustration)!
+    let hasBespokeHeroSketch = false;
+    let hasBespokeTempleThinker = false;
+
+    if (env.imageGenEnabled && (visualBeat.layout === 'editorial_sketch' || visualBeat.layout === 'split_compare')) {
+      const sketchPrompt =
+        visualBeat.layout === 'editorial_sketch'
+          ? `${scene.backgroundDescription}, editorial visual metaphor for "${scene.title}" in the book "${play.bookTitle}"`
+          : `${scene.backgroundDescription}, illustrating "${scene.title}" from "${play.bookTitle}"`;
+      const bespoke = await generateBespokeEditorialSketch(
+        sketchPrompt,
+        inferCategoryFromText(scene.backgroundDescription),
+      );
+      if (bespoke) {
+        totalAssetRequests += 1;
+        if (bespoke.reusedCache) {
+          fulfilledFromExistingCount += 1;
+          reusedGeneratedCacheCount += 1;
+        } else {
+          newlyGeneratedCount += 1;
+        }
+        usedIdsInScene.add(bespoke.asset.id);
+        allUsedAssets.push(bespoke.asset);
+        sourcesBreakdown[bespoke.asset.source] = (sourcesBreakdown[bespoke.asset.source] || 0) + 1;
+        layers.push({
+          layerId: `s${scene.sceneNumber}_editorial_hero`,
+          role: 'environment',
+          assetId: bespoke.asset.id,
+          assetName: bespoke.asset.name,
+          source: bespoke.asset.source,
+          localPath: bespoke.asset.localPath,
+          format: bespoke.asset.format,
+          x: 0.5,
+          y: 0.44,
+          scale: 1.0,
+          rotationDeg: 0,
+          entryTransition: 'draw_on',
+          exitTransition: 'fade_out',
+          motionAction: 'zoom_in',
+          enterAtSeconds: 0.2,
+        });
+        hasBespokeHeroSketch = true;
+      }
+    } else if (env.imageGenEnabled && visualBeat.layout === 'pillars_temple') {
+      const charDesc = play.characters[0]?.visualDescription || 'thoughtful reader pondering an important idea';
+      const bespokeThinker = await generateBespokeEditorialSketch(
+        `expressive upper-body editorial ink sketch of ${charDesc}, scratching head thoughtfully while reflecting on ${visualBeat.heroTerm}`,
+        'people',
+      );
+      if (bespokeThinker) {
+        totalAssetRequests += 1;
+        if (bespokeThinker.reusedCache) {
+          fulfilledFromExistingCount += 1;
+          reusedGeneratedCacheCount += 1;
+        } else {
+          newlyGeneratedCount += 1;
+        }
+        usedIdsInScene.add(bespokeThinker.asset.id);
+        allUsedAssets.push(bespokeThinker.asset);
+        sourcesBreakdown[bespokeThinker.asset.source] =
+          (sourcesBreakdown[bespokeThinker.asset.source] || 0) + 1;
+        layers.push({
+          layerId: `s${scene.sceneNumber}_temple_thinker`,
+          role: 'character',
+          assetId: bespokeThinker.asset.id,
+          assetName: play.characters[0]?.name || 'Thinker',
+          source: bespokeThinker.asset.source,
+          localPath: bespokeThinker.asset.localPath,
+          format: bespokeThinker.asset.format,
+          characterDisplayName: play.characters[0]?.name || 'Thinker',
+          x: 0.5,
+          y: 0.72,
+          scale: 1.0,
+          rotationDeg: 0,
+          entryTransition: 'fade_in',
+          exitTransition: 'fade_out',
+          motionAction: 'character_movement',
+          enterAtSeconds: 0.4,
+        });
+        hasBespokeTempleThinker = true;
+      }
+    }
+
+    // A. Resolve objects & environments from unified catalogue (always runs for Scene 4 & secondary/fallback props)
     const objectRequests = extractVisualObjectRequests(scene);
     // Optional explicit missing-asset test hook for prototype measurement
     if (extraMissingTestQuery && sIdx === play.scenes.length - 1) {
@@ -387,7 +474,7 @@ export async function planChapterStoryboard(
       { x: 0.62, y: 0.37, scale: 0.72, entry: 'slide_in' as AnimationActionType, motion: 'object_movement' as AnimationActionType },
     ];
 
-    let placedObjects = 0;
+    let placedObjects = hasBespokeHeroSketch ? 1 : 0;
     for (let reqIdx = 0; reqIdx < objectRequests.length; reqIdx++) {
       const req = objectRequests[reqIdx];
       totalAssetRequests += 1;
@@ -449,9 +536,10 @@ export async function planChapterStoryboard(
       }
     }
 
-    // B. Place consistent characters present in this scene
-    const presentChars =
-      scene.charactersPresent.length > 0
+    // B. Place consistent characters present in this scene (skip if bespoke editorial thinker already placed for temple)
+    const presentChars = hasBespokeTempleThinker
+      ? []
+      : scene.charactersPresent.length > 0
         ? scene.charactersPresent.slice(0, 2)
         : [play.characters[0]?.name || 'David'];
 
@@ -563,7 +651,7 @@ export async function planChapterStoryboard(
       backgroundDescription: scene.backgroundDescription,
       cameraDirection: normalizeCamera(scene.cameraDirection),
       sceneTransition: sceneTransitions[sIdx % sceneTransitions.length],
-      visualBeat: buildVisualBeatForScene(play, scene, sIdx),
+      visualBeat,
       layers,
       speechSegments,
       selectionRecords,
