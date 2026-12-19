@@ -449,7 +449,14 @@ export default function ChapterPlayScreen() {
         >
           {/* Animation Stage / Video Player */}
           {job?.status === 'completed' && videoUri ? (
-            <View style={styles.videoFrame}>
+            <View
+              style={[
+                styles.videoFrame,
+                (job.result?.probe?.height || 1280) > (job.result?.probe?.width || 720)
+                  ? styles.videoFrameVertical
+                  : styles.videoFrameLandscape,
+              ]}
+            >
               <VideoView
                 player={player}
                 style={styles.video}
@@ -808,13 +815,21 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   videoFrame: {
-    width: '100%',
-    aspectRatio: 16 / 9,
     borderRadius: radii.lg,
     overflow: 'hidden',
-    backgroundColor: colors.white,
+    backgroundColor: '#FAF8F3',
     borderWidth: 1.5,
-    borderColor: colors.navy,
+    borderColor: '#D6D1C6',
+    alignSelf: 'center',
+  },
+  videoFrameVertical: {
+    width: '86%',
+    maxWidth: 340,
+    aspectRatio: 9 / 16,
+  },
+  videoFrameLandscape: {
+    width: '100%',
+    aspectRatio: 16 / 9,
   },
   video: {
     width: '100%',

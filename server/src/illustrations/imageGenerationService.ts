@@ -31,11 +31,40 @@ function hashPrompt(description: string, category: string): string {
 
 function buildBook2PlayImagePrompt(description: string): string {
   return [
-    `Minimalist black-and-white 2D hand-drawn ink illustration of: ${description}.`,
-    'Pure flat white background (#FFFFFF), crisp uniform black ink line art (#111111),',
-    'educational whiteboard explainer style, simple recognizable silhouette,',
-    'NO color, NO gradients, NO 3D rendering, NO photorealism, NO text or letters, NO complex background.',
+    `Minimalist editorial whiteboard pen-and-ink illustration of: ${description}.`,
+    'Warm off-white paper background (#FAF8F3), crisp hand-drawn charcoal black ink outlines (#1E242B),',
+    'subtle selective warm burnt-orange (#E69F4C) and slate-blue (#1982C4) watercolor marker accents,',
+    'clean educational book-summary style like NotebookLM / New Yorker spot art, centered subject with clean paper margin,',
+    'NO photography, NO 3D render, NO desk or physical pen, NO text, NO letters, NO watermark.',
   ].join(' ');
+}
+
+async function callCloudflareWorkersAiImage(prompt: string): Promise<Buffer> {
+  if (!env.cloudflareAccountId || !env.cloudflareApiToken) {
+    throw new Error('CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN are required for Cloudflare Workers AI');
+  }
+  const url = `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(env.cloudflareAccountId)}/ai/run/${env.cloudflareImageModel}`;
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${env.cloudflareApiToken}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ prompt, num_steps: 4 }),
+  });
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`Cloudflare Workers AI error (${res.status}): ${errText}`);
+  }
+  const contentType = res.headers.get('content-type') || '';
+  if (contentType.includes('application/json')) {
+    const data = (await res.json()) as any;
+    const b64 = data?.result?.image;
+    if (!b64) throw new Error('Cloudflare Workers AI returned no image payload');
+    return Buffer.from(b64, 'base64');
+  }
+  const arrBuf = await res.arrayBuffer();
+  return Buffer.from(arrBuf);
 }
 
 async function callGoogleImageModel(prompt: string): Promise<Buffer> {
@@ -142,7 +171,10 @@ export async function generateMissingIllustrationFallback(
   const localAbsPath = path.join(env.assetsDir, localRelPath);
 
   try {
-    const pngBytes = await callGoogleImageModel(prompt);
+    const useCloudflare = Boolean(env.cloudflareAccountId && env.cloudflareApiToken);
+    const pngBytes = useCloudflare
+      ? await callCloudflareWorkersAiImage(prompt)
+      : await callGoogleImageModel(prompt);
     await fs.writeFile(localAbsPath, pngBytes);
 
     const policy = LICENCE_REGISTRY.ai_generated;
@@ -152,11 +184,11 @@ export async function generateMissingIllustrationFallback(
       source: 'ai_generated',
       category: req.category,
       subcategory: 'generated_fallback',
-      description: `AI-generated B&W hand-drawn illustration: ${req.description}`,
+      description: `AI-generated editorial whiteboard illustration: ${req.description}`,
       keywords: buildEnglishKeywords({
         name: req.description,
         category: req.category,
-        extra: ['generated', 'custom'],
+        extra: ['generated', 'custom', 'editorial'],
       }),
       originalTags: [req.description],
       language: 'en',
@@ -174,11 +206,11 @@ export async function generateMissingIllustrationFallback(
 
     await recordUsage({
       kind: 'image_generation',
-      provider: 'google',
-      model: env.geminiImageModel,
+      provider: useCloudflare ? 'cloudflare' : 'google',
+      model: useCloudflare ? env.cloudflareImageModel : env.geminiImageModel,
       success: true,
       imagesGenerated: 1,
-      estimatedCostUsd: 0.03, // Verified Imagen/Gemini standard per-image estimate
+      estimatedCostUsd: useCloudflare ? 0 : 0.03,
       cacheHit: false,
       context: `Generated ${assetId}: ${req.description}`,
     });
@@ -186,10 +218,11 @@ export async function generateMissingIllustrationFallback(
     return { status: 'generated', asset: newAsset };
   } catch (err: any) {
     const errorMsg = err?.message || String(err);
+    const useCloudflare = Boolean(env.cloudflareAccountId && env.cloudflareApiToken);
     await recordUsage({
       kind: 'image_generation',
-      provider: 'google',
-      model: env.geminiImageModel,
+      provider: useCloudflare ? 'cloudflare' : 'google',
+      model: useCloudflare ? env.cloudflareImageModel : env.geminiImageModel,
       success: false,
       imagesGenerated: 0,
       estimatedCostUsd: 0,

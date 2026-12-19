@@ -55,7 +55,14 @@ export function ChapterAnimationPlayer({ job }: ChapterAnimationPlayerProps) {
 
   return (
     <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
-      <View style={styles.videoFrame}>
+      <View
+        style={[
+          styles.videoFrame,
+          (job.result.probe?.height || 1280) > (job.result.probe?.width || 720)
+            ? { width: '86%', maxWidth: 340, aspectRatio: 9 / 16, alignSelf: 'center' }
+            : { width: '100%', aspectRatio: 16 / 9 },
+        ]}
+      >
         <VideoView
           player={player}
           style={styles.video}
@@ -109,11 +116,9 @@ const styles = StyleSheet.create({
     gap: spacing.lg,
   },
   videoFrame: {
-    width: '100%',
-    aspectRatio: 16 / 9,
     borderRadius: radii.lg,
     overflow: 'hidden',
-    backgroundColor: colors.white,
+    backgroundColor: '#FAF8F3',
     borderWidth: 1,
     borderColor: colors.surfaceBorder,
   },

@@ -104,7 +104,10 @@ export async function processAndCombineVideo(
 
     const mergedPath = path.join(muxedDir, `scene_${sceneVideo.sceneNumber}_muxed.mp4`);
 
-    // Ensure exact 1280x720 video dimensions, yuv420p compatibility, and synchronized audio
+    const targetW = env.videoAspectRatio === '9:16' ? 720 : 1280;
+    const targetH = env.videoAspectRatio === '9:16' ? 1280 : 720;
+
+    // Ensure exact target video dimensions (720x1280 for 9:16 mobile vertical, 1280x720 for 16:9)
     await execFileAsync(
       env.ffmpegBin,
       [
@@ -114,7 +117,7 @@ export async function processAndCombineVideo(
         '-i',
         sceneAudio.audioPath,
         '-vf',
-        'scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2:white,fps=24,format=yuv420p',
+        `scale=${targetW}:${targetH}:force_original_aspect_ratio=decrease,pad=${targetW}:${targetH}:(ow-iw)/2:(oh-ih)/2:color=#FAF8F3,fps=24,format=yuv420p`,
         '-c:v',
         'libx264',
         '-preset',

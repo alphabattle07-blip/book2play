@@ -52,6 +52,26 @@ export interface SceneLayerSpec {
   exitAtSeconds?: number;
 }
 
+export type VisualBeatLayout =
+  | 'editorial_sketch'
+  | 'pillars_temple'
+  | 'split_compare'
+  | 'step_flow';
+
+export type EditorialAccentColor = 'amber' | 'blue' | 'crimson' | 'emerald';
+
+export interface VisualBeatPlan {
+  layout: VisualBeatLayout;
+  accentColor: EditorialAccentColor;
+  heroTerm: string;
+  subtitle: string;
+  badgeLabel?: string;
+  pillars?: [string, string, string];
+  leftCompare?: { label: string; text: string };
+  rightCompare?: { label: string; text: string };
+  steps?: Array<{ num: string; title: string; detail: string }>;
+}
+
 export interface PlannedScene {
   sceneNumber: number;
   sceneId: string;
@@ -60,6 +80,7 @@ export interface PlannedScene {
   backgroundDescription: string;
   cameraDirection: 'static' | 'zoom_in' | 'zoom_out' | 'pan_left' | 'pan_right';
   sceneTransition: SceneTransitionType;
+  visualBeat: VisualBeatPlan;
   layers: SceneLayerSpec[];
   speechSegments: SpeechSegment[];
   selectionRecords: AssetSelectionRecord[];
@@ -169,6 +190,143 @@ function extractVisualObjectRequests(scene: SceneSpec): Array<{ description: str
  * - Resolves objects & environments via 6-tier priority (Levni -> Open Peeps/Modular -> Kitbitz -> CocoMaterial -> Compose -> AI Fallback)
  * - Emits structured animation layers, transitions, attribution report, and reuse metrics
  */
+function extractDistinctConceptLabels(play: ChapterPlay, scene: SceneSpec): [string, string, string] {
+  const stop = new Set([
+    'about', 'after', 'again', 'against', 'always', 'because', 'before', 'being', 'between',
+    'chapter', 'could', 'every', 'first', 'found', 'great', 'having', 'might', 'never', 'other',
+    'people', 'really', 'should', 'since', 'small', 'something', 'still', 'their', 'there',
+    'these', 'thing', 'things', 'think', 'those', 'though', 'through', 'under', 'where', 'which',
+    'while', 'without', 'would', 'starts', 'begins', 'opens', 'shows', 'turns', 'makes',
+    'based', 'hence', 'either', 'using', 'known', 'knows', 'seems', 'become', 'becomes', 'being',
+  ]);
+  const corpus = `${scene.title} ${scene.narration} ${play.importantLessons.join(' ')} ${play.coreMessage}`;
+  const freq = new Map<string, number>();
+  for (const w of corpus.toLowerCase().replace(/[^a-z\s]/g, ' ').split(/\s+/)) {
+    if (w.length >= 5 && !stop.has(w)) {
+      freq.set(w, (freq.get(w) || 0) + 1);
+    }
+  }
+  const ranked = Array.from(freq.entries())
+    .sort((a, b) => b[1] - a[1])
+    .map(([w]) => w.charAt(0).toUpperCase() + w.slice(1));
+
+  return [
+    ranked[0] || 'Insight',
+    ranked[1] || 'Evidence',
+    ranked[2] || 'Mastery',
+  ];
+}
+
+function shortSnippet(text: string, maxChars = 68): string {
+  const clean = text.replace(/\s+/g, ' ').trim();
+  if (clean.length <= maxChars) return clean;
+  const cut = clean.slice(0, maxChars);
+  const sp = cut.lastIndexOf(' ');
+  return `${cut.slice(0, sp > 24 ? sp : maxChars)}...`;
+}
+
+function buildVisualBeatForScene(
+  play: ChapterPlay,
+  scene: SceneSpec,
+  sceneIndex: number,
+): VisualBeatPlan {
+  const layouts: VisualBeatLayout[] = [
+    'editorial_sketch',
+    'pillars_temple',
+    'split_compare',
+    'step_flow',
+  ];
+  const accents: EditorialAccentColor[] = ['amber', 'blue', 'crimson', 'emerald'];
+  const layout = layouts[sceneIndex % layouts.length];
+  const accentColor = accents[sceneIndex % accents.length];
+  const [p1, p2, p3] = extractDistinctConceptLabels(play, scene);
+
+  // Extract a crisp 1-2 word hero concept for the bold NotebookLM header card
+  const titleWords = scene.title
+    .replace(/[^a-zA-Z0-9%\s'-]/g, '')
+    .split(/\s+/)
+    .filter(
+      (w) =>
+        w.length > 0 &&
+        !['the', 'of', 'in', 'a', 'an', 'to', 'and', 'vs', 'vs.', 'three', 'pillars', 'pillar'].includes(
+          w.toLowerCase(),
+        ),
+    );
+  const heroTerm =
+    layout === 'pillars_temple'
+      ? titleWords[titleWords.length - 1] || p1
+      : titleWords.length >= 2
+        ? titleWords.slice(-2).join(' ')
+        : titleWords[0] || p1;
+
+  if (layout === 'pillars_temple') {
+    return {
+      layout,
+      accentColor: 'blue',
+      heroTerm: heroTerm.length > 20 ? p1 : heroTerm,
+      subtitle: shortSnippet(scene.title, 42),
+      badgeLabel: 'Counterexample',
+      pillars: [p1, p2, p3],
+    };
+  }
+
+  if (layout === 'split_compare') {
+    const lesson = play.importantLessons[1] || play.importantLessons[0] || scene.narration;
+    return {
+      layout,
+      accentColor: 'crimson',
+      heroTerm: scene.title,
+      subtitle: shortSnippet(play.bookTitle, 38),
+      badgeLabel: 'The Shift',
+      leftCompare: {
+        label: 'COMMON TRAP',
+        text: shortSnippet(`Relying on autopilot instead of ${p1.toLowerCase()}`, 64),
+      },
+      rightCompare: {
+        label: 'NEW STANDARD',
+        text: shortSnippet(lesson, 68),
+      },
+    };
+  }
+
+  if (layout === 'step_flow') {
+    const actions = play.practicalActions || [];
+    const lessons = play.importantLessons || [];
+    return {
+      layout,
+      accentColor: 'emerald',
+      heroTerm: scene.title,
+      subtitle: `${play.bookTitle} • Action Blueprint`,
+      steps: [
+        {
+          num: '01',
+          title: p1,
+          detail: shortSnippet(actions[0] || lessons[0] || scene.narration, 62),
+        },
+        {
+          num: '02',
+          title: p2,
+          detail: shortSnippet(actions[1] || lessons[1] || play.coreMessage, 62),
+        },
+        {
+          num: '03',
+          title: p3,
+          detail: shortSnippet(actions[2] || lessons[2] || 'Repeat daily until automatic.', 62),
+        },
+      ],
+    };
+  }
+
+  // editorial_sketch (Scene 1 opening hook)
+  return {
+    layout: 'editorial_sketch',
+    accentColor,
+    heroTerm: scene.title,
+    subtitle: play.bookTitle.toUpperCase(),
+    badgeLabel: play.chapterTitle,
+  };
+}
+
 export async function planChapterStoryboard(
   play: ChapterPlay,
   extraMissingTestQuery?: string,
@@ -405,6 +563,7 @@ export async function planChapterStoryboard(
       backgroundDescription: scene.backgroundDescription,
       cameraDirection: normalizeCamera(scene.cameraDirection),
       sceneTransition: sceneTransitions[sIdx % sceneTransitions.length],
+      visualBeat: buildVisualBeatForScene(play, scene, sIdx),
       layers,
       speechSegments,
       selectionRecords,

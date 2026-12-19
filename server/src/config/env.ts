@@ -39,9 +39,17 @@ export const env = {
   geminiApiKey: process.env.GEMINI_API_KEY || '',
   anthropicApiKey: process.env.ANTHROPIC_API_KEY || '',
   llmModel: process.env.GEMINI_TEXT_MODEL || process.env.LLM_MODEL || 'gemini-2.5-flash',
-  // Independent image-generation configuration (strictly fallback only)
+  // Independent image-generation configuration (Cloudflare Workers AI free tier or Google Gemini Image)
   imageGenEnabled: process.env.IMAGE_GEN_ENABLED === 'true',
-  geminiImageModel: process.env.GEMINI_IMAGE_MODEL || 'imagen-3.0-generate-002',
+  geminiImageModel: process.env.GEMINI_IMAGE_MODEL || 'gemini-2.5-flash-image',
+  cloudflareAccountId: process.env.CLOUDFLARE_ACCOUNT_ID || '',
+  cloudflareApiToken: process.env.CLOUDFLARE_API_TOKEN || '',
+  cloudflareImageModel:
+    process.env.CLOUDFLARE_IMAGE_MODEL || '@cf/black-forest-labs/flux-1-schnell',
+  // Video aspect ratio: '9:16' (720x1280 NotebookLM mobile vertical) or '16:9' (1280x720)
+  videoAspectRatio: (process.env.VIDEO_ASPECT_RATIO === '16:9' ? '16:9' : '9:16') as
+    | '9:16'
+    | '16:9',
   redisUrl: process.env.REDIS_URL || '',
   supabaseUrl: process.env.SUPABASE_URL || '',
   supabaseServiceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY || '',

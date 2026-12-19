@@ -6,7 +6,12 @@ import { promisify } from 'node:util';
 import { env, WORKER_DIR } from '../config/env.js';
 import { composeModularCharacterSvg } from '../illustrations/characterComposer.js';
 import { MODULAR_CHARACTER_PROFILES } from '../illustrations/characterProfiles.js';
-import { PlannedChapterStoryboard, SceneLayerSpec } from '../illustrations/scenePlanner.js';
+import {
+  EditorialAccentColor,
+  PlannedChapterStoryboard,
+  SceneLayerSpec,
+  VisualBeatPlan,
+} from '../illustrations/scenePlanner.js';
 import { AudioGenerationResult } from './ttsService.js';
 
 const execFileAsync = promisify(execFile);
@@ -25,6 +30,25 @@ export interface AnimationGenerationResult {
   scenes: RenderedSceneVideo[];
   rasterizedAssetCount: number;
   notes: string[];
+}
+
+const EDITORIAL_WASH_BY_ACCENT: Record<EditorialAccentColor, string> = {
+  amber: '#F5D4A3',
+  blue: '#C7E2F7',
+  crimson: '#F4C7C3',
+  emerald: '#C6E7D2',
+};
+
+/**
+ * Applies NotebookLM-inspired selective editorial marker color wash to B&W SVGs:
+ * charcoal ink (#1E242B) stays crisp while subtle fill regions get a soft accent watercolor wash.
+ */
+function tintSvgWithEditorialAccent(svgString: string, accent: EditorialAccentColor): string {
+  const wash = EDITORIAL_WASH_BY_ACCENT[accent] || '#F5D4A3';
+  return svgString
+    .replace(/#111111/gi, '#1E242B')
+    .replace(/#EFEFEF/gi, wash)
+    .replace(/#F2F2F2/gi, wash);
 }
 
 function rasterizeSvgToPng(svgString: string, targetWidth: number): Buffer {
@@ -64,6 +88,7 @@ export async function generateWhiteboardAnimation(
     title: string;
     cameraDirection: string;
     sceneTransition: string;
+    visualBeat: VisualBeatPlan;
     layers: RasterizedLayerPayload[];
   }> = [];
 
@@ -71,6 +96,7 @@ export async function generateWhiteboardAnimation(
 
   for (const scene of storyboard.scenes) {
     const readyLayers: RasterizedLayerPayload[] = [];
+    const accent = scene.visualBeat?.accentColor || 'amber';
 
     for (const layer of scene.layers) {
       if (layer.role === 'character' && layer.characterId && profileMap.has(layer.characterId)) {
@@ -79,7 +105,7 @@ export async function generateWhiteboardAnimation(
         const expression = layer.expression || 'neutral';
         const facing = layer.facing || 'right';
 
-        // Render 4 modular character animation frames: idle, talking (mouth open), blink, alt stride/gesture
+        // Render 4 modular character animation frames tinted cleanly with selective editorial accent
         const idlePath = path.join(rasterDir, `${layer.layerId}_idle.png`);
         const talkPath = path.join(rasterDir, `${layer.layerId}_talk.png`);
         const blinkPath = path.join(rasterDir, `${layer.layerId}_blink.png`);
@@ -88,29 +114,41 @@ export async function generateWhiteboardAnimation(
         await fs.writeFile(
           idlePath,
           rasterizeSvgToPng(
-            composeModularCharacterSvg(prof, { pose, expression, facing, mouthOpen: false, blink: false, stepPhase: 0 }),
-            300,
+            tintSvgWithEditorialAccent(
+              composeModularCharacterSvg(prof, { pose, expression, facing, mouthOpen: false, blink: false, stepPhase: 0 }),
+              accent,
+            ),
+            340,
           ),
         );
         await fs.writeFile(
           talkPath,
           rasterizeSvgToPng(
-            composeModularCharacterSvg(prof, { pose: pose === 'standing' ? 'talking' : pose, expression, facing, mouthOpen: true, blink: false, stepPhase: 1 }),
-            300,
+            tintSvgWithEditorialAccent(
+              composeModularCharacterSvg(prof, { pose: pose === 'standing' ? 'talking' : pose, expression, facing, mouthOpen: true, blink: false, stepPhase: 1 }),
+              accent,
+            ),
+            340,
           ),
         );
         await fs.writeFile(
           blinkPath,
           rasterizeSvgToPng(
-            composeModularCharacterSvg(prof, { pose, expression, facing, mouthOpen: false, blink: true, stepPhase: 0 }),
-            300,
+            tintSvgWithEditorialAccent(
+              composeModularCharacterSvg(prof, { pose, expression, facing, mouthOpen: false, blink: true, stepPhase: 0 }),
+              accent,
+            ),
+            340,
           ),
         );
         await fs.writeFile(
           stepPath,
           rasterizeSvgToPng(
-            composeModularCharacterSvg(prof, { pose, expression, facing, mouthOpen: false, blink: false, stepPhase: 1 }),
-            300,
+            tintSvgWithEditorialAccent(
+              composeModularCharacterSvg(prof, { pose, expression, facing, mouthOpen: false, blink: false, stepPhase: 1 }),
+              accent,
+            ),
+            340,
           ),
         );
         rasterizedAssetCount += 4;
@@ -128,7 +166,8 @@ export async function generateWhiteboardAnimation(
 
         if (layer.format === 'svg') {
           const svgContent = await fs.readFile(absSourcePath, 'utf-8');
-          const pngBytes = rasterizeSvgToPng(svgContent, layer.role === 'environment' ? 420 : 280);
+          const tintedSvg = tintSvgWithEditorialAccent(svgContent, accent);
+          const pngBytes = rasterizeSvgToPng(tintedSvg, layer.role === 'environment' ? 460 : 320);
           await fs.writeFile(pngOutPath, pngBytes);
         } else {
           await fs.copyFile(absSourcePath, pngOutPath);
@@ -147,6 +186,7 @@ export async function generateWhiteboardAnimation(
       title: scene.title,
       cameraDirection: scene.cameraDirection,
       sceneTransition: scene.sceneTransition,
+      visualBeat: scene.visualBeat,
       layers: readyLayers,
     });
   }
@@ -162,6 +202,7 @@ export async function generateWhiteboardAnimation(
         chapterTitle: storyboard.chapterTitle,
         coreMessage: storyboard.coreMessage,
         creditsLine: storyboard.attribution.creditsLine,
+        aspectRatio: env.videoAspectRatio,
         scenes: rasterizedScenes,
       },
       null,

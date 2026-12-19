@@ -41,10 +41,222 @@ function clampSentence(text: string, maxChars = 175): string {
   return `${cut.slice(0, lastSpace > 40 ? lastSpace : maxChars)}...`;
 }
 
+const TOPIC_STOPWORDS = new Set([
+  'about', 'after', 'again', 'against', 'almost', 'alone', 'along', 'already', 'always', 'among',
+  'another', 'because', 'before', 'being', 'between', 'could', 'every', 'first', 'found', 'great',
+  'having', 'himself', 'herself', 'itself', 'might', 'never', 'nothing', 'other', 'people', 'place',
+  'really', 'should', 'since', 'small', 'something', 'still', 'their', 'there', 'these', 'thing',
+  'things', 'think', 'those', 'though', 'three', 'through', 'under', 'until', 'where', 'which',
+  'while', 'without', 'would', 'shall', 'ought', 'thereof', 'herein', 'unto', 'from', 'with',
+  'that', 'this', 'have', 'were', 'been', 'will', 'what', 'when', 'your', 'into', 'more', 'most',
+  'only', 'over', 'such', 'than', 'them', 'then', 'they', 'very', 'also', 'chapter', 'book', 'author',
+  'must', 'seem', 'based', 'able', 'using', 'know', 'even', 'make', 'made', 'when', 'hence', 'either', 'vital', 'laying',
+]);
+
+interface BookThemeProfile {
+  theme: string;
+  characters: ChapterPlay['characters'];
+  sceneVisuals: [string, string, string, string];
+  sceneInstructions: [string[], string[], string[], string[]];
+  sceneTitles: [string, string, string, string];
+}
+
+function extractChapterKeywords(text: string, limit = 8): string[] {
+  const counts = new Map<string, number>();
+  const words = text
+    .toLowerCase()
+    .replace(/[^a-z\s]/g, ' ')
+    .split(/\s+/)
+    .filter((w) => w.length >= 4 && !TOPIC_STOPWORDS.has(w));
+
+  for (const w of words) {
+    counts.set(w, (counts.get(w) || 0) + 1);
+  }
+  return Array.from(counts.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, limit)
+    .map(([w]) => w);
+}
+
+function toTitleWord(w: string): string {
+  return w ? w.charAt(0).toUpperCase() + w.slice(1) : 'Insight';
+}
+
+function pickThemeProfile(bookTitle: string, chapterTitle: string, chapterContent: string): BookThemeProfile {
+  const combined = `${bookTitle} ${chapterTitle} ${chapterContent.slice(0, 2000)}`.toLowerCase();
+  const topWords = extractChapterKeywords(`${chapterTitle} ${chapterContent}`, 8);
+  const w0 = topWords[0] || 'wisdom';
+  const w1 = topWords[1] || 'discipline';
+  const w2 = topWords[2] || 'clarity';
+  const w3 = topWords[3] || 'action';
+
+  // Philosophy / Stoicism / Meditations / Ethics / Republic
+  if (/\b(meditation|stoic|aurelius|virtue|soul|reason|philosophy|plato|aristotle|seneca|epictetus|temper|gratitude|grandfather|duty)\b/.test(combined)) {
+    return {
+      theme: 'philosophy',
+      characters: [
+        {
+          name: 'Marcus',
+          role: 'Stoic philosopher reflecting on inner character',
+          visualDescription: 'Thoughtful bearded philosopher with calm eyes and coat',
+          personality: 'Composed, reflective, principled',
+          voiceProfile: 'male_warm',
+        },
+        {
+          name: 'Claire',
+          role: 'Modern reader questioning how ancient wisdom applies today',
+          visualDescription: 'Sharp modern student with notebook and glasses',
+          personality: 'Curious, analytical, practical',
+          voiceProfile: 'female_bright',
+        },
+      ],
+      sceneTitles: [
+        `The Foundation of ${toTitleWord(w0)}`,
+        `Three Pillars of ${toTitleWord(w1)}`,
+        `Impulse vs. ${toTitleWord(w2)}`,
+        `Daily Stoic Practice`,
+      ],
+      sceneVisuals: [
+        `ancient marble column pillar and open scroll representing ${w0} and inner stillness`,
+        `balanced justice scale and stoic shield illustrating ${w1} and self-mastery`,
+        `stormy mountain peak and calm compass contrasting chaos against ${w2}`,
+        `vintage hourglass clock and open journal for daily ${w3}`,
+      ],
+      sceneInstructions: [
+        [`Draw marble column and ${w0} scroll motif`],
+        [`Draw three-pillar temple of ${w0}, ${w1}, and ${w2}`],
+        [`Contrast turbulent wave against calm shield and compass`],
+        [`Draw journal and hourglass daily reflection plan`],
+      ],
+    };
+  }
+
+  // Strategy / War / Power / Leadership / History (Art of War, The Prince, 48 Laws)
+  if (/\b(war|army|battle|strategy|enemy|general|prince|kingdom|power|throne|castle|victory|terrain|troops|fortune|ruler|law)\b/.test(combined)) {
+    return {
+      theme: 'strategy',
+      characters: [
+        {
+          name: 'David',
+          role: 'Ambitious strategist studying decisive moves',
+          visualDescription: 'Focused strategist in sharp blazer with map',
+          personality: 'Sharp, observant, driven',
+          voiceProfile: 'male_energetic',
+        },
+        {
+          name: 'Marcus',
+          role: 'Seasoned advisor revealing hidden patterns of leverage',
+          visualDescription: 'Calm bearded advisor with wise gaze',
+          personality: 'Measured, strategic, incisive',
+          voiceProfile: 'male_warm',
+        },
+      ],
+      sceneTitles: [
+        `Reading the ${toTitleWord(w0)}`,
+        `Pillars of ${toTitleWord(w1)}`,
+        `Blind Force vs. ${toTitleWord(w2)}`,
+        `The Strategic Playbook`,
+      ],
+      sceneVisuals: [
+        `medieval castle fortress and strategy chess piece showing ${w0}`,
+        `navigation compass and battle map illustrating ${w1} and positioning`,
+        `crossed sword and protective shield contrasting reckless attack against ${w2}`,
+        `royal crown and telescope highlighting foresight and ${w3}`,
+      ],
+      sceneInstructions: [
+        [`Draw castle tower and chess strategy motif for ${w0}`],
+        [`Build strategic pillar diagram around ${w1}`],
+        [`Compare force vs leverage using shield and compass`],
+        [`Map 3-step tactical checklist with crown and telescope`],
+      ],
+    };
+  }
+
+  // Finance / Business / Wealth / Economics (Wealth of Nations, Rich Dad, Think & Grow Rich)
+  if (/\b(money|wealth|gold|coin|market|labor|trade|capital|price|profit|business|economy|bank|income|asset|value|invest)\b/.test(combined)) {
+    return {
+      theme: 'wealth',
+      characters: [
+        {
+          name: 'David',
+          role: 'Builder learning how value compounds',
+          visualDescription: 'Young businessman in collared shirt and tie',
+          personality: 'Ambitious, pragmatic, curious',
+          voiceProfile: 'male_energetic',
+        },
+        {
+          name: 'Claire',
+          role: 'Sharp economist explaining real leverage',
+          visualDescription: 'Confident analyst in clean blazer',
+          personality: 'Clear, structured, insightful',
+          voiceProfile: 'female_calm',
+        },
+      ],
+      sceneTitles: [
+        `The Engine of ${toTitleWord(w0)}`,
+        `Pillars of ${toTitleWord(w1)}`,
+        `Illusion vs. Real ${toTitleWord(w2)}`,
+        `Compounding in Practice`,
+      ],
+      sceneVisuals: [
+        `office building and stacked coins illustrating ${w0} and value creation`,
+        `rising financial bar chart and briefcase showing ${w1}`,
+        `balanced bank vault scale contrasting short-term hype against ${w2}`,
+        `launching rocket and calendar symbolizing steady ${w3}`,
+      ],
+      sceneInstructions: [
+        [`Sketch city building and coin motif for ${w0}`],
+        [`Draw wealth pillars and rising growth chart`],
+        [`Compare spending trap against asset building`],
+        [`Draw rocket and 3-step compounding blueprint`],
+      ],
+    };
+  }
+
+  // Literature / Psychology / Relationships / Classics / Science / General
+  return {
+    theme: 'narrative',
+    characters: [
+      {
+        name: 'Sam',
+        role: 'Perceptive storyteller uncovering hidden human patterns',
+        visualDescription: 'Friendly learner with curly hair and notebook',
+        personality: 'Warm, perceptive, engaging',
+        voiceProfile: 'male_warm',
+      },
+      {
+        name: 'Claire',
+        role: 'Curious analyst connecting ideas to real life',
+        visualDescription: 'Expressive thinker with bright eyes',
+        personality: 'Sharp, empathetic, clear',
+        voiceProfile: 'female_bright',
+      },
+    ],
+    sceneTitles: [
+      `Inside ${toTitleWord(w0)}`,
+      `The Architecture of ${toTitleWord(w1)}`,
+      `Surface vs. ${toTitleWord(w2)}`,
+      `Applying ${toTitleWord(w3)}`,
+    ],
+    sceneVisuals: [
+      `${w0} key and open book unlocking the chapter world of ${bookTitle}`,
+      `${w1} bridge and tree illustrating deep connection and growth`,
+      `${w2} magnifying glass and heart revealing hidden human motives`,
+      `${w3} lantern and mountain path guiding daily mastery`,
+    ],
+    sceneInstructions: [
+      [`Sketch ${w0} book and key editorial motif`],
+      [`Build three-pillar concept temple of ${w0}, ${w1}, and ${w2}`],
+      [`Compare misconception against clear insight with magnifying glass`],
+      [`Draw mountain trail and 3-step action roadmap`],
+    ],
+  };
+}
+
 /**
- * Dynamic offline/no-key story builder so users can test ANY book chapter or pasted notes
- * immediately without paying for an API key. Uses the user's real chapter/notes text to build
- * 4 distinct B&W hand-drawn animated scenes, narration, dialogue, lessons, actions, and 7-day plan.
+ * Dynamic chapter-aware story builder: extracts real domain keywords, theme, visual metaphors,
+ * and distinct concepts directly from ANY book chapter or pasted notes so every book produces
+ * genuinely distinct NotebookLM-style visuals even before a Gemini API key is configured.
  */
 function buildDynamicChapterPlay(input: AnalyzeChapterInput): ChapterPlay {
   const isAtomicDemo =
@@ -65,9 +277,9 @@ function buildDynamicChapterPlay(input: AnalyzeChapterInput): ChapterPlay {
       ? sentences
       : [
           clampSentence(input.chapterContent, 160),
-          `In "${input.chapterTitle}", the author highlights a practical principle anyone can apply immediately.`,
-          `When we slow down and test this idea in real situations, small disciplined choices create big outcomes.`,
-          `Turning "${input.chapterTitle}" into a daily habit makes wisdom practical instead of purely theoretical.`,
+          `In "${input.chapterTitle}", ${input.bookTitle} uncovers a foundational principle worth examining closely.`,
+          `When tested against real counterexamples, the deeper structure behind this idea becomes unmistakable.`,
+          `Applying "${input.chapterTitle}" deliberately turns abstract insight into repeatable daily judgment.`,
         ];
 
   const chunkCount = 4;
@@ -76,8 +288,12 @@ function buildDynamicChapterPlay(input: AnalyzeChapterInput): ChapterPlay {
   for (let i = 0; i < chunkCount; i++) {
     const slice = safeSentences.slice(i * perChunk, (i + 1) * perChunk);
     const chosen = slice.length > 0 ? slice.slice(0, 2).join(' ') : safeSentences[i % safeSentences.length];
-    chunks.push(clampSentence(chosen, 185));
+    chunks.push(clampSentence(chosen, 175));
   }
+
+  const profile = pickThemeProfile(input.bookTitle, input.chapterTitle, input.chapterContent);
+  const leadChar = profile.characters[0].name;
+  const secondChar = profile.characters[1].name;
 
   const coreLead = clampSentence(safeSentences[0], 135);
   const explanation = clampSentence(safeSentences.slice(0, 3).join(' '), 340);
@@ -87,144 +303,95 @@ function buildDynamicChapterPlay(input: AnalyzeChapterInput): ChapterPlay {
     chapterTitle: input.chapterTitle,
     chapterExplanation: explanation,
     coreMessage: coreLead,
-    characters: [
-      {
-        name: 'Maya',
-        role: 'Curious learner exploring the chapter ideas',
-        visualDescription:
-          'Young woman in simple black-and-white sketch style with shoulder-length hair, round glasses, and a notebook',
-        personality: 'Curious, sharp, and eager to apply what she reads',
-        voiceProfile: 'female_bright',
-      },
-      {
-        name: 'Coach Leo',
-        role: 'Practical mentor turning book wisdom into action',
-        visualDescription:
-          'Expressive mentor with short spiky hair, neat beard outline, holding chalk beside a whiteboard',
-        personality: 'Warm, clear, grounded, and insightful',
-        voiceProfile: 'male_energetic',
-      },
-    ],
+    characters: profile.characters,
     scenes: [
       {
         sceneNumber: 1,
-        title: 'The Core Idea',
+        title: profile.sceneTitles[0],
         durationSeconds: 18,
-        backgroundDescription:
-          'Clean white whiteboard with a sketched open notebook and a lightbulb icon',
-        charactersPresent: ['Maya', 'Coach Leo'],
+        backgroundDescription: profile.sceneVisuals[0],
+        charactersPresent: [leadChar, secondChar],
         visualActions: [
-          `Maya opens ${input.bookTitle} to "${input.chapterTitle}" and underlines the opening insight`,
-          'Coach Leo draws a crisp lightbulb and circles the chapter headline',
+          `${leadChar} explores ${profile.sceneTitles[0]} from ${input.bookTitle}`,
+          `${secondChar} frames the core metaphor on textured whiteboard paper`,
         ],
         cameraDirection: 'zoom_in',
-        narration: `In ${input.bookTitle}, ${input.chapterTitle} opens with a powerful idea: ${chunks[0]}`,
+        narration: `In ${input.bookTitle}, ${input.chapterTitle} begins here: ${chunks[0]}`,
         dialogue: [
           {
-            character: 'Maya',
-            line: `Wait—so that is what ${input.chapterTitle} is really pointing out!`,
+            character: secondChar,
+            line: `Look closely at what ${input.bookTitle} is really pointing out here.`,
             emotion: 'curious',
-            pauseAfterSeconds: 0.4,
-          },
-          {
-            character: 'Coach Leo',
-            line: 'Exactly. Once you see this pattern clearly, you notice it everywhere.',
-            emotion: 'confident',
-            pauseAfterSeconds: 0.45,
+            pauseAfterSeconds: 0.35,
           },
         ],
-        animationInstructions: [
-          'Sketch opening notebook and chapter title in black ink strokes',
-          'Highlight key concept with hand-drawn underlines',
-        ],
+        animationInstructions: profile.sceneInstructions[0],
       },
       {
         sceneNumber: 2,
-        title: 'Why It Matters',
-        durationSeconds: 18,
-        backgroundDescription:
-          'Clean white canvas with a rising hand-drawn comparison chart showing contrast over time',
-        charactersPresent: ['Coach Leo', 'Maya'],
+        title: profile.sceneTitles[1],
+        durationSeconds: 19,
+        backgroundDescription: profile.sceneVisuals[1],
+        charactersPresent: [secondChar, leadChar],
         visualActions: [
-          'Coach Leo sketches a simple upward curve contrasting deliberate action against autopilot habits',
-          'Maya nods thoughtfully while jotting down a diagram in her notebook',
+          `Three conceptual pillars rise to support ${profile.sceneTitles[1]}`,
+          `${leadChar} examines what fails when one pillar is missing`,
         ],
         cameraDirection: 'pan_right',
         narration: chunks[1],
         dialogue: [
           {
-            character: 'Maya',
-            line: 'Most people overlook that completely when they are rushing through the day.',
+            character: leadChar,
+            line: `Without all three pillars working together, the whole idea collapses under pressure.`,
             emotion: 'thoughtful',
             pauseAfterSeconds: 0.4,
           },
-          {
-            character: 'Coach Leo',
-            line: 'Right—awareness first, then one steady daily adjustment.',
-            emotion: 'excited',
-            pauseAfterSeconds: 0.45,
-          },
         ],
-        animationInstructions: [
-          'Draw clean hand-drawn graph axes and rising ink line',
-          'Add simple emphasis arrows near the turning point',
-        ],
+        animationInstructions: profile.sceneInstructions[1],
       },
       {
         sceneNumber: 3,
-        title: 'The Hidden Turning Point',
+        title: profile.sceneTitles[2],
         durationSeconds: 18,
-        backgroundDescription:
-          'Clean white table outline with a sketched melting ice cube and rising thermometer showing breakthrough momentum',
-        charactersPresent: ['Maya', 'Coach Leo'],
+        backgroundDescription: profile.sceneVisuals[2],
+        charactersPresent: [leadChar, secondChar],
         visualActions: [
-          'Maya studies how patient consistency builds invisible momentum before a breakthrough',
-          'Coach Leo points to the breakthrough threshold drawn on the whiteboard',
+          `Contrast diagram splits surface assumption against the chapter's real shift`,
+          `${secondChar} highlights the decisive turning point`,
         ],
         cameraDirection: 'zoom_in',
         narration: chunks[2],
         dialogue: [
           {
-            character: 'Maya',
-            line: 'That changes how I handle tough moments—I can test this today!',
+            character: secondChar,
+            line: `That contrast changes everything—once you spot the trap, you stop falling for it.`,
             emotion: 'excited',
-            pauseAfterSeconds: 0.4,
-          },
-          {
-            character: 'Coach Leo',
-            line: 'Keep practicing it quietly and watch how quickly your results shift.',
-            emotion: 'confident',
-            pauseAfterSeconds: 0.45,
+            pauseAfterSeconds: 0.35,
           },
         ],
-        animationInstructions: [
-          'Animate rising thermometer and clean breakthrough indicator in black ink',
-        ],
+        animationInstructions: profile.sceneInstructions[2],
       },
       {
         sceneNumber: 4,
-        title: 'Put It Into Action',
+        title: profile.sceneTitles[3],
         durationSeconds: 18,
-        backgroundDescription:
-          'Clean white canvas with a hand-drawn 4-item daily system checklist',
-        charactersPresent: ['Maya', 'Coach Leo'],
+        backgroundDescription: profile.sceneVisuals[3],
+        charactersPresent: [leadChar, secondChar],
         visualActions: [
-          'Checkmarks appear one by one beside Maya’s simple action plan',
-          'Both characters give an encouraging nod beside the takeaway summary',
+          `Three-step action blueprint appears sequentially with checkmarks`,
+          `${leadChar} locks in the practical takeaway from ${input.chapterTitle}`,
         ],
         cameraDirection: 'zoom_out',
-        narration: `${chunks[3]} Reading is only step one—turning this insight into a tiny daily action is where real mastery begins.`,
+        narration: `${chunks[3]} Turning ${input.chapterTitle} into one clear daily habit is the new standard.`,
         dialogue: [
           {
-            character: 'Maya',
-            line: `I am starting Day One of my ${input.chapterTitle} action plan right now.`,
+            character: leadChar,
+            line: `Start with step one today, and let consistent practice build real mastery.`,
             emotion: 'confident',
-            pauseAfterSeconds: 0.45,
+            pauseAfterSeconds: 0.4,
           },
         ],
-        animationInstructions: [
-          'Draw checklist ticks appearing sequentially on the whiteboard',
-        ],
+        animationInstructions: profile.sceneInstructions[3],
       },
     ],
     importantLessons: [
@@ -233,47 +400,47 @@ function buildDynamicChapterPlay(input: AnalyzeChapterInput): ChapterPlay {
       clampSentence(chunks[2], 130),
     ],
     practicalActions: [
-      `Write one 1-sentence summary of "${input.chapterTitle}" in your own words today.`,
-      `Identify one real situation this week where you can apply the lesson from ${input.bookTitle}.`,
-      'Spend 5 minutes tonight reflecting on what worked and what felt challenging.',
-      'Explain the core message of this chapter to a friend or write a short note to reinforce memory.',
-      'Turn the main insight into a repeatable 2-minute daily check-in for the next 7 days.',
+      `Write one crisp sentence summarizing "${profile.sceneTitles[0]}" in your own words today.`,
+      `Spot one real moment this week where the contrast in "${profile.sceneTitles[2]}" shows up.`,
+      `Test one concrete decision using the three pillars from ${input.bookTitle}.`,
+      `Teach the core diagram of "${input.chapterTitle}" to a friend in 60 seconds.`,
+      `Run a 2-minute evening review for 7 days tracking how this principle changes your choices.`,
     ],
     sevenDayPlan: [
       {
         day: 1,
-        title: 'Capture the Core Idea',
-        task: `Re-read the takeaway from "${input.chapterTitle}" and write down why it matters to you right now.`,
+        title: profile.sceneTitles[0],
+        task: `Re-read the opening insight of "${input.chapterTitle}" and write down why it matters now.`,
       },
       {
         day: 2,
-        title: 'Spot the Trigger',
-        task: 'Notice one moment today where your old autopilot habit shows up.',
+        title: 'Spot the Counterexample',
+        task: `Notice one moment today where the old trap from "${profile.sceneTitles[2]}" appears.`,
       },
       {
         day: 3,
-        title: 'First Small Experiment',
-        task: `Apply one tiny move inspired by ${input.bookTitle} in a low-stakes situation today.`,
+        title: 'Build Pillar One',
+        task: `Apply the first pillar from ${input.bookTitle} in a real, low-stakes situation today.`,
       },
       {
         day: 4,
-        title: 'Adjust & Refine',
-        task: 'Write down one thing that worked well yesterday and one detail you want to improve.',
+        title: 'Strengthen Pillar Two',
+        task: `Record one decision that worked well and one adjustment you want to test tomorrow.`,
       },
       {
         day: 5,
         title: 'Teach It Back',
-        task: 'Summarize the 3 lessons from this chapter aloud in under 60 seconds.',
+        task: `Sketch the 3-pillar diagram from memory and explain it aloud in under 60 seconds.`,
       },
       {
         day: 6,
-        title: 'Stress-Test Under Pressure',
-        task: 'Practice the principle during the busiest or most challenging moment of your day.',
+        title: 'Test Under Pressure',
+        task: `Use the core principle during the most demanding moment of your day.`,
       },
       {
         day: 7,
-        title: 'Lock In Your Habit',
-        task: 'Review your 7-day progress and decide how you will keep using this idea next week.',
+        title: 'The New Standard',
+        task: `Review your week and lock one repeatable habit from ${input.bookTitle} into your routine.`,
       },
     ],
   };

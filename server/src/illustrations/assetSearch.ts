@@ -90,6 +90,16 @@ const STOPWORDS = new Set([
   'smoothly',
   'over',
   'under',
+  'open',
+  'closed',
+  'ancient',
+  'vintage',
+  'modern',
+  'calm',
+  'inner',
+  'representing',
+  'illustrating',
+  'contrasting',
 ]);
 
 const QUERY_SYNONYMS: Record<string, string[]> = {
