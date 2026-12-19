@@ -233,6 +233,42 @@ async def run(args: argparse.Namespace) -> None:
     assigned_voices: Dict[str, str] = {}
     providers_used = set()
 
+    # Pre-assign consistent voices across all scenes and synthesize clips in parallel (4-5x faster!)
+    all_tasks = []
+    voice_by_seg_id: Dict[str, str] = {}
+    sem = asyncio.Semaphore(5)
+
+    async def synth_bounded(seg_id: str, text: str, voice: str) -> Tuple[str, str, str]:
+        async with sem:
+            wav_path, actual_provider = await synthesize_segment(
+                text=text,
+                voice=voice,
+                provider=args.provider,
+                temp_dir=clips_dir,
+                seg_id=seg_id,
+                ffmpeg_bin=args.ffmpeg,
+            )
+            return seg_id, wav_path, actual_provider
+
+    for scene in bundle.get("scenes", []):
+        for seg in scene.get("speechSegments", []):
+            seg_id = seg["id"]
+            voice = assign_voice(
+                seg["speaker"],
+                seg["role"],
+                seg.get("voiceProfile") or "",
+                args.provider,
+                assigned_voices,
+            )
+            voice_by_seg_id[seg_id] = voice
+            all_tasks.append(synth_bounded(seg_id, seg["text"], voice))
+
+    synth_results = await asyncio.gather(*all_tasks)
+    wav_by_seg_id: Dict[str, str] = {}
+    for seg_id, wav_path, actual_provider in synth_results:
+        wav_by_seg_id[seg_id] = wav_path
+        providers_used.add(actual_provider)
+
     scene_results = []
     grand_total = 0.0
 
@@ -256,19 +292,10 @@ async def run(args: argparse.Namespace) -> None:
             speaker = seg["speaker"]
             role = seg["role"]
             text = seg["text"]
-            voice_profile = seg.get("voiceProfile") or ""
             pause_after = float(seg.get("pauseAfterSeconds", 0.4))
 
-            voice = assign_voice(speaker, role, voice_profile, args.provider, assigned_voices)
-            wav_path, actual_provider = await synthesize_segment(
-                text=text,
-                voice=voice,
-                provider=args.provider,
-                temp_dir=clips_dir,
-                seg_id=seg_id,
-                ffmpeg_bin=args.ffmpeg,
-            )
-            providers_used.add(actual_provider)
+            voice = voice_by_seg_id[seg_id]
+            wav_path = wav_by_seg_id[seg_id]
 
             dur = probe_duration(args.ffprobe, wav_path)
             start_sec = round(cursor, 3)

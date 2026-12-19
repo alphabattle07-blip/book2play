@@ -19,6 +19,7 @@ import { BookChapter, LibraryBook } from '../../../data/publicLibraryData';
 import {
   AnimationJobResponse,
   fetchAnimationJobStatus,
+  findExistingChapterJob,
   resolveVideoUrl,
   startChapterAnimation,
 } from '../../../services/animationApi';
@@ -64,6 +65,7 @@ export default function ChapterPlayScreen() {
 
   const [job, setJob] = useState<AnimationJobResponse | null>(null);
   const [starting, setStarting] = useState(false);
+  const [reconnecting, setReconnecting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<LearningTab>('overview');
 
@@ -139,12 +141,24 @@ export default function ChapterPlayScreen() {
     consecutivePollErrorsRef.current = 0;
   };
 
+  const startPollingJob = (jobId: string, currentBook: LibraryBook, currentChapter: BookChapter) => {
+    stopPolling();
+    activeJobIdRef.current = jobId;
+    consecutivePollErrorsRef.current = 0;
+    pollRef.current = setInterval(() => {
+      if (activeJobIdRef.current) {
+        void pollOnce(activeJobIdRef.current, currentBook, currentChapter);
+      }
+    }, 2500);
+  };
+
   const pollOnce = async (jobId: string, currentBook: LibraryBook, currentChapter: BookChapter) => {
     // Skip network calls while the app is backgrounded; AppState listener resumes immediately on return
     if (appStateRef.current !== 'active') return;
     try {
       const latest = await fetchAnimationJobStatus(jobId);
       consecutivePollErrorsRef.current = 0;
+      setReconnecting(false);
       setErrorMsg(null);
       setJob(latest);
       if (latest.status === 'completed' || latest.status === 'failed') {
@@ -160,18 +174,40 @@ export default function ChapterPlayScreen() {
           });
         }
       }
-    } catch (pollErr: any) {
-      // Transient hiccups happen when switching apps or waking Wi-Fi; retry before surfacing error
+    } catch {
+      // Transient Wi-Fi / app-switch drops: keep polling gently so the job seamlessly finishes when Wi-Fi returns!
       consecutivePollErrorsRef.current += 1;
-      if (consecutivePollErrorsRef.current >= 6) {
-        stopPolling();
-        setErrorMsg(
-          pollErr?.message ||
-            'Lost connection to the Book2Play server. Check that `cd server && npm run dev` is still running and tap Retry.',
-        );
+      if (consecutivePollErrorsRef.current >= 2) {
+        setReconnecting(true);
       }
     }
   };
+
+  // Auto-attach to an already-completed or currently-running job on the server when opening this chapter
+  useEffect(() => {
+    if (!book || !chapter || job) return;
+    let cancelled = false;
+    void (async () => {
+      const existing = await findExistingChapterJob(book.id, chapter.id);
+      if (cancelled || !existing) return;
+      setJob(existing);
+      if (existing.status === 'completed' && existing.result) {
+        recordGeneratedPlay({
+          bookId: book.id,
+          chapterId: chapter.id,
+          bookTitle: book.title,
+          chapterTitle: chapter.title,
+          videoUrl: existing.result.videoUrl,
+          durationSeconds: existing.result.probe?.durationSeconds,
+        });
+      } else if (existing.status !== 'failed') {
+        startPollingJob(existing.jobId, book, chapter);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [book, chapter]);
 
   useEffect(() => {
     const sub = AppState.addEventListener('change', (nextState) => {
@@ -189,6 +225,7 @@ export default function ChapterPlayScreen() {
     if (!book || !chapter) return;
     setViewMode('play');
     setErrorMsg(null);
+    setReconnecting(false);
     setStarting(true);
     stopPolling();
 
@@ -218,13 +255,7 @@ export default function ChapterPlayScreen() {
         return;
       }
 
-      activeJobIdRef.current = initialJob.jobId;
-      consecutivePollErrorsRef.current = 0;
-      pollRef.current = setInterval(() => {
-        if (activeJobIdRef.current) {
-          void pollOnce(activeJobIdRef.current, book, chapter);
-        }
-      }, 2000);
+      startPollingJob(initialJob.jobId, book, chapter);
     } catch (err: any) {
       setStarting(false);
       setErrorMsg(
@@ -468,14 +499,35 @@ export default function ChapterPlayScreen() {
                 </View>
               )}
 
+              {reconnecting && isGenerating ? (
+                <View style={styles.errorBox}>
+                  <Text style={styles.errorText}>
+                    Reconnecting to server… Your video is still rendering in the background.
+                  </Text>
+                  <PrimaryButton
+                    label="Check Status Now"
+                    variant="secondary"
+                    onPress={() => {
+                      if (job?.jobId && book && chapter) {
+                        void pollOnce(job.jobId, book, chapter);
+                      }
+                    }}
+                  />
+                </View>
+              ) : null}
+
               {errorMsg || job?.status === 'failed' ? (
                 <View style={styles.errorBox}>
                   <Text style={styles.errorText}>{errorMsg || job?.error}</Text>
                   <Text style={styles.errorHint}>
-                    Tip: Run `cd server &amp;&amp; npm run dev` on your Mac and set
-                    `EXPO_PUBLIC_ANIMATION_API_URL=http://&lt;your-mac-ip&gt;:4100` when testing on
-                    a physical phone.
+                    Make sure your phone &amp; Mac are on the same Wi-Fi and the server is running
+                    (`npm run server`).
                   </Text>
+                  <PrimaryButton
+                    label="Retry"
+                    variant="secondary"
+                    onPress={handleGeneratePlay}
+                  />
                 </View>
               ) : null}
             </View>

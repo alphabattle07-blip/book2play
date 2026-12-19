@@ -137,3 +137,23 @@ export async function fetchAnimationJobStatus(
   }
   return data.job;
 }
+
+export async function findExistingChapterJob(
+  bookId: string,
+  chapterId: string,
+  apiBase: string = getAnimationApiBase(),
+): Promise<AnimationJobResponse | null> {
+  try {
+    const res = await fetchWithTimeout(`${apiBase}/api/animations/jobs`, {}, 6000);
+    if (!res.ok) return null;
+    const data = await res.json();
+    const jobs: AnimationJobResponse[] = Array.isArray(data?.jobs) ? data.jobs : [];
+    const matching = jobs.filter((j) => j.bookId === bookId && j.chapterId === chapterId);
+    const completed = matching.find((j) => j.status === 'completed' && j.result?.videoUrl);
+    if (completed) return completed;
+    const active = matching.find((j) => j.status !== 'failed');
+    return active || null;
+  } catch {
+    return null;
+  }
+}
