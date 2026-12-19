@@ -38,9 +38,13 @@ export const env = {
   openAiApiKey: process.env.OPENAI_API_KEY || '',
   geminiApiKey: process.env.GEMINI_API_KEY || '',
   anthropicApiKey: process.env.ANTHROPIC_API_KEY || '',
-  llmModel: process.env.GEMINI_TEXT_MODEL || process.env.LLM_MODEL || 'gemini-2.5-flash',
+  llmModel: process.env.GEMINI_TEXT_MODEL || process.env.LLM_MODEL || 'gemini-3.5-flash-lite',
   // Independent image-generation configuration (Cloudflare Workers AI free tier or Google Gemini Image)
   imageGenEnabled: process.env.IMAGE_GEN_ENABLED === 'true',
+  // 'fallback' = strict library-first (generate only when missing); 'hybrid' = bespoke FLUX art for key editorial beats + library vectors
+  editorialSketchMode: (process.env.EDITORIAL_SKETCH_MODE === 'fallback' ? 'fallback' : 'hybrid') as
+    | 'fallback'
+    | 'hybrid',
   geminiImageModel: process.env.GEMINI_IMAGE_MODEL || 'gemini-2.5-flash-image',
   cloudflareAccountId: process.env.CLOUDFLARE_ACCOUNT_ID || '',
   cloudflareApiToken: process.env.CLOUDFLARE_API_TOKEN || '',

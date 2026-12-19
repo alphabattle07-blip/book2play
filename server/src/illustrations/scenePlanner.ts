@@ -380,7 +380,9 @@ export async function planChapterStoryboard(
     let hasBespokeHeroSketch = false;
     let hasBespokeTempleThinker = false;
 
-    if (env.imageGenEnabled && (visualBeat.layout === 'editorial_sketch' || visualBeat.layout === 'split_compare')) {
+    const useHybridBespoke = env.imageGenEnabled && env.editorialSketchMode === 'hybrid';
+
+    if (useHybridBespoke && (visualBeat.layout === 'editorial_sketch' || visualBeat.layout === 'split_compare')) {
       const sketchPrompt =
         visualBeat.layout === 'editorial_sketch'
           ? `${scene.backgroundDescription}, editorial visual metaphor for "${scene.title}" in the book "${play.bookTitle}"`
@@ -419,7 +421,7 @@ export async function planChapterStoryboard(
         });
         hasBespokeHeroSketch = true;
       }
-    } else if (env.imageGenEnabled && visualBeat.layout === 'pillars_temple') {
+    } else if (useHybridBespoke && visualBeat.layout === 'pillars_temple') {
       const charDesc = play.characters[0]?.visualDescription || 'thoughtful reader pondering an important idea';
       const bespokeThinker = await generateBespokeEditorialSketch(
         `expressive upper-body editorial ink sketch of ${charDesc}, scratching head thoughtfully while reflecting on ${visualBeat.heroTerm}`,

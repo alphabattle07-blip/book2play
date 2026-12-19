@@ -477,9 +477,7 @@ async function callOpenAi(userPrompt: string): Promise<string> {
   return content;
 }
 
-async function callGemini(userPrompt: string): Promise<string> {
-  if (!env.geminiApiKey) throw new Error('GEMINI_API_KEY is missing');
-  const model = env.llmModel || 'gemini-2.5-flash';
+async function callGeminiModelOnce(model: string, userPrompt: string): Promise<{ ok: boolean; status: number; text: string }> {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(env.geminiApiKey)}`;
   const res = await fetch(url, {
     method: 'POST',
@@ -494,13 +492,32 @@ async function callGemini(userPrompt: string): Promise<string> {
     }),
   });
   if (!res.ok) {
-    const errText = await res.text();
-    throw new Error(`Gemini API error (${res.status}): ${errText}`);
+    return { ok: false, status: res.status, text: await res.text() };
   }
   const data = (await res.json()) as any;
-  const content = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!content) throw new Error('Gemini returned empty content');
-  return content;
+  const parts: any[] = data?.candidates?.[0]?.content?.parts || [];
+  const content = parts
+    .filter((p) => !p?.thought && typeof p?.text === 'string')
+    .map((p) => p.text)
+    .join('')
+    .trim();
+  if (!content) throw new Error(`Gemini (${model}) returned empty content`);
+  return { ok: true, status: res.status, text: content };
+}
+
+async function callGemini(userPrompt: string): Promise<string> {
+  if (!env.geminiApiKey) throw new Error('GEMINI_API_KEY is missing');
+  const primaryModel = env.llmModel || 'gemini-3.5-flash-lite';
+  const first = await callGeminiModelOnce(primaryModel, userPrompt);
+  if (first.ok) return first.text;
+
+  // Google deprecated gemini-2.5-flash for new keys; gracefully fall back to gemini-3.5-flash-lite
+  if (first.status === 404 && primaryModel !== 'gemini-3.5-flash-lite') {
+    const fallback = await callGeminiModelOnce('gemini-3.5-flash-lite', userPrompt);
+    if (fallback.ok) return fallback.text;
+    throw new Error(`Gemini API error (${fallback.status}): ${fallback.text}`);
+  }
+  throw new Error(`Gemini API error (${first.status}): ${first.text}`);
 }
 
 async function callAnthropic(userPrompt: string): Promise<string> {
