@@ -60,13 +60,25 @@ export default function ForYouScreen() {
             <DropletLogo size={28} />
             <Text style={styles.brandText}>Book2Play</Text>
           </View>
-          <Pressable
-            onPress={() => router.push('/(tabs)/explore')}
-            style={styles.searchIconBtn}
-            hitSlop={8}
-          >
-            <Feather name="search" size={20} color={colors.navy} />
-          </Pressable>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Pressable
+              onPress={() =>
+                router.push({ pathname: '/(tabs)/library', params: { action: 'upload' } })
+              }
+              style={styles.uploadQuickBtn}
+              hitSlop={6}
+            >
+              <Feather name="upload" size={14} color={colors.navy} />
+              <Text style={styles.uploadQuickText}>Upload PDF</Text>
+            </Pressable>
+            <Pressable
+              onPress={() => router.push('/(tabs)/explore')}
+              style={styles.searchIconBtn}
+              hitSlop={8}
+            >
+              <Feather name="search" size={20} color={colors.navy} />
+            </Pressable>
+          </View>
         </View>
 
         <Text style={styles.greeting}>For You</Text>
@@ -204,6 +216,20 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  uploadQuickBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: colors.brandGreen,
+    paddingHorizontal: 11,
+    paddingVertical: 8,
+    borderRadius: radii.full,
+  },
+  uploadQuickText: {
+    fontSize: 12.5,
+    fontWeight: '700',
+    color: colors.navy,
   },
   greeting: {
     ...typography.hero,

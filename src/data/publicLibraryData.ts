@@ -22,8 +22,11 @@ export interface LibraryBook {
   coverAccent: string;
   textColor: string;
   downloadCount?: number;
-  source: 'curated-public-domain' | 'project-gutenberg' | 'open-library-catalog';
+  source: 'curated-public-domain' | 'project-gutenberg' | 'open-library-catalog' | 'user-pdf';
   hasFullText: boolean;
+  pageCount?: number;
+  fileName?: string;
+  uploadedAt?: string;
   chapterCount?: number;
   isFeatured?: boolean;
   chapters?: BookChapter[];

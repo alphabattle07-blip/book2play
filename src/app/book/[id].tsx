@@ -119,11 +119,13 @@ export default function BookDetailScreen() {
             <Text style={styles.bookTitle}>{book.title}</Text>
             <Text style={styles.bookAuthor}>{book.author}</Text>
             <Text style={styles.bookSource}>
-              {book.gutenbergId
-                ? `Free Full-Text Public Domain • Gutenberg #${book.gutenbergId}`
-                : book.hasFullText
-                  ? 'Full-Text Demo Edition'
-                  : 'Copyrighted Title (Open Library)'}
+              {book.source === 'user-pdf'
+                ? `Your Uploaded PDF${book.pageCount ? ` • ${book.pageCount} pages` : ''}`
+                : book.gutenbergId
+                  ? `Free Full-Text Public Domain • Gutenberg #${book.gutenbergId}`
+                  : book.hasFullText
+                    ? 'Full-Text Demo Edition'
+                    : 'Copyrighted Title (Open Library)'}
             </Text>
           </View>
         </View>

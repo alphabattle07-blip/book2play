@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState } from 'react';
+import { LibraryBook } from '../data/publicLibraryData';
 
 export type AuthMethod = 'google' | 'facebook' | 'email' | null;
 
@@ -26,6 +27,10 @@ interface OnboardingContextValue {
   toggleTitle: (titleId: string) => void;
   savedBookIds: string[];
   toggleSaveBook: (bookId: string) => void;
+  uploadedBooks: LibraryBook[];
+  setUploadedBooks: (books: LibraryBook[]) => void;
+  addUploadedBook: (book: LibraryBook) => void;
+  removeUploadedBook: (bookId: string) => void;
   completedActions: Record<string, boolean>;
   toggleActionDone: (actionKey: string) => void;
   completedPlanDays: Record<string, boolean>;
@@ -52,6 +57,7 @@ export function OnboardingProvider({ children }: { children: React.ReactNode }) 
     'gutenberg-1232',
     'atomic-habits',
   ]);
+  const [uploadedBooks, setUploadedBooks] = useState<LibraryBook[]>([]);
   const [completedActions, setCompletedActions] = useState<Record<string, boolean>>({});
   const [completedPlanDays, setCompletedPlanDays] = useState<Record<string, boolean>>({});
   const [generatedPlays, setGeneratedPlays] = useState<Record<string, SavedPlayRecord>>({});
@@ -66,6 +72,15 @@ export function OnboardingProvider({ children }: { children: React.ReactNode }) 
   };
   const toggleSaveBook = (bookId: string) =>
     setSavedBookIds((prev) => toggleItem(prev, bookId));
+
+  const addUploadedBook = (book: LibraryBook) => {
+    setUploadedBooks((prev) => [book, ...prev.filter((b) => b.id !== book.id)]);
+  };
+
+  const removeUploadedBook = (bookId: string) => {
+    setUploadedBooks((prev) => prev.filter((b) => b.id !== bookId));
+    setSavedBookIds((prev) => prev.filter((id) => id !== bookId));
+  };
 
   const toggleActionDone = (actionKey: string) =>
     setCompletedActions((prev) => ({ ...prev, [actionKey]: !prev[actionKey] }));
@@ -108,6 +123,10 @@ export function OnboardingProvider({ children }: { children: React.ReactNode }) 
         toggleTitle,
         savedBookIds,
         toggleSaveBook,
+        uploadedBooks,
+        setUploadedBooks,
+        addUploadedBook,
+        removeUploadedBook,
         completedActions,
         toggleActionDone,
         completedPlanDays,

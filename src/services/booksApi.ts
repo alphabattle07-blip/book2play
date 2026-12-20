@@ -1,6 +1,5 @@
 import { BookChapter, LibraryBook, LOCAL_PUBLIC_BOOKS } from '../data/publicLibraryData';
-
-const DEFAULT_API_BASE = process.env.EXPO_PUBLIC_ANIMATION_API_URL || 'http://localhost:4100';
+import { getAnimationApiBase } from './animationApi';
 
 const PALETTES = [
   { bg: '#0E3A4D', accent: '#2CE080', text: '#FFFFFF' },
@@ -180,7 +179,7 @@ export async function fetchPublicBooks(params: {
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 2500);
-    const res = await fetch(`${DEFAULT_API_BASE}/api/books?${qs.toString()}`, {
+    const res = await fetch(`${getAnimationApiBase()}/api/books?${qs.toString()}`, {
       signal: controller.signal,
     });
     clearTimeout(timer);
@@ -411,11 +410,12 @@ export async function fetchBookDetail(bookId: string): Promise<LibraryBook | nul
     return localBuiltIn;
   }
 
-  // 1. Try Book2Play backend first (parses and caches full Project Gutenberg chapters)
+  // 1. Try Book2Play backend first (handles user-uploaded PDFs + caches full Project Gutenberg chapters)
   try {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 3500);
-    const res = await fetch(`${DEFAULT_API_BASE}/api/books/${encodeURIComponent(resolvedId)}`, {
+    const timeoutMs = resolvedId.startsWith('upload-') ? 10000 : 3500;
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    const res = await fetch(`${getAnimationApiBase()}/api/books/${encodeURIComponent(resolvedId)}`, {
       signal: controller.signal,
     });
     clearTimeout(timer);
@@ -571,4 +571,80 @@ export async function fetchBookDetail(bookId: string): Promise<LibraryBook | nul
   }
 
   return null;
+}
+
+export async function fetchUploadedBooks(): Promise<LibraryBook[]> {
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 6000);
+    const res = await fetch(`${getAnimationApiBase()}/api/books/uploads`, {
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+    if (!res.ok) return [];
+    const data = (await res.json()) as { books?: LibraryBook[] };
+    return Array.isArray(data.books) ? data.books : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function uploadPdfBook(params: {
+  uri: string;
+  name: string;
+  mimeType?: string;
+  title?: string;
+  author?: string;
+  category?: string;
+}): Promise<LibraryBook> {
+  const form = new FormData();
+  form.append('file', {
+    uri: params.uri,
+    name: params.name.toLowerCase().endsWith('.pdf') ? params.name : `${params.name}.pdf`,
+    type: params.mimeType || 'application/pdf',
+  } as any);
+  if (params.title?.trim()) form.append('title', params.title.trim());
+  if (params.author?.trim()) form.append('author', params.author.trim());
+  if (params.category?.trim()) form.append('category', params.category.trim());
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 60000);
+  try {
+    const res = await fetch(`${getAnimationApiBase()}/api/books/upload`, {
+      method: 'POST',
+      body: form,
+      signal: controller.signal,
+    });
+    const data = (await res.json()) as { book?: LibraryBook; error?: string };
+    if (!res.ok || !data.book) {
+      throw new Error(data?.error || `PDF upload failed (${res.status})`);
+    }
+    bookDetailCache.set(data.book.id, data.book);
+    return data.book;
+  } catch (err: any) {
+    if (err?.name === 'AbortError') {
+      throw new Error(
+        'PDF upload timed out. Make sure the Book2Play server is running on the same Wi-Fi.',
+      );
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export async function deleteUploadedBook(bookId: string): Promise<boolean> {
+  try {
+    const res = await fetch(
+      `${getAnimationApiBase()}/api/books/uploads/${encodeURIComponent(bookId)}`,
+      { method: 'DELETE' },
+    );
+    if (res.ok) {
+      bookDetailCache.delete(bookId);
+      return true;
+    }
+    return false;
+  } catch {
+    return false;
+  }
 }
