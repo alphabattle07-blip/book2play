@@ -142,14 +142,20 @@ def assign_voice(
     voice_profile: str,
     provider: str,
     assigned_map: Dict[str, str],
+    voice_mode: str = "single",
+    narrator_voice: str = "en-US-AndrewNeural",
 ) -> str:
+    # Single cohesive storyteller voice across the entire video
+    if voice_mode == "single":
+        return narrator_voice if provider == "edge-tts" else "Daniel"
+
     key = speaker.strip().lower()
     if key in assigned_map:
         return assigned_map[key]
 
     if provider == "edge-tts":
         if role == "narrator":
-            voice = "en-US-AndrewNeural"
+            voice = narrator_voice
         elif voice_profile in EDGE_VOICE_BY_PROFILE:
             voice = EDGE_VOICE_BY_PROFILE[voice_profile]
         else:
@@ -259,6 +265,8 @@ async def run(args: argparse.Namespace) -> None:
                 seg.get("voiceProfile") or "",
                 args.provider,
                 assigned_voices,
+                voice_mode=args.voice_mode,
+                narrator_voice=args.narrator_voice,
             )
             voice_by_seg_id[seg_id] = voice
             all_tasks.append(synth_bounded(seg_id, seg["text"], voice))
@@ -369,6 +377,8 @@ def main() -> None:
     parser.add_argument("--manifest", required=True)
     parser.add_argument("--out-dir", required=True)
     parser.add_argument("--provider", default="edge-tts")
+    parser.add_argument("--voice-mode", default="single", choices=["single", "multi"])
+    parser.add_argument("--narrator-voice", default="en-US-AndrewNeural")
     parser.add_argument("--ffmpeg", default="ffmpeg")
     parser.add_argument("--ffprobe", default="ffprobe")
     args = parser.parse_args()

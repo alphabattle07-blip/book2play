@@ -60,6 +60,8 @@ export const env = {
   supabaseStorageBucket: process.env.SUPABASE_STORAGE_BUCKET || 'book2play',
   supabasePublicBucket: process.env.SUPABASE_PUBLIC_BUCKET === 'true',
   ttsProvider: (process.env.TTS_PROVIDER || 'edge-tts') as 'edge-tts' | 'macos-say',
+  ttsVoiceMode: (process.env.TTS_VOICE_MODE === 'multi' ? 'multi' : 'single') as 'single' | 'multi',
+  ttsNarratorVoice: process.env.TTS_NARRATOR_VOICE || 'en-US-AndrewNeural',
   ffmpegBin: process.env.FFMPEG_BIN || 'ffmpeg',
   ffprobeBin: process.env.FFPROBE_BIN || 'ffprobe',
   pythonBin: resolvePythonBin(),

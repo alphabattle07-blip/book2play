@@ -617,33 +617,55 @@ export async function planChapterStoryboard(
       }
     }
 
-    // C. Build ordered speech segments (narrator + distinct character voices)
+    // C. Build ordered speech segments (single cohesive storyteller voice by default, or multi-voice if configured)
     const speechSegments: SpeechSegment[] = [];
-    if (scene.narration.trim().length > 0) {
-      speechSegments.push({
-        id: `s${scene.sceneNumber}_narrator`,
-        speaker: 'Narrator',
-        role: 'narrator',
-        text: scene.narration.trim(),
-        emotion: 'neutral',
-        voiceProfile: 'male_warm',
-        pauseAfterSeconds: 0.45,
+    if (env.ttsVoiceMode === 'single') {
+      const parts: string[] = [];
+      if (scene.narration.trim().length > 0) {
+        parts.push(scene.narration.trim());
+      }
+      scene.dialogue.forEach((entry) => {
+        const line = entry.line.trim();
+        if (line.length > 0) parts.push(line);
+      });
+      parts.forEach((text, idx) => {
+        speechSegments.push({
+          id: `s${scene.sceneNumber}_story_${idx + 1}`,
+          speaker: 'Narrator',
+          role: 'narrator',
+          text,
+          emotion: 'neutral',
+          voiceProfile: 'male_warm',
+          pauseAfterSeconds: idx === parts.length - 1 ? 0.35 : 0.25,
+        });
+      });
+    } else {
+      if (scene.narration.trim().length > 0) {
+        speechSegments.push({
+          id: `s${scene.sceneNumber}_narrator`,
+          speaker: 'Narrator',
+          role: 'narrator',
+          text: scene.narration.trim(),
+          emotion: 'neutral',
+          voiceProfile: 'male_warm',
+          pauseAfterSeconds: 0.45,
+        });
+      }
+
+      scene.dialogue.forEach((entry, idx) => {
+        const charKey = entry.character.trim().toLowerCase();
+        const prof = characterProfileByName.get(charKey);
+        speechSegments.push({
+          id: `s${scene.sceneNumber}_dlg_${idx + 1}`,
+          speaker: entry.character.trim(),
+          role: 'character',
+          text: entry.line.trim(),
+          emotion: normalizeExpression(entry.emotion),
+          voiceProfile: prof?.voiceProfile || 'female_bright',
+          pauseAfterSeconds: entry.pauseAfterSeconds ?? 0.4,
+        });
       });
     }
-
-    scene.dialogue.forEach((entry, idx) => {
-      const charKey = entry.character.trim().toLowerCase();
-      const prof = characterProfileByName.get(charKey);
-      speechSegments.push({
-        id: `s${scene.sceneNumber}_dlg_${idx + 1}`,
-        speaker: entry.character.trim(),
-        role: 'character',
-        text: entry.line.trim(),
-        emotion: normalizeExpression(entry.emotion),
-        voiceProfile: prof?.voiceProfile || 'female_bright',
-        pauseAfterSeconds: entry.pauseAfterSeconds ?? 0.4,
-      });
-    });
 
     plannedScenes.push({
       sceneNumber: scene.sceneNumber,

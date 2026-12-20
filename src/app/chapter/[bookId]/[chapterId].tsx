@@ -31,7 +31,7 @@ type LearningTab = 'overview' | 'lessons' | 'actions' | 'plan';
 const STATUS_LABELS: Record<string, string> = {
   pending: 'Queued for animation...',
   analyzing: 'AI analyzing chapter & writing story...',
-  generating_audio: 'Recording narrator & character voices...',
+  generating_audio: 'Recording storyteller voiceover...',
   generating_animation: 'Drawing B&W 2D hand-drawn scenes...',
   processing_video: 'Syncing audio & encoding MP4 via FFmpeg...',
   uploading: 'Finalizing storage & stream URL...',
