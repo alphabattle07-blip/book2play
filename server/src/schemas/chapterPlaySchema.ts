@@ -14,7 +14,7 @@ export const DialogueLineSchema = z.object({
   character: z.string().min(1, 'Dialogue character is required'),
   line: z.string().min(1, 'Dialogue line cannot be empty'),
   emotion: z.string().optional().default('neutral'),
-  pauseAfterSeconds: z.number().min(0.1).max(3).optional().default(0.4),
+  pauseAfterSeconds: z.number().min(0.1).max(3).optional().default(0.35),
 });
 
 export const SceneSchema = z.object({
@@ -27,6 +27,7 @@ export const SceneSchema = z.object({
   cameraDirection: z.string().min(1),
   narration: z.string().default(''),
   dialogue: z.array(DialogueLineSchema).default([]),
+  imagePrompt: z.string().optional(),
   animationInstructions: z.array(z.string().min(1)).min(1),
 });
 
@@ -57,8 +58,118 @@ export type SceneSpec = z.infer<typeof SceneSchema>;
 export type SevenDayItem = z.infer<typeof SevenDayItemSchema>;
 export type ChapterPlay = z.infer<typeof ChapterPlaySchema>;
 
+function toStringArray(val: unknown): string[] {
+  if (Array.isArray(val)) {
+    return val.map((v) => String(v ?? '').trim()).filter(Boolean);
+  }
+  if (typeof val === 'string' && val.trim().length > 0) {
+    return [val.trim()];
+  }
+  return [];
+}
+
+/**
+ * Accepts BOTH the new snake_case SYSTEM_PROMPT JSON format (Section 12 with `image_prompt`,
+ * structured lessons/actions/plan) AND camelCase inputs, normalizing into one validated ChapterPlay.
+ */
+function normalizeRawChapterPlay(input: unknown): unknown {
+  if (!input || typeof input !== 'object') return input;
+  const raw = input as Record<string, any>;
+
+  const rawCharacters = Array.isArray(raw.characters) ? raw.characters : [];
+  const characters = rawCharacters.map((c: any) => ({
+    name: String(c?.name ?? '').trim(),
+    role: String(c?.role ?? c?.description ?? 'Story character').trim(),
+    visualDescription: String(
+      c?.visualDescription ?? c?.visual_design ?? c?.description ?? 'Simple B&W hand-drawn character',
+    ).trim(),
+    personality: String(c?.personality ?? 'Expressive and relatable').trim(),
+    voiceProfile: c?.voiceProfile ?? c?.voice_profile,
+  }));
+
+  const rawScenes = Array.isArray(raw.scenes) ? raw.scenes : [];
+  const scenes = rawScenes.map((s: any, idx: number) => {
+    const rawVisualActions = s?.visualActions ?? s?.visual_actions ?? s?.visual_action;
+    const rawAnim = s?.animationInstructions ?? s?.animation_instructions;
+    const rawDialogue = Array.isArray(s?.dialogue) ? s.dialogue : [];
+    return {
+      sceneNumber: Number(s?.sceneNumber ?? s?.scene_number ?? idx + 1),
+      title: String(s?.title ?? `Scene ${idx + 1}`).trim(),
+      durationSeconds: Number(s?.durationSeconds ?? s?.duration_seconds ?? 18),
+      backgroundDescription: String(
+        s?.backgroundDescription ?? s?.background ?? s?.visual_action ?? 'Clean white sketch background',
+      ).trim(),
+      charactersPresent: toStringArray(s?.charactersPresent ?? s?.characters_present),
+      visualActions: toStringArray(rawVisualActions),
+      cameraDirection: String(s?.cameraDirection ?? s?.camera_direction ?? 'medium shot').trim(),
+      narration: String(s?.narration ?? '').trim(),
+      dialogue: rawDialogue
+        .filter((d: any) => d && String(d.line ?? '').trim().length > 0)
+        .map((d: any) => ({
+          character: String(d.character ?? 'Character').trim(),
+          line: String(d.line ?? '').trim(),
+          emotion: String(d.emotion ?? 'neutral').trim(),
+          pauseAfterSeconds:
+            typeof d.pauseAfterSeconds === 'number'
+              ? d.pauseAfterSeconds
+              : typeof d.pause_after_seconds === 'number'
+                ? d.pause_after_seconds
+                : 0.3,
+        })),
+      imagePrompt:
+        typeof (s?.imagePrompt ?? s?.image_prompt) === 'string' &&
+        String(s?.imagePrompt ?? s?.image_prompt).trim().length > 0
+          ? String(s?.imagePrompt ?? s?.image_prompt).trim()
+          : undefined,
+      animationInstructions: toStringArray(rawAnim),
+    };
+  });
+
+  const rawLessons = raw.importantLessons ?? raw.important_lessons ?? [];
+  const importantLessons = Array.isArray(rawLessons)
+    ? rawLessons.map((item: any) => {
+        if (typeof item === 'string') return item.trim();
+        const title = String(item?.lesson ?? '').trim();
+        const expl = String(item?.explanation ?? '').trim();
+        return title && expl ? `${title}: ${expl}` : title || expl;
+      })
+    : [];
+
+  const rawActions = raw.practicalActions ?? raw.practical_actions ?? [];
+  const practicalActions = Array.isArray(rawActions)
+    ? rawActions.map((item: any) => {
+        if (typeof item === 'string') return item.trim();
+        const act = String(item?.action ?? '').trim();
+        const reason = String(item?.reason ?? '').trim();
+        return act && reason ? `${act} — ${reason}` : act || reason;
+      })
+    : [];
+
+  const rawPlan = raw.sevenDayPlan ?? raw.seven_day_plan ?? [];
+  const sevenDayPlan = Array.isArray(rawPlan)
+    ? rawPlan.map((item: any, idx: number) => ({
+        day: Number(item?.day ?? idx + 1),
+        title: String(item?.title ?? `Day ${Number(item?.day ?? idx + 1)} Practice`).trim(),
+        task: String(item?.task ?? '').trim(),
+      }))
+    : [];
+
+  return {
+    bookTitle: String(raw.bookTitle ?? raw.book_title ?? '').trim(),
+    chapterTitle: String(raw.chapterTitle ?? raw.chapter_title ?? '').trim(),
+    chapterExplanation: String(raw.chapterExplanation ?? raw.chapter_explanation ?? '').trim(),
+    coreMessage: String(raw.coreMessage ?? raw.core_message ?? '').trim(),
+    characters,
+    scenes,
+    importantLessons,
+    practicalActions,
+    sevenDayPlan,
+  };
+}
+
 export function validateChapterPlayJson(input: unknown): ChapterPlay {
-  const parsed = ChapterPlaySchema.safeParse(input);
+  const normalized = normalizeRawChapterPlay(input);
+  const parsed = ChapterPlaySchema.safeParse(normalized);
   if (!parsed.success) {
     const details = parsed.error.issues
       .map((issue) => `${issue.path.join('.') || 'root'}: ${issue.message}`)

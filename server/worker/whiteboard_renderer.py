@@ -301,6 +301,66 @@ def draw_top_book_tag(draw: ImageDraw.ImageDraw, book_title: str, scene_label: s
     draw.line([(cx - 28, 74), (cx + 28, 74)], fill=accent_main, width=3)
 
 
+def draw_story_frame_beat(
+    canvas: Image.Image,
+    draw: ImageDraw.ImageDraw,
+    beat: dict,
+    obj_sprites: List[Image.Image],
+    t: float,
+    frac: float,
+    width: int,
+    height: int,
+) -> None:
+    """
+    Full-frame story-accurate 2D hand-drawn whiteboard scene (powered by Gemini's exact
+    scene.image_prompt -> Cloudflare FLUX). Keeps the viewer's focus 100% on the story action!
+    """
+    cx = width // 2
+    accent_main = ACCENTS.get(beat.get("accentColor", "amber"), ACCENTS["amber"])[0]
+
+    # Clean dark charcoal scene header pill at top
+    hero_term = (beat.get("heroTerm") or "Story Scene").strip()
+    card_u = ease_out_back(min(1.0, t / 0.65))
+    lines = textwrap.wrap(hero_term, width=24)[:2]
+    box_w = int(min(width - 88, max(300, max(len(l) for l in lines) * 21 + 56)) * (0.88 + 0.12 * card_u))
+    box_h = 68 if len(lines) == 1 else 104
+    x0 = cx - box_w // 2
+    y0 = int(height * 0.082)
+    draw.rounded_rectangle([x0, y0, x0 + box_w, y0 + box_h], radius=14, fill=INK)
+    for li, ln in enumerate(lines):
+        ly = y0 + (box_h // 2 if len(lines) == 1 else 32 + li * 38)
+        draw_centered_text(draw, ln, cx, ly, FONT_H2, WHITE)
+
+    # Clean warm whiteboard panel framing the story illustration
+    pad_x = int(width * 0.055)
+    pad_top = int(height * 0.185)
+    pad_bot = int(height * 0.775)
+    draw.rounded_rectangle(
+        [pad_x, pad_top, width - pad_x, pad_bot],
+        radius=22,
+        fill=(255, 254, 251, 250),
+        outline=(215, 210, 200),
+        width=2,
+    )
+
+    # Subtle accent corner marks (hand-drawn sketchbook feel)
+    draw.line([(pad_x + 22, pad_top + 14), (pad_x + 56, pad_top + 14)], fill=accent_main, width=3)
+
+    if len(obj_sprites) >= 1:
+        hero_scale = 1.0 + 0.06 * frac
+        paste_centered(
+            canvas,
+            obj_sprites[0],
+            cx,
+            (pad_top + pad_bot) // 2,
+            width - pad_x * 2 - 28,
+            (pad_bot - pad_top) - 28,
+            scale=hero_scale,
+            opacity=ease_out_cubic(t / 0.6),
+            draw_on_p=min(1.0, t / 1.35),
+        )
+
+
 def draw_editorial_sketch_beat(
     canvas: Image.Image,
     draw: ImageDraw.ImageDraw,
@@ -782,7 +842,9 @@ def render_scene(
 
         draw_top_book_tag(draw, book_title, scene.get("title", ""), width, accent_main)
 
-        if layout == "pillars_temple":
+        if layout == "story_frame":
+            draw_story_frame_beat(canvas, draw, visual_beat, obj_sprites, t, frac, width, height)
+        elif layout == "pillars_temple":
             draw_pillars_temple_beat(canvas, draw, visual_beat, char_sprite, t, frac, width, height)
         elif layout == "split_compare":
             draw_split_compare_beat(canvas, draw, visual_beat, obj_sprites, t, frac, width, height)

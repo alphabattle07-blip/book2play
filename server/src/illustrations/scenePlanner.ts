@@ -6,7 +6,10 @@ import {
   ModularCharacterProfile,
   resolveCharacterProfile,
 } from './characterProfiles.js';
-import { generateBespokeEditorialSketch } from './imageGenerationService.js';
+import {
+  generateBespokeEditorialSketch,
+  generateSceneIllustrationFromPrompt,
+} from './imageGenerationService.js';
 import { buildAttributionReport, VideoAttributionReport } from './licenceRegistry.js';
 import {
   AnimationActionType,
@@ -55,6 +58,7 @@ export interface SceneLayerSpec {
 }
 
 export type VisualBeatLayout =
+  | 'story_frame'
   | 'editorial_sketch'
   | 'pillars_temple'
   | 'split_compare'
@@ -140,11 +144,11 @@ function inferPoseFromScene(scene: SceneSpec, characterName: string): CharacterP
 
 function normalizeCamera(raw: string): PlannedScene['cameraDirection'] {
   const l = (raw || '').toLowerCase();
-  if (l.includes('zoom_in') || l.includes('zoom in')) return 'zoom_in';
-  if (l.includes('zoom_out') || l.includes('zoom out')) return 'zoom_out';
+  if (l.includes('zoom_in') || l.includes('zoom in') || l.includes('close-up') || l.includes('close up')) return 'zoom_in';
+  if (l.includes('zoom_out') || l.includes('zoom out') || l.includes('wide shot') || l.includes('wide')) return 'zoom_out';
   if (l.includes('pan_left') || l.includes('pan left')) return 'pan_left';
-  if (l.includes('pan_right') || l.includes('pan right')) return 'pan_right';
-  return 'static';
+  if (l.includes('pan_right') || l.includes('pan right') || l.includes('pan')) return 'pan_right';
+  return 'zoom_in';
 }
 
 function inferCategoryFromText(text: string): NormalizedCategory {
@@ -368,6 +372,20 @@ export async function planChapterStoryboard(
 
   const sceneTransitions: SceneTransitionType[] = ['fade', 'wipe_left', 'fade', 'wipe_right'];
 
+  // Pre-generate all story-accurate scene illustrations in parallel when Gemini supplied exact `image_prompt`s!
+  const useStoryImagePrompts = env.imageGenEnabled && env.editorialSketchMode === 'hybrid';
+  const preGeneratedStoryFrames = await Promise.all(
+    play.scenes.map(async (scene) => {
+      if (useStoryImagePrompts && scene.imagePrompt && scene.imagePrompt.trim().length > 20) {
+        return generateSceneIllustrationFromPrompt(
+          scene.imagePrompt,
+          inferCategoryFromText(`${scene.backgroundDescription} ${scene.visualActions.join(' ')}`),
+        );
+      }
+      return null;
+    }),
+  );
+
   for (let sIdx = 0; sIdx < play.scenes.length; sIdx++) {
     const scene = play.scenes[sIdx];
     const layers: SceneLayerSpec[] = [];
@@ -375,12 +393,48 @@ export async function planChapterStoryboard(
     const usedIdsInScene = new Set<string>();
     const visualBeat = buildVisualBeatForScene(play, scene, sIdx);
 
-    // A0. When free Cloudflare FLUX / Gemini Image is enabled, generate bespoke cached editorial ink art
-    // for Scenes 1 (hero sketchpad), 2 (editorial thinker below temple), and 3 (turning-point illustration)!
+    // PRIORITY A: Exact story-accurate scene illustration from Gemini's standalone `scene.image_prompt`!
+    const storyFrame = preGeneratedStoryFrames[sIdx];
     let hasBespokeHeroSketch = false;
     let hasBespokeTempleThinker = false;
 
-    const useHybridBespoke = env.imageGenEnabled && env.editorialSketchMode === 'hybrid';
+    if (storyFrame) {
+      totalAssetRequests += 1;
+      if (storyFrame.reusedCache) {
+        fulfilledFromExistingCount += 1;
+        reusedGeneratedCacheCount += 1;
+      } else {
+        newlyGeneratedCount += 1;
+      }
+      usedIdsInScene.add(storyFrame.asset.id);
+      allUsedAssets.push(storyFrame.asset);
+      sourcesBreakdown[storyFrame.asset.source] = (sourcesBreakdown[storyFrame.asset.source] || 0) + 1;
+      layers.push({
+        layerId: `s${scene.sceneNumber}_story_frame`,
+        role: 'environment',
+        assetId: storyFrame.asset.id,
+        assetName: scene.title,
+        source: storyFrame.asset.source,
+        localPath: storyFrame.asset.localPath,
+        format: storyFrame.asset.format,
+        x: 0.5,
+        y: 0.46,
+        scale: 1.0,
+        rotationDeg: 0,
+        entryTransition: 'draw_on',
+        exitTransition: 'fade_out',
+        motionAction: 'zoom_in',
+        enterAtSeconds: 0.15,
+      });
+      // Switch this scene to full-frame story_frame so the exact story visual takes center stage!
+      visualBeat.layout = 'story_frame';
+      visualBeat.heroTerm = scene.title;
+      hasBespokeHeroSketch = true;
+      hasBespokeTempleThinker = true;
+    }
+
+    // A0. Fallback hybrid editorial sketches when no per-scene image_prompt was present (e.g. offline mode)
+    const useHybridBespoke = !storyFrame && env.imageGenEnabled && env.editorialSketchMode === 'hybrid';
 
     if (useHybridBespoke && (visualBeat.layout === 'editorial_sketch' || visualBeat.layout === 'split_compare')) {
       const sketchPrompt =

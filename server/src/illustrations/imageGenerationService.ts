@@ -127,6 +127,112 @@ async function callGoogleImageModel(prompt: string): Promise<Buffer> {
   return Buffer.from(imgPart.inlineData.data, 'base64');
 }
 
+function buildStoryAccurateImagePrompt(scenePrompt: string): string {
+  return [
+    scenePrompt.trim(),
+    'Style enforcement: simple black-and-white hand-drawn 2D sketch animation illustration on clean pure white background (#FFFFFF),',
+    'crisp black ink outlines, minimal shading, expressive faces, clear body language, single cohesive scene moment.',
+    'STRICTLY NO text, NO captions, NO speech bubbles, NO letters, NO collage, NO split panels, NO 3D, NO photography, NO watermark.',
+  ].join(' ');
+}
+
+/**
+ * Generates (or reuses from permanent local disk cache) the exact story-accurate scene illustration
+ * from Gemini's standalone `scene.image_prompt` (WHO, WHERE, WHAT action, EMOTION, PROPS).
+ */
+export async function generateSceneIllustrationFromPrompt(
+  exactScenePrompt: string,
+  category: NormalizedCategory,
+): Promise<{ asset: IllustrationAsset; reusedCache: boolean } | null> {
+  if (!env.imageGenEnabled || !exactScenePrompt.trim()) return null;
+
+  const hash = hashPrompt(exactScenePrompt, `story_${category}`);
+  const assetId = `AI-${hash.toUpperCase()}`;
+
+  const catalogue = await loadCatalogue();
+  const cached = catalogue.assets.find((a) => a.id === assetId && a.qualityStatus === 'approved');
+  if (cached) {
+    await recordUsage({
+      kind: 'image_generation',
+      provider: env.cloudflareAccountId && env.cloudflareApiToken ? 'cloudflare' : 'google',
+      model: env.cloudflareAccountId && env.cloudflareApiToken ? env.cloudflareImageModel : env.geminiImageModel,
+      success: true,
+      imagesGenerated: 0,
+      estimatedCostUsd: 0,
+      cacheHit: true,
+      context: `Reused cached story frame ${assetId}`,
+    });
+    return { asset: cached, reusedCache: true };
+  }
+
+  const prompt = buildStoryAccurateImagePrompt(exactScenePrompt);
+  const generatedDir = path.join(env.assetsDir, 'generated');
+  await fs.mkdir(generatedDir, { recursive: true });
+  const localRelPath = path.join('generated', `${assetId.toLowerCase()}.png`);
+  const localAbsPath = path.join(env.assetsDir, localRelPath);
+
+  const useCloudflare = Boolean(env.cloudflareAccountId && env.cloudflareApiToken);
+  try {
+    const pngBytes = useCloudflare
+      ? await callCloudflareWorkersAiImage(prompt)
+      : await callGoogleImageModel(prompt);
+    await fs.writeFile(localAbsPath, pngBytes);
+
+    const policy = LICENCE_REGISTRY.ai_generated;
+    const newAsset: IllustrationAsset = {
+      id: assetId,
+      name: exactScenePrompt.slice(0, 64),
+      source: 'ai_generated',
+      category,
+      subcategory: 'story_scene',
+      description: exactScenePrompt.slice(0, 220),
+      keywords: buildEnglishKeywords({
+        name: exactScenePrompt.slice(0, 80),
+        category,
+        extra: ['story', 'scene'],
+      }),
+      originalTags: [exactScenePrompt.slice(0, 80)],
+      language: 'en',
+      visualStyle: 'black-white-hand-drawn',
+      qualityStatus: 'approved',
+      format: 'png',
+      localPath: localRelPath,
+      license: policy.license,
+      attribution: policy.attributionText,
+      commercialUseAllowed: policy.commercialUseAllowed,
+    };
+
+    await registerAssetInCatalogue(newAsset);
+    clearSearchCache();
+
+    await recordUsage({
+      kind: 'image_generation',
+      provider: useCloudflare ? 'cloudflare' : 'google',
+      model: useCloudflare ? env.cloudflareImageModel : env.geminiImageModel,
+      success: true,
+      imagesGenerated: 1,
+      estimatedCostUsd: useCloudflare ? 0 : 0.03,
+      cacheHit: false,
+      context: `Generated story scene ${assetId}`,
+    });
+
+    return { asset: newAsset, reusedCache: false };
+  } catch (err: any) {
+    await recordUsage({
+      kind: 'image_generation',
+      provider: useCloudflare ? 'cloudflare' : 'google',
+      model: useCloudflare ? env.cloudflareImageModel : env.geminiImageModel,
+      success: false,
+      imagesGenerated: 0,
+      estimatedCostUsd: 0,
+      cacheHit: false,
+      error: err?.message || String(err),
+      context: `Failed story scene: ${exactScenePrompt.slice(0, 120)}`,
+    });
+    return null;
+  }
+}
+
 /**
  * Generates (or reuses from permanent local disk cache) a bespoke editorial ink+spot-color
  * illustration for a specific scene when IMAGE_GEN_ENABLED=true (e.g. free Cloudflare FLUX).
