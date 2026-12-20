@@ -598,39 +598,63 @@ export async function uploadPdfBook(params: {
   category?: string;
 }): Promise<LibraryBook> {
   const form = new FormData();
+  const safeName = params.name.toLowerCase().endsWith('.pdf') ? params.name : `${params.name}.pdf`;
   form.append('file', {
     uri: params.uri,
-    name: params.name.toLowerCase().endsWith('.pdf') ? params.name : `${params.name}.pdf`,
+    name: safeName,
     type: params.mimeType || 'application/pdf',
   } as any);
   if (params.title?.trim()) form.append('title', params.title.trim());
   if (params.author?.trim()) form.append('author', params.author.trim());
   if (params.category?.trim()) form.append('category', params.category.trim());
 
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 60000);
-  try {
-    const res = await fetch(`${getAnimationApiBase()}/api/books/upload`, {
-      method: 'POST',
-      body: form,
-      signal: controller.signal,
-    });
-    const data = (await res.json()) as { book?: LibraryBook; error?: string };
-    if (!res.ok || !data.book) {
-      throw new Error(data?.error || `PDF upload failed (${res.status})`);
-    }
-    bookDetailCache.set(data.book.id, data.book);
-    return data.book;
-  } catch (err: any) {
-    if (err?.name === 'AbortError') {
-      throw new Error(
-        'PDF upload timed out. Make sure the Book2Play server is running on the same Wi-Fi.',
+  const url = `${getAnimationApiBase()}/api/books/upload`;
+
+  // Use React Native's native XMLHttpRequest for multipart file uploads
+  // (Expo SDK 58's WinterCG fetch rejects `{ uri, name, type }` with "Unsupported FormDataPart implementation")
+  const data = await new Promise<{ book?: LibraryBook; error?: string }>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', url);
+    xhr.timeout = 90000;
+    xhr.setRequestHeader('Accept', 'application/json');
+
+    xhr.onload = () => {
+      try {
+        const parsed = JSON.parse(xhr.responseText || '{}') as {
+          book?: LibraryBook;
+          error?: string;
+        };
+        if (xhr.status >= 200 && xhr.status < 300 && parsed.book) {
+          resolve(parsed);
+        } else {
+          reject(new Error(parsed?.error || `PDF upload failed (HTTP ${xhr.status})`));
+        }
+      } catch {
+        reject(new Error(`Unexpected server response (HTTP ${xhr.status})`));
+      }
+    };
+
+    xhr.onerror = () => {
+      reject(
+        new Error(
+          `Could not reach Book2Play server (${url}). Make sure your phone and Mac are on the same Wi-Fi and the server is running.`,
+        ),
       );
-    }
-    throw err;
-  } finally {
-    clearTimeout(timer);
+    };
+
+    xhr.ontimeout = () => {
+      reject(new Error('PDF upload timed out while extracting chapters. Please try again.'));
+    };
+
+    xhr.send(form);
+  });
+
+  if (!data.book) {
+    throw new Error('Server did not return extracted book data.');
   }
+
+  bookDetailCache.set(data.book.id, data.book);
+  return data.book;
 }
 
 export async function deleteUploadedBook(bookId: string): Promise<boolean> {
