@@ -18,7 +18,7 @@ export interface AuthResponse {
 async function authFetch<T>(
   path: string,
   options: RequestInit = {},
-  timeoutMs = 15000,
+  timeoutMs = 25000,
 ): Promise<T> {
   const base = getAnimationApiBase();
   const url = `${base}${path}`;
@@ -47,9 +47,7 @@ async function authFetch<T>(
     return data as T;
   } catch (err: any) {
     if (err?.name === 'AbortError') {
-      throw new Error(
-        `Timed out connecting to server (${base}). Make sure the Book2Play server is running.`,
-      );
+      throw new Error('Request timed out. Please check your connection and try again.');
     }
     throw err;
   } finally {

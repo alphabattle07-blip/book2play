@@ -165,7 +165,7 @@ export function getAnimationApiBase(): string {
 async function fetchWithTimeout(
   url: string,
   options: RequestInit = {},
-  timeoutMs = 15000,
+  timeoutMs = 25000,
 ): Promise<Response> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -173,9 +173,7 @@ async function fetchWithTimeout(
     return await fetch(url, { ...options, signal: controller.signal });
   } catch (err: any) {
     if (err?.name === 'AbortError') {
-      throw new Error(
-        `Timed out connecting to animation server (${url}). Make sure the backend is running (cd server && npm run dev) on the same Wi-Fi.`,
-      );
+      throw new Error('Request timed out. Please check your connection and try again.');
     }
     throw err;
   } finally {

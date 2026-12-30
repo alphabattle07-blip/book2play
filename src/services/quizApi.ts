@@ -72,9 +72,7 @@ async function fetchQuizJson<T>(
     return data as T;
   } catch (err: any) {
     if (err?.name === 'AbortError') {
-      throw new Error(
-        `Timed out connecting to Book2Play server (${getAnimationApiBase()}). Make sure the backend is running on the same Wi-Fi.`,
-      );
+      throw new Error('Request timed out. Please check your connection and try again.');
     }
     throw err;
   } finally {

@@ -180,10 +180,10 @@ export async function fetchPublicBooks(params: {
   if (params.search?.trim()) qs.set('search', params.search.trim());
   if (params.topic && params.topic !== 'All') qs.set('topic', params.topic);
 
-  // 1. Try Book2Play backend first (fast timeout when testing on phone without LAN URL)
+  // 1. Try Book2Play backend first
   try {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 2500);
+    const timer = setTimeout(() => controller.abort(), 8000);
     const res = await fetch(`${getAnimationApiBase()}/api/books?${qs.toString()}`, {
       signal: controller.signal,
     });
@@ -705,14 +705,12 @@ export async function uploadPdfBook(params: {
 
     xhr.onerror = () => {
       reject(
-        new Error(
-          `Could not reach Book2Play server (${url}). Make sure your phone and Mac are on the same Wi-Fi and the server is running.`,
-        ),
+        new Error('Connection error while uploading PDF. Please check your internet and try again.'),
       );
     };
 
     xhr.ontimeout = () => {
-      reject(new Error('PDF upload timed out while extracting chapters. Please try again.'));
+      reject(new Error('Upload timed out. Please try again in a moment.'));
     };
 
     xhr.send(form);
