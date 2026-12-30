@@ -643,6 +643,17 @@ export type UploadedBookWithImportResult = LibraryBook & {
   importResult?: CentralImportResult | null;
 };
 
+async function wakeBackendBeforeUpload(apiBase: string): Promise<void> {
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 35000);
+    await fetch(`${apiBase}/health`, { method: 'GET', signal: controller.signal });
+    clearTimeout(timer);
+  } catch {
+    // Best-effort warm-up ping
+  }
+}
+
 export async function uploadPdfBook(params: {
   uri: string;
   name: string;
@@ -656,68 +667,107 @@ export async function uploadPdfBook(params: {
   forceSeparateEdition?: boolean;
   authToken?: string | null;
 }): Promise<UploadedBookWithImportResult> {
-  const form = new FormData();
-  const safeName = params.name.toLowerCase().endsWith('.pdf') ? params.name : `${params.name}.pdf`;
-  form.append('file', {
-    uri: params.uri,
-    name: safeName,
-    type: params.mimeType || 'application/pdf',
-  } as any);
-  if (params.title?.trim()) form.append('title', params.title.trim());
-  if (params.author?.trim()) form.append('author', params.author.trim());
-  if (params.category?.trim()) form.append('category', params.category.trim());
-  if (params.isbn?.trim()) form.append('isbn', params.isbn.trim());
-  if (params.editionLabel?.trim()) form.append('editionLabel', params.editionLabel.trim());
-  if (params.sourceType) form.append('sourceType', params.sourceType);
-  if (params.forceSeparateEdition) form.append('forceSeparateEdition', 'true');
+  const apiBase = getAnimationApiBase();
+  const url = `${apiBase}/api/books/upload`;
 
-  const url = `${getAnimationApiBase()}/api/books/upload`;
+  // Sanitize multipart filename to clean ASCII (avoids Android OkHttp/proxy quirks with spaces/unicode)
+  const asciiBase = params.name
+    .replace(/\.pdf$/i, '')
+    .replace(/[^a-zA-Z0-9_-]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+    .slice(0, 48);
+  const safeName = `${asciiBase || 'book'}.pdf`;
 
-  const data = await new Promise<{
+  const buildForm = () => {
+    const form = new FormData();
+    form.append('file', {
+      uri: params.uri,
+      name: safeName,
+      type: params.mimeType || 'application/pdf',
+    } as any);
+    if (params.title?.trim()) form.append('title', params.title.trim());
+    if (params.author?.trim()) form.append('author', params.author.trim());
+    if (params.category?.trim()) form.append('category', params.category.trim());
+    if (params.isbn?.trim()) form.append('isbn', params.isbn.trim());
+    if (params.editionLabel?.trim()) form.append('editionLabel', params.editionLabel.trim());
+    if (params.sourceType) form.append('sourceType', params.sourceType);
+    if (params.forceSeparateEdition) form.append('forceSeparateEdition', 'true');
+    return form;
+  };
+
+  // Wake cloud server cleanly before streaming a multi-MB PDF (prevents cold-start socket resets)
+  await wakeBackendBeforeUpload(apiBase);
+
+  const attemptUpload = async (): Promise<{
     book?: LibraryBook;
     importResult?: CentralImportResult | null;
     error?: string;
-  }>((resolve, reject) => {
-    const xhr = new XMLHttpRequest();
-    xhr.open('POST', url);
-    xhr.timeout = 90000;
-    xhr.setRequestHeader('Accept', 'application/json');
-    if (params.authToken) {
-      xhr.setRequestHeader('Authorization', `Bearer ${params.authToken}`);
-    }
-
-    xhr.onload = () => {
-      try {
-        const parsed = JSON.parse(xhr.responseText || '{}') as {
-          book?: LibraryBook;
-          importResult?: CentralImportResult | null;
-          error?: string;
-        };
-        if (xhr.status >= 200 && xhr.status < 300 && parsed.book) {
-          resolve(parsed);
-        } else {
-          reject(new Error(parsed?.error || `PDF upload failed (HTTP ${xhr.status})`));
-        }
-      } catch {
-        reject(new Error(`Unexpected server response (HTTP ${xhr.status})`));
+  }> => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 120000);
+    try {
+      const headers: Record<string, string> = { Accept: 'application/json' };
+      if (params.authToken) {
+        headers.Authorization = `Bearer ${params.authToken}`;
       }
-    };
+      const res = await fetch(url, {
+        method: 'POST',
+        headers,
+        body: buildForm(),
+        signal: controller.signal,
+      });
 
-    xhr.onerror = () => {
-      reject(
-        new Error('Connection error while uploading PDF. Please check your internet and try again.'),
-      );
-    };
+      const rawText = await res.text();
+      let parsed: {
+        book?: LibraryBook;
+        importResult?: CentralImportResult | null;
+        error?: string;
+      } = {};
+      try {
+        parsed = JSON.parse(rawText || '{}');
+      } catch {
+        throw new Error(`Upload could not complete right now (HTTP ${res.status}). Please try again.`);
+      }
 
-    xhr.ontimeout = () => {
-      reject(new Error('Upload timed out. Please try again in a moment.'));
-    };
+      if (res.ok && parsed.book) {
+        return parsed;
+      }
+      throw new Error(parsed?.error || `PDF upload failed (HTTP ${res.status})`);
+    } catch (err: any) {
+      if (err?.name === 'AbortError') {
+        throw new Error('Upload timed out. Large PDFs can take a moment — please try again.');
+      }
+      throw err;
+    } finally {
+      clearTimeout(timer);
+    }
+  };
 
-    xhr.send(form);
-  });
+  let data: {
+    book?: LibraryBook;
+    importResult?: CentralImportResult | null;
+    error?: string;
+  };
+
+  try {
+    data = await attemptUpload();
+  } catch (firstErr: any) {
+    const msg = String(firstErr?.message || '');
+    const isNetworkDrop =
+      msg.includes('Network request failed') ||
+      msg.includes('Failed to fetch') ||
+      msg.includes('HTTP 502') ||
+      msg.includes('HTTP 503');
+    if (isNetworkDrop) {
+      await new Promise((r) => setTimeout(r, 1500));
+      data = await attemptUpload();
+    } else {
+      throw firstErr;
+    }
+  }
 
   if (!data.book) {
-    throw new Error('Server did not return extracted book data.');
+    throw new Error('Could not read chapters from this PDF. Please try another text-based PDF.');
   }
 
   bookDetailCache.set(data.book.id, data.book);

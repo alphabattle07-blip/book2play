@@ -762,29 +762,36 @@ export async function importBookIntoCentralLibrary(
 
         const created = mapCanonicalBookRow(insertedRows[0]);
 
-        for (const ch of sortedChapters) {
-          await sql`
-            INSERT INTO canonical_chapters (
-              canonical_book_id, chapter_id, chapter_order, title,
-              normalized_text_hash, word_count, preview, content_text,
-              access_scope, reuse_permitted, owner_user_id, updated_at
-            )
-            VALUES (
-              ${created.id},
-              ${ch.id},
-              ${ch.number},
-              ${ch.title},
-              ${ch.normalizedTextHash},
-              ${ch.wordCount},
-              ${ch.preview},
-              ${ch.content},
-              ${policy.accessScope},
-              ${policy.reusePermitted},
-              ${policy.ownerUserId},
-              NOW()
-            )
-            ON CONFLICT (canonical_book_id, chapter_id) DO NOTHING
-          `;
+        // Insert canonical chapters in parallel batches of 6 to avoid slow sequential DB round-trips on cloud deploys
+        const BATCH_SIZE = 6;
+        for (let i = 0; i < sortedChapters.length; i += BATCH_SIZE) {
+          const batch = sortedChapters.slice(i, i + BATCH_SIZE);
+          await Promise.all(
+            batch.map((ch) =>
+              sql`
+                INSERT INTO canonical_chapters (
+                  canonical_book_id, chapter_id, chapter_order, title,
+                  normalized_text_hash, word_count, preview, content_text,
+                  access_scope, reuse_permitted, owner_user_id, updated_at
+                )
+                VALUES (
+                  ${created.id},
+                  ${ch.id},
+                  ${ch.number},
+                  ${ch.title},
+                  ${ch.normalizedTextHash},
+                  ${ch.wordCount},
+                  ${ch.preview},
+                  ${ch.content},
+                  ${policy.accessScope},
+                  ${policy.reusePermitted},
+                  ${policy.ownerUserId},
+                  NOW()
+                )
+                ON CONFLICT (canonical_book_id, chapter_id) DO NOTHING
+              `,
+            ),
+          );
         }
 
         return created;

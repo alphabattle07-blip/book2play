@@ -2,12 +2,13 @@
 # Bundles Node.js 22 + Python 3 (Pillow, edge-tts, pypdf) + FFmpeg + DejaVu fonts + espeak-ng
 FROM node:22-bookworm-slim
 
-# Install system runtime dependencies for whiteboard rendering, audio/video muxing, PDF extraction, and TTS fallback
+# Install system runtime dependencies for whiteboard rendering, audio/video muxing, fast C++ PDF extraction, and TTS fallback
 RUN apt-get update && apt-get install -y --no-install-recommends \
     python3 \
     python3-venv \
     python3-pip \
     ffmpeg \
+    poppler-utils \
     fonts-dejavu-core \
     espeak-ng \
     ca-certificates \
