@@ -1098,6 +1098,18 @@ interface HeadingCandidate {
   isTocLike: boolean;
 }
 
+function isWrappedProseParagraphStart(lines: IndexedLine[], lineIndex: number): boolean {
+  const ln = lines[lineIndex];
+  if (!ln || ln.blankAfter) return false;
+  const next = lines[lineIndex + 1];
+  if (!next || !next.trimmed) return false;
+  // Next line starts with lowercase -> definitely a wrapped prose sentence!
+  if (/^[a-z,;:]/.test(next.trimmed)) return true;
+  // Three or more consecutive non-blank lines starting here -> body paragraph, not a 1-2 line heading!
+  if (!next.blankAfter && lines[lineIndex + 2]?.trimmed) return true;
+  return false;
+}
+
 function isDialogueOrProseSentence(line: string): boolean {
   const s = line.trim();
   if (!s) return true;
@@ -1107,6 +1119,20 @@ function isDialogueOrProseSentence(line: string): boolean {
   if (s.length > 105 || countWords(s) > 15) return true;
   // Ends with dialogue/clause punctuation
   if (/[,;?!]$/.test(s)) return true;
+  // Contains an internal sentence break (e.g. "clear away a confusion. We") — prose, not a heading!
+  const withoutPrefix = s.replace(/^(?:(?:CHAPTER|BOOK|PART|SECTION)\s+)?(?:[IVXLCDM]{1,7}|\d{1,3})\s*[.:—\-–]\s*/i, '');
+  if (/[.!?]\s+[A-Z]/.test(withoutPrefix.replace(/\b(?:Mr|Mrs|Ms|Dr|St|Prof|Jr|Sr)\./g, ''))) {
+    return true;
+  }
+  // Ends with a dangling grammatical word from a hard-wrapped prose line ("into", "of the", "which is", "we must still")
+  if (
+    countWords(s) >= 6 &&
+    /\b(?:the|a|an|of|to|in|into|for|with|from|by|at|on|that|which|is|are|was|were|be|been|and|or|but|still|always|prone|we|he|she|they|it)$/i.test(
+      s,
+    )
+  ) {
+    return true;
+  }
   // Ends with a period AND looks like a normal sentence (>= 6 words with lowercase words)
   if (/\.$/.test(s) && countWords(s) >= 6 && /[a-z]{3,}/.test(s) && !isExplicitChapterHeading(s)) {
     return true;
@@ -1332,7 +1358,12 @@ function detectRomanNumeralCandidates(
     const titled = ln.trimmed.match(/^([IVXLCDM]{1,6})\s*[.:—\-–]\s+([A-Z][^\n]{1,85})$/);
     if (titled) {
       const num = parseRomanNumeral(titled[1]);
-      if (num !== null && !isDialogueOrProseSentence(ln.trimmed) && !isBoilerplateTitle(titled[2], bookTitle, author)) {
+      if (
+        num !== null &&
+        !isWrappedProseParagraphStart(lines, i) &&
+        !isDialogueOrProseSentence(ln.trimmed) &&
+        !isBoilerplateTitle(titled[2], bookTitle, author)
+      ) {
         candidates.push({
           lineIndex: i,
           endLineIndex: i,
@@ -1399,6 +1430,7 @@ function detectNumberedCandidates(
       if (
         num >= 1 &&
         num <= 200 &&
+        !isWrappedProseParagraphStart(lines, i) &&
         !isDialogueOrProseSentence(ln.trimmed) &&
         !isBoilerplateTitle(titled[2], bookTitle, author)
       ) {

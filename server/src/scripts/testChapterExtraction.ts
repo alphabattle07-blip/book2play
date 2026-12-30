@@ -7,7 +7,7 @@ import { promisify } from 'node:util';
 import { env, WORKER_DIR } from '../config/env.js';
 import { ensureAuthSchema, getSql, isDatabaseConfigured } from '../db/neon.js';
 import { extractBookChaptersIntelligently } from '../services/chapterExtractionService.js';
-import { getPublicBookDetail } from '../services/publicLibraryService.js';
+import { getPublicBookDetail, PublicBookChapter } from '../services/publicLibraryService.js';
 
 const execFileAsync = promisify(execFile);
 
@@ -230,7 +230,26 @@ async function testNoArbitraryWordCountSlicing(): Promise<void> {
 
   assert.equal(resDivided.chapters.length, 3);
   assert.equal(resDivided.primaryDetectionMethod, 'fallback_thematic');
-  console.log('  [PASS] Test 5: Principled fallback (zero arbitrary 900-word chopping; respects authorial * * * dividers)');
+
+  // Numbered prose paragraphs (like Jowett's Plato commentary: "1. The doctrine... \nthe mind...")
+  // must NEVER be mistaken for chapter headings!
+  const numberedProse = [
+    `1. The doctrine of the immortality of the soul has sunk deep into\nthe mind of humanity across centuries. ${repeatProse('First numbered argument', 10)}`,
+    `2. In former ages there was a customary rather than a reasoned belief\nabout the nature of virtue. ${repeatProse('Second numbered argument', 10)}`,
+    `3. At the outset of the discussion we may clear away a confusion. We\nmust examine every premise carefully. ${repeatProse('Third numbered argument', 10)}`,
+  ].join('\n\n');
+
+  const resNumberedProse = await extractBookChaptersIntelligently({
+    bookTitle: 'Philosophical Commentary',
+    rawText: numberedProse,
+    allowAiBoundaryDetection: false,
+  });
+  assert.equal(
+    resNumberedProse.chapters.length,
+    1,
+    `Numbered wrapped prose paragraphs must NOT be treated as chapters (got ${resNumberedProse.chapters.length})`,
+  );
+  console.log('  [PASS] Test 5: Principled fallback + numbered-paragraph guard (zero arbitrary word-count chopping)');
 }
 
 async function testEpubExtractorEndToEnd(): Promise<void> {
@@ -390,7 +409,7 @@ async function testLiveProjectGutenbergBooks(): Promise<void> {
 
     // Validate required stored fields on every chapter
     for (let i = 0; i < detail.chapters.length; i++) {
-      const ch = detail.chapters[i];
+      const ch: PublicBookChapter = detail.chapters[i];
       assert.ok(ch.id, 'Missing chapter id');
       assert.equal(ch.number, i + 1, 'Chapter numbers must be sequential 1..N');
       assert.ok(ch.title && ch.title.length > 0, 'Missing chapter title');

@@ -10,7 +10,7 @@ import {
 import { normalizeTextKey } from './centralLibraryService.js';
 
 const execFileAsync = promisify(execFile);
-const EXTRACTION_VERSION = 'v2.1-intelligent';
+const EXTRACTION_VERSION = 'v2.2-intelligent';
 
 async function downloadRemoteDocument(url: string, accept = 'text/html,text/plain,*/*'): Promise<string> {
   try {
@@ -655,7 +655,7 @@ async function persistGutenbergBookChapters(
     // Replace chapters cleanly if upgrading an earlier extraction version
     await sql`DELETE FROM canonical_chapters WHERE canonical_book_id = ${canonicalId}`;
 
-    const BATCH_SIZE = 6;
+    const BATCH_SIZE = 20;
     for (let i = 0; i < detail.chapters.length; i += BATCH_SIZE) {
       const batch = detail.chapters.slice(i, i + BATCH_SIZE);
       await Promise.all(
