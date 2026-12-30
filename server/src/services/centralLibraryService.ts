@@ -37,6 +37,36 @@ export type ChapterDetectionMethod =
   | 'fallback_thematic'
   | 'fallback_single_work';
 
+export type SectionContentClass =
+  | 'main_chapter'
+  | 'supplementary'
+  | 'non_essential_publication';
+
+export type SectionKind =
+  | 'chapter'
+  | 'numbered_chapter'
+  | 'descriptive_chapter'
+  | 'part_as_chapter'
+  | 'complete_work'
+  | 'preface'
+  | 'foreword'
+  | 'introduction'
+  | 'authors_note'
+  | 'preliminary_guide'
+  | 'prologue'
+  | 'epilogue'
+  | 'afterword'
+  | 'appendix'
+  | 'supplementary_other'
+  | 'copyright'
+  | 'publisher_info'
+  | 'gutenberg_license'
+  | 'table_of_contents'
+  | 'front_matter_meta'
+  | 'back_matter_meta';
+
+export type ClassificationConfidence = 'high' | 'medium' | 'low';
+
 export interface ImportChapterInput {
   id: string;
   number: number;
@@ -45,6 +75,11 @@ export interface ImportChapterInput {
   wordCount?: number;
   preview?: string;
   detectionMethod?: ChapterDetectionMethod;
+  contentClass?: SectionContentClass;
+  sectionKind?: SectionKind;
+  parentPartTitle?: string | null;
+  classificationConfidence?: ClassificationConfidence;
+  classificationReason?: string;
 }
 
 export interface ImportBookToCentralLibraryInput {
@@ -63,6 +98,7 @@ export interface ImportBookToCentralLibraryInput {
   privateFileKey?: string | null;
   pageCount?: number;
   chapters: ImportChapterInput[];
+  supplementarySections?: ImportChapterInput[];
   preferredBookId?: string;
   configVersionOverride?: string;
   forceSeparateEdition?: boolean;
@@ -78,6 +114,11 @@ export interface CanonicalChapterRecord {
   preview: string;
   content: string;
   detectionMethod: ChapterDetectionMethod;
+  contentClass: SectionContentClass;
+  sectionKind: SectionKind;
+  parentPartTitle: string | null;
+  classificationConfidence: ClassificationConfidence;
+  classificationReason: string;
   accessScope: AccessScope;
   reusePermitted: boolean;
   ownerUserId: string | null;
@@ -138,6 +179,7 @@ export interface BookReuseAvailabilityReport {
 export interface ImportBookResult {
   canonicalBook: CanonicalBookRecord;
   chapters: CanonicalChapterRecord[];
+  supplementarySections: CanonicalChapterRecord[];
   matchStatus: ImportMatchStatus;
   matchConfidence: 'exact' | 'partial' | 'separate_edition' | 'private' | 'new';
   matchMessage: string;
@@ -285,6 +327,13 @@ function mapCanonicalChapterRow(row: any): CanonicalChapterRecord {
     preview: String(row.preview || ''),
     content: String(row.content_text || ''),
     detectionMethod: (row.detection_method || 'heading_pattern') as ChapterDetectionMethod,
+    contentClass: (row.content_class === 'supplementary'
+      ? 'supplementary'
+      : 'main_chapter') as SectionContentClass,
+    sectionKind: (row.section_kind || 'chapter') as SectionKind,
+    parentPartTitle: row.parent_part_title ? String(row.parent_part_title) : null,
+    classificationConfidence: (row.classification_confidence || 'high') as ClassificationConfidence,
+    classificationReason: String(row.classification_reason || ''),
     accessScope: (row.access_scope === 'SHARED_REUSABLE'
       ? 'SHARED_REUSABLE'
       : 'PRIVATE_OWNER_ONLY') as AccessScope,
@@ -296,7 +345,11 @@ function mapCanonicalChapterRow(row: any): CanonicalChapterRecord {
 export async function getCanonicalBookById(
   canonicalBookId: string,
   requestingUserId?: string | null,
-): Promise<{ book: CanonicalBookRecord; chapters: CanonicalChapterRecord[] } | null> {
+): Promise<{
+  book: CanonicalBookRecord;
+  chapters: CanonicalChapterRecord[];
+  supplementarySections: CanonicalChapterRecord[];
+} | null> {
   if (!isDatabaseConfigured()) return null;
   await ensureAuthSchema();
   const sql = getSql();
@@ -317,9 +370,11 @@ export async function getCanonicalBookById(
     ORDER BY chapter_order ASC
   `) as any[];
 
+  const mapped = chRows.map(mapCanonicalChapterRow);
   return {
     book,
-    chapters: chRows.map(mapCanonicalChapterRow),
+    chapters: mapped.filter((c) => c.contentClass !== 'supplementary'),
+    supplementarySections: mapped.filter((c) => c.contentClass === 'supplementary'),
   };
 }
 
@@ -567,6 +622,33 @@ export async function importBookIntoCentralLibrary(
         wordCount: ch.wordCount || words,
         preview: ch.preview || `${content.slice(0, 165).replace(/\n/g, ' ')}...`,
         detectionMethod: ch.detectionMethod || 'heading_pattern',
+        contentClass: 'main_chapter' as SectionContentClass,
+        sectionKind: (ch.sectionKind || 'chapter') as SectionKind,
+        parentPartTitle: ch.parentPartTitle || null,
+        classificationConfidence: (ch.classificationConfidence || 'high') as ClassificationConfidence,
+        classificationReason: ch.classificationReason || '',
+        normalizedTextHash: computeNormalizedChapterTextHash(content),
+      };
+    });
+
+  const sortedSupplementary = [...(input.supplementarySections || [])]
+    .sort((a, b) => a.number - b.number)
+    .map((ch, idx) => {
+      const content = ch.content.trim();
+      const words = content.split(/\s+/).filter(Boolean).length;
+      return {
+        id: ch.id || `supp-${idx + 1}`,
+        number: ch.number || idx + 1,
+        title: ch.title.trim() || `Section ${idx + 1}`,
+        content,
+        wordCount: ch.wordCount || words,
+        preview: ch.preview || `${content.slice(0, 165).replace(/\n/g, ' ')}...`,
+        detectionMethod: ch.detectionMethod || 'heading_pattern',
+        contentClass: 'supplementary' as SectionContentClass,
+        sectionKind: (ch.sectionKind || 'supplementary_other') as SectionKind,
+        parentPartTitle: ch.parentPartTitle || null,
+        classificationConfidence: (ch.classificationConfidence || 'high') as ClassificationConfidence,
+        classificationReason: ch.classificationReason || '',
         normalizedTextHash: computeNormalizedChapterTextHash(content),
       };
     });
@@ -623,6 +705,7 @@ export async function importBookIntoCentralLibrary(
       const candChapters = (await sql`
         SELECT normalized_text_hash FROM canonical_chapters
         WHERE canonical_book_id = ${candidate.id}
+          AND content_class = 'main_chapter'
         ORDER BY chapter_order ASC
       `) as Array<{ normalized_text_hash: string }>;
 
@@ -776,17 +859,20 @@ export async function importBookIntoCentralLibrary(
 
         const created = mapCanonicalBookRow(insertedRows[0]);
 
-        // Insert canonical chapters in parallel batches of 6 to avoid slow sequential DB round-trips on cloud deploys
-        const BATCH_SIZE = 6;
-        for (let i = 0; i < sortedChapters.length; i += BATCH_SIZE) {
-          const batch = sortedChapters.slice(i, i + BATCH_SIZE);
+        // Insert main chapters + optional supplementary sections in parallel batches
+        const allSectionsToStore = [...sortedChapters, ...sortedSupplementary];
+        const BATCH_SIZE = 12;
+        for (let i = 0; i < allSectionsToStore.length; i += BATCH_SIZE) {
+          const batch = allSectionsToStore.slice(i, i + BATCH_SIZE);
           await Promise.all(
             batch.map((ch) =>
               sql`
                 INSERT INTO canonical_chapters (
                   canonical_book_id, chapter_id, chapter_order, title,
                   normalized_text_hash, word_count, preview, content_text,
-                  detection_method, access_scope, reuse_permitted, owner_user_id, updated_at
+                  detection_method, content_class, section_kind, parent_part_title,
+                  classification_confidence, classification_reason,
+                  access_scope, reuse_permitted, owner_user_id, updated_at
                 )
                 VALUES (
                   ${created.id},
@@ -798,6 +884,11 @@ export async function importBookIntoCentralLibrary(
                   ${ch.preview},
                   ${ch.content},
                   ${ch.detectionMethod},
+                  ${ch.contentClass},
+                  ${ch.sectionKind},
+                  ${ch.parentPartTitle},
+                  ${ch.classificationConfidence},
+                  ${ch.classificationReason},
                   ${policy.accessScope},
                   ${policy.reusePermitted},
                   ${policy.ownerUserId},
@@ -805,6 +896,11 @@ export async function importBookIntoCentralLibrary(
                 )
                 ON CONFLICT (canonical_book_id, chapter_id) DO UPDATE SET
                   detection_method = EXCLUDED.detection_method,
+                  content_class = EXCLUDED.content_class,
+                  section_kind = EXCLUDED.section_kind,
+                  parent_part_title = EXCLUDED.parent_part_title,
+                  classification_confidence = EXCLUDED.classification_confidence,
+                  classification_reason = EXCLUDED.classification_reason,
                   updated_at = NOW()
               `,
             ),
@@ -823,13 +919,15 @@ export async function importBookIntoCentralLibrary(
     }
   }
 
-  // Load canonical chapters
+  // Load canonical main chapters + supplementary sections separately
   const chRows = (await sql`
     SELECT * FROM canonical_chapters
     WHERE canonical_book_id = ${canonicalBook.id}
     ORDER BY chapter_order ASC
   `) as any[];
-  const canonicalChapters = chRows.map(mapCanonicalChapterRow);
+  const allLoadedChapters = chRows.map(mapCanonicalChapterRow);
+  const canonicalChapters = allLoadedChapters.filter((c) => c.contentClass !== 'supplementary');
+  const supplementarySections = allLoadedChapters.filter((c) => c.contentClass === 'supplementary');
 
   // STEP 3: Inspect real reusable asset availability in Phase 1 registry + persistent storage
   const availability = await inspectCanonicalBookAvailability({
@@ -897,6 +995,7 @@ export async function importBookIntoCentralLibrary(
   return {
     canonicalBook,
     chapters: canonicalChapters,
+    supplementarySections,
     matchStatus,
     matchConfidence,
     matchMessage,

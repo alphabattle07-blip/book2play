@@ -6,9 +6,12 @@ import { promisify } from 'node:util';
 import { env, WORKER_DIR } from '../config/env.js';
 import {
   ChapterDetectionMethod,
+  ClassificationConfidence,
   extractBookChaptersIntelligently,
   PdfOutlineEntry,
   PreStructuredSection,
+  SectionContentClass,
+  SectionKind,
 } from './chapterExtractionService.js';
 
 const execFileAsync = promisify(execFile);
@@ -23,6 +26,11 @@ export interface UploadedBookChapter {
   preview: string;
   content: string;
   detectionMethod?: ChapterDetectionMethod;
+  contentClass?: SectionContentClass;
+  sectionKind?: SectionKind;
+  parentPartTitle?: string | null;
+  classificationConfidence?: ClassificationConfidence;
+  classificationReason?: string;
 }
 
 export interface UploadedBookRecord {
@@ -41,6 +49,7 @@ export interface UploadedBookRecord {
   fileName: string;
   uploadedAt: string;
   chapters: UploadedBookChapter[];
+  supplementarySections?: UploadedBookChapter[];
 }
 
 const COVER_PALETTES = [
@@ -194,14 +203,18 @@ export async function ingestUploadedPdf(params: {
       : (extracted.chapters || []).map((c) => ({
           ...c,
           detectionMethod: c.detectionMethod || 'heading_pattern',
+          contentClass: 'main_chapter',
+          sectionKind: 'chapter',
         }));
+
+  const supplementarySections: UploadedBookChapter[] = intelligentResult.supplementarySections || [];
 
   if (!finalChapters.length) {
     throw new Error('Could not extract readable chapters from this book file.');
   }
 
   console.log(
-    `[uploadedBooks] Extracted "${finalTitle}" (${ext}): ${finalChapters.length} chapters via ${intelligentResult.primaryDetectionMethod} (confidence=${intelligentResult.confidence})`,
+    `[uploadedBooks] Extracted "${finalTitle}" (${ext}): ${finalChapters.length} main chapters, ${supplementarySections.length} supplementary, ${intelligentResult.excludedPublicationSections.length} excluded via ${intelligentResult.primaryDetectionMethod} (confidence=${intelligentResult.confidence})`,
   );
 
   const books = await readStore();
@@ -226,6 +239,7 @@ export async function ingestUploadedPdf(params: {
     fileName: params.originalFileName,
     uploadedAt: new Date().toISOString(),
     chapters: finalChapters,
+    supplementarySections,
   };
 
   books.unshift(record);

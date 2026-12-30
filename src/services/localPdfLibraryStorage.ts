@@ -5,7 +5,7 @@ const INDEX_KEY = '@book2play/local_uploaded_books_index_v1';
 const DETAIL_PREFIX = '@book2play/local_uploaded_book_detail_v1:';
 
 function toSummary(book: LibraryBook): LibraryBook {
-  const { chapters, ...rest } = book;
+  const { chapters, supplementarySections: _supplementary, ...rest } = book;
   return {
     ...rest,
     chapterCount: book.chapterCount ?? chapters?.length ?? 0,

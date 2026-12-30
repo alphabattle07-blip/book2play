@@ -312,6 +312,11 @@ export async function ensureAuthSchema(): Promise<void> {
         preview TEXT NOT NULL DEFAULT '',
         content_text TEXT NOT NULL,
         detection_method TEXT NOT NULL DEFAULT 'heading_pattern',
+        content_class TEXT NOT NULL DEFAULT 'main_chapter',
+        section_kind TEXT NOT NULL DEFAULT 'chapter',
+        parent_part_title TEXT,
+        classification_confidence TEXT NOT NULL DEFAULT 'high',
+        classification_reason TEXT NOT NULL DEFAULT '',
         access_scope TEXT NOT NULL DEFAULT 'PRIVATE_OWNER_ONLY',
         reuse_permitted BOOLEAN NOT NULL DEFAULT FALSE,
         owner_user_id TEXT,
@@ -324,6 +329,26 @@ export async function ensureAuthSchema(): Promise<void> {
     await sql`
       ALTER TABLE canonical_chapters
       ADD COLUMN IF NOT EXISTS detection_method TEXT NOT NULL DEFAULT 'heading_pattern'
+    `;
+    await sql`
+      ALTER TABLE canonical_chapters
+      ADD COLUMN IF NOT EXISTS content_class TEXT NOT NULL DEFAULT 'main_chapter'
+    `;
+    await sql`
+      ALTER TABLE canonical_chapters
+      ADD COLUMN IF NOT EXISTS section_kind TEXT NOT NULL DEFAULT 'chapter'
+    `;
+    await sql`
+      ALTER TABLE canonical_chapters
+      ADD COLUMN IF NOT EXISTS parent_part_title TEXT
+    `;
+    await sql`
+      ALTER TABLE canonical_chapters
+      ADD COLUMN IF NOT EXISTS classification_confidence TEXT NOT NULL DEFAULT 'high'
+    `;
+    await sql`
+      ALTER TABLE canonical_chapters
+      ADD COLUMN IF NOT EXISTS classification_reason TEXT NOT NULL DEFAULT ''
     `;
 
     await sql`

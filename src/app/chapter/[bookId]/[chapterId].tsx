@@ -265,7 +265,10 @@ export default function ChapterPlayScreen() {
       if (detail) {
         setBook(detail);
         const foundChapter =
-          detail.chapters?.find((c) => c.id === chapterId) || detail.chapters?.[0] || null;
+          detail.chapters?.find((c) => c.id === chapterId) ||
+          detail.supplementarySections?.find((c) => c.id === chapterId) ||
+          detail.chapters?.[0] ||
+          null;
         setChapter(foundChapter);
       }
       setLoadingBook(false);

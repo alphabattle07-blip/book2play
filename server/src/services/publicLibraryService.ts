@@ -4,13 +4,16 @@ import { ensureAuthSchema, getSql, isDatabaseConfigured } from '../db/neon.js';
 import { computeNormalizedChapterTextHash, sha256Hex } from './assetRegistryService.js';
 import {
   ChapterDetectionMethod,
+  ClassificationConfidence,
   extractBookChaptersIntelligently,
   extractPlainTextChaptersSync,
+  SectionContentClass,
+  SectionKind,
 } from './chapterExtractionService.js';
 import { normalizeTextKey } from './centralLibraryService.js';
 
 const execFileAsync = promisify(execFile);
-const EXTRACTION_VERSION = 'v2.2-intelligent';
+const EXTRACTION_VERSION = 'v3-classified';
 
 async function downloadRemoteDocument(url: string, accept = 'text/html,text/plain,*/*'): Promise<string> {
   try {
@@ -50,6 +53,11 @@ export interface PublicBookChapter {
   preview: string;
   content: string;
   detectionMethod?: ChapterDetectionMethod;
+  contentClass?: SectionContentClass;
+  sectionKind?: SectionKind;
+  parentPartTitle?: string | null;
+  classificationConfidence?: ClassificationConfidence;
+  classificationReason?: string;
 }
 
 export interface PublicBookSummary {
@@ -73,6 +81,7 @@ export interface PublicBookSummary {
 
 export interface PublicBookDetail extends PublicBookSummary {
   chapters: PublicBookChapter[];
+  supplementarySections?: PublicBookChapter[];
 }
 
 interface GutendexAuthor {
@@ -538,7 +547,7 @@ async function loadPersistedGutenbergBook(
     const row = rows[0];
     const meta = (row.metadata_json || {}) as Record<string, any>;
     const palette = paletteForId(gutenbergId);
-    const chapters: PublicBookChapter[] = chRows.map((c) => ({
+    const mapRow = (c: any): PublicBookChapter => ({
       id: String(c.chapter_id),
       number: Number(c.chapter_order),
       title: String(c.title),
@@ -548,7 +557,17 @@ async function loadPersistedGutenbergBook(
       preview: String(c.preview || ''),
       content: String(c.content_text || ''),
       detectionMethod: (c.detection_method || 'heading_pattern') as ChapterDetectionMethod,
-    }));
+      contentClass: (c.content_class === 'supplementary'
+        ? 'supplementary'
+        : 'main_chapter') as SectionContentClass,
+      sectionKind: (c.section_kind || 'chapter') as SectionKind,
+      parentPartTitle: c.parent_part_title ? String(c.parent_part_title) : null,
+      classificationConfidence: (c.classification_confidence || 'high') as ClassificationConfidence,
+      classificationReason: String(c.classification_reason || ''),
+    });
+    const allMapped = chRows.map(mapRow);
+    const chapters = allMapped.filter((c) => c.contentClass !== 'supplementary');
+    const supplementarySections = allMapped.filter((c) => c.contentClass === 'supplementary');
 
     return {
       id: requestedBookId,
@@ -569,6 +588,7 @@ async function loadPersistedGutenbergBook(
       hasFullText: true,
       chapterCount: chapters.length,
       chapters,
+      supplementarySections,
     };
   } catch (err: any) {
     console.warn(`[publicLibrary] Failed reading persisted Gutenberg book ${canonicalId}: ${err?.message || err}`);
@@ -655,27 +675,47 @@ async function persistGutenbergBookChapters(
     // Replace chapters cleanly if upgrading an earlier extraction version
     await sql`DELETE FROM canonical_chapters WHERE canonical_book_id = ${canonicalId}`;
 
+    const allSectionsToPersist: Array<{ ch: PublicBookChapter; hash: string; cls: SectionContentClass }> = [
+      ...detail.chapters.map((ch, idx) => ({
+        ch,
+        hash: chapterHashes[idx],
+        cls: 'main_chapter' as SectionContentClass,
+      })),
+      ...(detail.supplementarySections || []).map((ch) => ({
+        ch,
+        hash: computeNormalizedChapterTextHash(ch.content),
+        cls: 'supplementary' as SectionContentClass,
+      })),
+    ];
+
     const BATCH_SIZE = 20;
-    for (let i = 0; i < detail.chapters.length; i += BATCH_SIZE) {
-      const batch = detail.chapters.slice(i, i + BATCH_SIZE);
+    for (let i = 0; i < allSectionsToPersist.length; i += BATCH_SIZE) {
+      const batch = allSectionsToPersist.slice(i, i + BATCH_SIZE);
       await Promise.all(
-        batch.map((ch, bIdx) =>
+        batch.map(({ ch, hash, cls }) =>
           sql`
             INSERT INTO canonical_chapters (
               canonical_book_id, chapter_id, chapter_order, title,
               normalized_text_hash, word_count, preview, content_text,
-              detection_method, access_scope, reuse_permitted, owner_user_id, updated_at
+              detection_method, content_class, section_kind, parent_part_title,
+              classification_confidence, classification_reason,
+              access_scope, reuse_permitted, owner_user_id, updated_at
             )
             VALUES (
               ${canonicalId},
               ${ch.id},
               ${ch.number},
               ${ch.title},
-              ${chapterHashes[i + bIdx]},
+              ${hash},
               ${ch.wordCount},
               ${ch.preview},
               ${ch.content},
               ${ch.detectionMethod || primaryDetectionMethod},
+              ${cls},
+              ${ch.sectionKind || (cls === 'supplementary' ? 'supplementary_other' : 'chapter')},
+              ${ch.parentPartTitle || null},
+              ${ch.classificationConfidence || 'high'},
+              ${ch.classificationReason || ''},
               'SHARED_REUSABLE',
               TRUE,
               NULL,
@@ -689,6 +729,11 @@ async function persistGutenbergBookChapters(
               preview = EXCLUDED.preview,
               content_text = EXCLUDED.content_text,
               detection_method = EXCLUDED.detection_method,
+              content_class = EXCLUDED.content_class,
+              section_kind = EXCLUDED.section_kind,
+              parent_part_title = EXCLUDED.parent_part_title,
+              classification_confidence = EXCLUDED.classification_confidence,
+              classification_reason = EXCLUDED.classification_reason,
               updated_at = NOW()
           `,
         ),
@@ -846,7 +891,7 @@ export async function getPublicBookDetail(bookId: string): Promise<PublicBookDet
   }
 
   console.log(
-    `[publicLibrary] Extracted "${fallbackSummary.title}" (#${gutenbergId}): ${extraction.chapters.length} chapters via ${extraction.primaryDetectionMethod} (confidence=${extraction.confidence}, words=${extraction.inspection.totalWords})`,
+    `[publicLibrary] Extracted "${fallbackSummary.title}" (#${gutenbergId}): ${extraction.chapters.length} main chapters, ${extraction.supplementarySections.length} supplementary, ${extraction.excludedPublicationSections.length} excluded via ${extraction.primaryDetectionMethod} (confidence=${extraction.confidence}, words=${extraction.inspection.totalWords})`,
   );
 
   const detail: PublicBookDetail = {
@@ -854,6 +899,7 @@ export async function getPublicBookDetail(bookId: string): Promise<PublicBookDet
     id: bookId,
     chapterCount: extraction.chapters.length,
     chapters: extraction.chapters,
+    supplementarySections: extraction.supplementarySections,
   };
 
   gutenbergBookCache.set(bookId, detail);

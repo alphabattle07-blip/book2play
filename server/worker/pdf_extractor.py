@@ -42,21 +42,20 @@ def clean_text(raw: str) -> str:
     return "\n\n".join(paragraphs)
 
 
-def flatten_outline(reader: PdfReader, outline, depth: int = 0) -> List[Tuple[str, int]]:
-    entries: List[Tuple[str, int]] = []
-    if not outline or depth > 1:
+def flatten_outline(reader: PdfReader, outline, depth: int = 0) -> List[Tuple[str, int, int]]:
+    """Preserves full hierarchical PDF bookmarks (Parts -> Subparts -> Chapters) up to depth 3."""
+    entries: List[Tuple[str, int, int]] = []
+    if not outline or depth > 3:
         return entries
     for item in outline:
         if isinstance(item, list):
-            # Only descend if top level had few entries
-            if len(entries) < 3:
-                entries.extend(flatten_outline(reader, item, depth + 1))
+            entries.extend(flatten_outline(reader, item, depth + 1))
         else:
             try:
                 title = str(getattr(item, "title", "") or "").strip()
                 page_idx = reader.get_destination_page_number(item)
                 if title and isinstance(page_idx, int) and page_idx >= 0:
-                    entries.append((title, page_idx))
+                    entries.append((title, page_idx, depth))
             except Exception:
                 continue
     return entries
@@ -142,10 +141,10 @@ def extract_chapters_from_outline(reader: PdfReader, page_texts: List[str], max_
     if len(entries) < 2:
         return []
 
-    # Sort by page index and deduplicate identical pages
-    entries.sort(key=lambda e: e[1])
+    # Sort by page index and deduplicate identical pages (prefer deeper child chapter over parent part on same page)
+    entries.sort(key=lambda e: (e[1], -e[2]))
     deduped: List[Tuple[str, int]] = []
-    for title, p_idx in entries:
+    for title, p_idx, _d in entries:
         if not deduped or p_idx > deduped[-1][1]:
             deduped.append((title, p_idx))
 
@@ -304,7 +303,7 @@ def extract_outline_metadata_only(pdf_path: Path) -> List[Dict]:
             except Exception:
                 return []
         entries = flatten_outline(reader, getattr(reader, "outline", None))
-        return [{"title": t, "pageIndex": int(p)} for t, p in entries]
+        return [{"title": t, "pageIndex": int(p), "depth": int(d)} for t, p, d in entries]
     except Exception:
         return []
 
@@ -416,7 +415,7 @@ def extract_pdf(pdf_path: Path) -> Dict:
         )
 
     outline_entries = flatten_outline(reader, getattr(reader, "outline", None))
-    outline = [{"title": t, "pageIndex": int(p)} for t, p in outline_entries]
+    outline = [{"title": t, "pageIndex": int(p), "depth": int(d)} for t, p, d in outline_entries]
 
     chapters = extract_chapters_from_outline(reader, page_texts)
     if not chapters:

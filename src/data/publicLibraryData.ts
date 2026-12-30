@@ -8,6 +8,36 @@ export type ChapterDetectionMethod =
   | 'fallback_thematic'
   | 'fallback_single_work';
 
+export type SectionContentClass =
+  | 'main_chapter'
+  | 'supplementary'
+  | 'non_essential_publication';
+
+export type SectionKind =
+  | 'chapter'
+  | 'numbered_chapter'
+  | 'descriptive_chapter'
+  | 'part_as_chapter'
+  | 'complete_work'
+  | 'preface'
+  | 'foreword'
+  | 'introduction'
+  | 'authors_note'
+  | 'preliminary_guide'
+  | 'prologue'
+  | 'epilogue'
+  | 'afterword'
+  | 'appendix'
+  | 'supplementary_other'
+  | 'copyright'
+  | 'publisher_info'
+  | 'gutenberg_license'
+  | 'table_of_contents'
+  | 'front_matter_meta'
+  | 'back_matter_meta';
+
+export type ClassificationConfidence = 'high' | 'medium' | 'low';
+
 export interface BookChapter {
   id: string;
   number: number;
@@ -18,6 +48,11 @@ export interface BookChapter {
   preview: string;
   content: string;
   detectionMethod?: ChapterDetectionMethod;
+  contentClass?: SectionContentClass;
+  sectionKind?: SectionKind;
+  parentPartTitle?: string | null;
+  classificationConfidence?: ClassificationConfidence;
+  classificationReason?: string;
 }
 
 export interface LibraryBook {
@@ -41,6 +76,7 @@ export interface LibraryBook {
   chapterCount?: number;
   isFeatured?: boolean;
   chapters?: BookChapter[];
+  supplementarySections?: BookChapter[];
 }
 
 export const LIBRARY_CATEGORIES = [

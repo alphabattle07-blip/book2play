@@ -7,7 +7,9 @@ import { isDatabaseConfigured } from '../db/neon.js';
 import { AuthenticatedRequest, optionalAuth } from '../middleware/authMiddleware.js';
 import {
   BookSourceType,
+  CanonicalChapterRecord,
   getCanonicalBookById,
+  ImportBookResult,
   importBookIntoCentralLibrary,
   listAccessibleCanonicalBooks,
 } from '../services/centralLibraryService.js';
@@ -139,7 +141,7 @@ bookRouter.post('/upload', optionalAuth, (req: AuthenticatedRequest, res) => {
 
       // Route every imported PDF through the Phase 2 Central Library matcher & rights engine!
       // Honors explicit USER_PRIVATE strictly; defaults to LICENSED_CANONICAL when shared reuse is requested.
-      let importResult = null;
+      let importResult: ImportBookResult | null = null;
       if (isDatabaseConfigured()) {
         const rawRights =
           typeof req.body?.sourceType === 'string' ? req.body.sourceType : 'LICENSED_CANONICAL';
@@ -163,6 +165,7 @@ bookRouter.post('/upload', optionalAuth, (req: AuthenticatedRequest, res) => {
           privateFileKey: sourceType === 'USER_PRIVATE' ? `private-pdf/${book.id}.pdf` : null,
           pageCount: book.pageCount,
           chapters: book.chapters,
+          supplementarySections: book.supplementarySections || [],
           preferredBookId: sourceType === 'USER_PRIVATE' ? book.id : undefined,
           forceSeparateEdition: req.body?.forceSeparateEdition === 'true',
         });
@@ -180,23 +183,31 @@ bookRouter.post('/upload', optionalAuth, (req: AuthenticatedRequest, res) => {
           importResult.canonicalBook.ownerUserId === requestingUserId;
 
         if (canUseCanonicalId) {
+          const mapApiChapter = (c: CanonicalChapterRecord) => ({
+            id: c.chapterId,
+            number: c.chapterOrder,
+            title: c.title,
+            wordCount: c.wordCount,
+            estimatedReadMinutes: Math.max(1, Math.round(c.wordCount / 220)),
+            estimatedPlayMinutes: 1,
+            preview: c.preview,
+            content: c.content,
+            detectionMethod: c.detectionMethod,
+            contentClass: c.contentClass,
+            sectionKind: c.sectionKind,
+            parentPartTitle: c.parentPartTitle,
+            classificationConfidence: c.classificationConfidence,
+            classificationReason: c.classificationReason,
+          });
           return res.status(importResult.reusedExistingCanonicalBook ? 200 : 201).json({
             book: {
               ...book,
               id: canonicalId,
               title: importResult.canonicalBook.title,
               author: importResult.canonicalBook.author,
-              chapters: importResult.chapters.map((c) => ({
-                id: c.chapterId,
-                number: c.chapterOrder,
-                title: c.title,
-                wordCount: c.wordCount,
-                estimatedReadMinutes: Math.max(1, Math.round(c.wordCount / 220)),
-                estimatedPlayMinutes: 1,
-                preview: c.preview,
-                content: c.content,
-                detectionMethod: c.detectionMethod,
-              })),
+              chapterCount: importResult.chapters.length,
+              chapters: importResult.chapters.map(mapApiChapter),
+              supplementarySections: importResult.supplementarySections.map(mapApiChapter),
             },
             importResult,
           });
@@ -258,6 +269,27 @@ bookRouter.get('/:bookId', optionalAuth, async (req: AuthenticatedRequest, res) 
             preview: c.preview,
             content: c.content,
             detectionMethod: c.detectionMethod,
+            contentClass: c.contentClass,
+            sectionKind: c.sectionKind,
+            parentPartTitle: c.parentPartTitle,
+            classificationConfidence: c.classificationConfidence,
+            classificationReason: c.classificationReason,
+          })),
+          supplementarySections: canonical.supplementarySections.map((c) => ({
+            id: c.chapterId,
+            number: c.chapterOrder,
+            title: c.title,
+            wordCount: c.wordCount,
+            estimatedReadMinutes: Math.max(1, Math.round(c.wordCount / 220)),
+            estimatedPlayMinutes: 1,
+            preview: c.preview,
+            content: c.content,
+            detectionMethod: c.detectionMethod,
+            contentClass: c.contentClass,
+            sectionKind: c.sectionKind,
+            parentPartTitle: c.parentPartTitle,
+            classificationConfidence: c.classificationConfidence,
+            classificationReason: c.classificationReason,
           })),
         },
       });

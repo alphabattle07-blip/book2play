@@ -40,6 +40,7 @@ export default function BookDetailScreen() {
   const [assetStatus, setAssetStatus] = useState<BookAssetStatusResponse | null>(null);
   const [existingQuiz, setExistingQuiz] = useState<ExistingQuizResponse | null>(null);
   const [loading, setLoading] = useState(true);
+  const [showSupplementary, setShowSupplementary] = useState(false);
   const [customTitle, setCustomTitle] = useState('Chapter 1 Notes');
   const [customNotes, setCustomNotes] = useState('');
 
@@ -95,6 +96,7 @@ export default function BookDetailScreen() {
 
   const isSaved = savedBookIds.includes(book.id);
   const chapters = book.chapters || [];
+  const supplementarySections = book.supplementarySections || [];
 
   const handleAnimateCustomNotes = () => {
     if (customNotes.trim().length < 30) return;
@@ -314,67 +316,136 @@ export default function BookDetailScreen() {
             </View>
 
             <View style={styles.chapterList}>
-              {chapters.map((chapter) => {
+              {chapters.map((chapter, idx) => {
                 const playKey = `${book.id}:${chapter.id}`;
                 const savedOnServer = Boolean(
                   assetStatus?.chapters.find((c) => c.chapterId === chapter.id && c.ready),
                 );
                 const hasPlay = savedOnServer || Boolean(generatedPlays[playKey]);
+                const prevPart = idx > 0 ? chapters[idx - 1].parentPartTitle : null;
+                const showPartDivider =
+                  Boolean(chapter.parentPartTitle) && chapter.parentPartTitle !== prevPart;
                 return (
-                  <Pressable
-                    key={chapter.id}
-                    onPress={() =>
-                      router.push({
-                        pathname: '/chapter/[bookId]/[chapterId]',
-                        params: { bookId: book.id, chapterId: chapter.id, mode: 'read' },
-                      })
-                    }
-                    style={({ pressed }) => [styles.chapterCard, pressed && styles.pressed]}
-                  >
-                    <View style={styles.chapterNumBadge}>
-                      <Text style={styles.chapterNumText}>{chapter.number}</Text>
-                    </View>
-                    <View style={styles.chapterBody}>
-                      <Text style={styles.chapterTitle} numberOfLines={2}>
-                        {chapter.title}
-                      </Text>
-                      <Text style={styles.chapterPreview} numberOfLines={2}>
-                        {chapter.preview}
-                      </Text>
-                      <View style={styles.chapterMetaRow}>
-                        <Feather
-                          name={hasPlay ? 'check-circle' : 'book-open'}
-                          size={12}
-                          color={hasPlay ? '#22C55E' : colors.accent}
-                        />
-                        <Text
-                          style={[
-                            styles.chapterMetaText,
-                            hasPlay && { color: '#22C55E', fontWeight: '700' },
-                          ]}
-                        >
-                          {hasPlay
-                            ? `Play ready • ${chapter.wordCount.toLocaleString()} words`
-                            : `${chapter.wordCount.toLocaleString()} words • ${chapter.estimatedReadMinutes} min read • 1 min play`}
+                  <React.Fragment key={chapter.id}>
+                    {showPartDivider ? (
+                      <View style={styles.partHeaderRow}>
+                        <View style={styles.partHeaderDot} />
+                        <Text style={styles.partHeaderText} numberOfLines={2}>
+                          {chapter.parentPartTitle}
                         </Text>
                       </View>
-                    </View>
+                    ) : null}
                     <Pressable
                       onPress={() =>
                         router.push({
                           pathname: '/chapter/[bookId]/[chapterId]',
-                          params: { bookId: book.id, chapterId: chapter.id, mode: 'play' },
+                          params: { bookId: book.id, chapterId: chapter.id, mode: 'read' },
                         })
                       }
-                      style={styles.playPillBtn}
-                      hitSlop={6}
+                      style={({ pressed }) => [styles.chapterCard, pressed && styles.pressed]}
                     >
-                      <Feather name="play" size={14} color="#FFFFFF" />
+                      <View style={styles.chapterNumBadge}>
+                        <Text style={styles.chapterNumText}>{chapter.number}</Text>
+                      </View>
+                      <View style={styles.chapterBody}>
+                        <Text style={styles.chapterTitle} numberOfLines={2}>
+                          {chapter.title}
+                        </Text>
+                        <Text style={styles.chapterPreview} numberOfLines={2}>
+                          {chapter.preview}
+                        </Text>
+                        <View style={styles.chapterMetaRow}>
+                          <Feather
+                            name={hasPlay ? 'check-circle' : 'book-open'}
+                            size={12}
+                            color={hasPlay ? '#22C55E' : colors.accent}
+                          />
+                          <Text
+                            style={[
+                              styles.chapterMetaText,
+                              hasPlay && { color: '#22C55E', fontWeight: '700' },
+                            ]}
+                          >
+                            {hasPlay
+                              ? `Play ready • ${chapter.wordCount.toLocaleString()} words`
+                              : `${chapter.wordCount.toLocaleString()} words • ${chapter.estimatedReadMinutes} min read • 1 min play`}
+                          </Text>
+                        </View>
+                      </View>
+                      <Pressable
+                        onPress={() =>
+                          router.push({
+                            pathname: '/chapter/[bookId]/[chapterId]',
+                            params: { bookId: book.id, chapterId: chapter.id, mode: 'play' },
+                          })
+                        }
+                        style={styles.playPillBtn}
+                        hitSlop={6}
+                      >
+                        <Feather name="play" size={14} color="#FFFFFF" />
+                      </Pressable>
                     </Pressable>
-                  </Pressable>
+                  </React.Fragment>
                 );
               })}
             </View>
+
+            {/* Optional Supplementary Material (Prefaces, Forewords, Introductions, Guides, Appendices) */}
+            {supplementarySections.length > 0 ? (
+              <View style={styles.supplementaryBox}>
+                <Pressable
+                  onPress={() => setShowSupplementary((prev) => !prev)}
+                  style={({ pressed }) => [styles.supplementaryToggle, pressed && styles.pressed]}
+                >
+                  <View style={styles.supplementaryIconWrap}>
+                    <Feather name="file-text" size={16} color={colors.accent} />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.supplementaryTitle}>
+                      {`Preface & Supplementary Material (${supplementarySections.length})`}
+                    </Text>
+                    <Text style={styles.supplementarySubtitle}>
+                      Optional introductions, author notes & reading guides
+                    </Text>
+                  </View>
+                  <Feather
+                    name={showSupplementary ? 'chevron-up' : 'chevron-down'}
+                    size={18}
+                    color={colors.textMuted}
+                  />
+                </Pressable>
+
+                {showSupplementary ? (
+                  <View style={styles.supplementaryList}>
+                    {supplementarySections.map((section) => (
+                      <Pressable
+                        key={section.id}
+                        onPress={() =>
+                          router.push({
+                            pathname: '/chapter/[bookId]/[chapterId]',
+                            params: { bookId: book.id, chapterId: section.id, mode: 'read' },
+                          })
+                        }
+                        style={({ pressed }) => [styles.supplementaryItem, pressed && styles.pressed]}
+                      >
+                        <View style={{ flex: 1, gap: 3 }}>
+                          <Text style={styles.chapterTitle} numberOfLines={2}>
+                            {section.title}
+                          </Text>
+                          <Text style={styles.chapterPreview} numberOfLines={2}>
+                            {section.preview}
+                          </Text>
+                          <Text style={styles.chapterMetaText}>
+                            {`${section.wordCount.toLocaleString()} words • ${section.estimatedReadMinutes} min read`}
+                          </Text>
+                        </View>
+                        <Feather name="chevron-right" size={16} color={colors.textMuted} />
+                      </Pressable>
+                    ))}
+                  </View>
+                ) : null}
+              </View>
+            ) : null}
           </>
         ) : (
           /* Modern copyrighted title (Open Library): Paste your own chapter notes legally */
@@ -623,6 +694,75 @@ const createStyles = (colors: ThemeColors) =>
     },
     chapterList: {
       gap: 10,
+    },
+    partHeaderRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+      marginTop: 10,
+      marginBottom: 2,
+      paddingHorizontal: 4,
+    },
+    partHeaderDot: {
+      width: 6,
+      height: 6,
+      borderRadius: 3,
+      backgroundColor: colors.accent,
+    },
+    partHeaderText: {
+      flex: 1,
+      fontSize: 12.5,
+      fontWeight: '800',
+      color: colors.accent,
+      letterSpacing: 0.4,
+      textTransform: 'uppercase',
+    },
+    supplementaryBox: {
+      marginTop: 22,
+      borderRadius: radii.md,
+      backgroundColor: colors.surfaceCard,
+      borderWidth: 1,
+      borderColor: colors.surfaceBorder,
+      overflow: 'hidden',
+    },
+    supplementaryToggle: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      padding: 14,
+    },
+    supplementaryIconWrap: {
+      width: 34,
+      height: 34,
+      borderRadius: 17,
+      backgroundColor: colors.accentSoft,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    supplementaryTitle: {
+      fontSize: 14.5,
+      fontWeight: '700',
+      color: colors.textPrimary,
+    },
+    supplementarySubtitle: {
+      fontSize: 12,
+      color: colors.textMuted,
+      marginTop: 1,
+    },
+    supplementaryList: {
+      borderTopWidth: 1,
+      borderTopColor: colors.surfaceBorder,
+      paddingHorizontal: 14,
+      paddingVertical: 8,
+      gap: 10,
+    },
+    supplementaryItem: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 10,
+      paddingVertical: 8,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.surfaceBorder,
     },
     chapterCard: {
       flexDirection: 'row',
