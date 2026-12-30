@@ -31,11 +31,14 @@ const pdfUpload = multer({
     fileSize: 25 * 1024 * 1024, // 25 MB max PDF size
   },
   fileFilter: (_req, file, cb) => {
-    const isPdf =
+    const lowerName = file.originalname.toLowerCase();
+    const isSupported =
       file.mimetype === 'application/pdf' ||
-      file.originalname.toLowerCase().endsWith('.pdf');
-    if (!isPdf) {
-      cb(new Error('Only PDF files (.pdf) are supported.'));
+      file.mimetype === 'application/epub+zip' ||
+      lowerName.endsWith('.pdf') ||
+      lowerName.endsWith('.epub');
+    if (!isSupported) {
+      cb(new Error('Only PDF (.pdf) and EPUB (.epub) files are supported.'));
       return;
     }
     cb(null, true);
@@ -79,7 +82,7 @@ bookRouter.get('/uploads', optionalAuth, async (req: AuthenticatedRequest, res) 
     });
 
     const canonicalAsLibrary = canonicalBooks
-      .filter((b) => !b.id.startsWith('phase'))
+      .filter((b) => !b.id.startsWith('phase') && !b.id.startsWith('gutenberg-'))
       .map((b) => ({
         id: b.id,
         title: b.title,
@@ -192,6 +195,7 @@ bookRouter.post('/upload', optionalAuth, (req: AuthenticatedRequest, res) => {
                 estimatedPlayMinutes: 1,
                 preview: c.preview,
                 content: c.content,
+                detectionMethod: c.detectionMethod,
               })),
             },
             importResult,
@@ -253,6 +257,7 @@ bookRouter.get('/:bookId', optionalAuth, async (req: AuthenticatedRequest, res) 
             estimatedPlayMinutes: 1,
             preview: c.preview,
             content: c.content,
+            detectionMethod: c.detectionMethod,
           })),
         },
       });

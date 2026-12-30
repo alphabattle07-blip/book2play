@@ -12,7 +12,8 @@
     "poc": "tsx src/scripts/runMultiSourcePoc.ts",
     "test:phase1": "tsx src/scripts/testPhase1Acceptance.ts",
     "test:phase2": "tsx src/scripts/testPhase2Acceptance.ts",
-    "test:phase3": "tsx src/scripts/testPhase3Acceptance.ts"
+    "test:phase3": "tsx src/scripts/testPhase3Acceptance.ts",
+    "test:chapters": "tsx src/scripts/testChapterExtraction.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",

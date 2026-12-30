@@ -4,6 +4,12 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { env, WORKER_DIR } from '../config/env.js';
+import {
+  ChapterDetectionMethod,
+  extractBookChaptersIntelligently,
+  PdfOutlineEntry,
+  PreStructuredSection,
+} from './chapterExtractionService.js';
 
 const execFileAsync = promisify(execFile);
 
@@ -16,6 +22,7 @@ export interface UploadedBookChapter {
   estimatedPlayMinutes: number;
   preview: string;
   content: string;
+  detectionMethod?: ChapterDetectionMethod;
 }
 
 export interface UploadedBookRecord {
@@ -74,7 +81,7 @@ async function writeStore(books: UploadedBookRecord[]): Promise<void> {
 
 function cleanFileNameToTitle(fileName: string): string {
   return fileName
-    .replace(/\.pdf$/i, '')
+    .replace(/\.(?:pdf|epub)$/i, '')
     .replace(/[_-]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
@@ -114,70 +121,111 @@ export async function ingestUploadedPdf(params: {
   category?: string;
 }): Promise<UploadedBookRecord> {
   const bookId = `upload-${crypto.randomUUID().slice(0, 10)}`;
+  const isEpub = params.originalFileName.toLowerCase().endsWith('.epub');
+  const ext = isEpub ? '.epub' : '.pdf';
+
   await fs.mkdir(getPdfFilesDir(), { recursive: true });
-  const savedPdfPath = path.join(getPdfFilesDir(), `${bookId}.pdf`);
+  const savedSourcePath = path.join(getPdfFilesDir(), `${bookId}${ext}`);
   const extractJsonPath = path.join(getPdfFilesDir(), `${bookId}_extract.json`);
 
-  await fs.copyFile(params.tempFilePath, savedPdfPath);
+  await fs.copyFile(params.tempFilePath, savedSourcePath);
   await fs.unlink(params.tempFilePath).catch(() => undefined);
 
-  const scriptPath = path.join(WORKER_DIR, 'pdf_extractor.py');
+  const scriptPath = path.join(WORKER_DIR, isEpub ? 'epub_extractor.py' : 'pdf_extractor.py');
+  const scriptArgs = isEpub
+    ? [scriptPath, '--epub', savedSourcePath, '--out', extractJsonPath]
+    : [scriptPath, '--pdf', savedSourcePath, '--out', extractJsonPath];
 
   try {
-    await execFileAsync(
-      env.pythonBin,
-      [scriptPath, '--pdf', savedPdfPath, '--out', extractJsonPath],
-      { maxBuffer: 25 * 1024 * 1024 },
-    );
+    await execFileAsync(env.pythonBin, scriptArgs, { maxBuffer: 30 * 1024 * 1024 });
   } catch (err: any) {
-    await fs.unlink(savedPdfPath).catch(() => undefined);
+    await fs.unlink(savedSourcePath).catch(() => undefined);
     await fs.unlink(extractJsonPath).catch(() => undefined);
-    const stderrMsg = String(err?.stderr || err?.message || 'Failed to read PDF file.').trim();
+    const stderrMsg = String(err?.stderr || err?.message || `Failed to read ${isEpub ? 'EPUB' : 'PDF'} file.`).trim();
     throw new Error(stderrMsg);
   }
 
   let extracted: {
     title?: string;
     author?: string;
-    pageCount: number;
-    synopsis: string;
-    chapters: UploadedBookChapter[];
+    pageCount?: number;
+    synopsis?: string;
+    rawText?: string;
+    rawHtml?: string;
+    pageTexts?: string[];
+    outline?: PdfOutlineEntry[];
+    epubSections?: PreStructuredSection[];
+    chapters?: UploadedBookChapter[];
   };
 
   try {
     const rawJson = await fs.readFile(extractJsonPath, 'utf-8');
     extracted = JSON.parse(rawJson);
   } finally {
-    // Delete both temporary JSON AND raw uploaded PDF binary immediately after extraction
-    // so large PDF files never bloat server storage (the user's phone stores their library locally).
+    // Delete both temporary JSON AND raw uploaded binary immediately after extraction
+    // so large book files never bloat server storage (the user's phone stores their library locally).
     await fs.unlink(extractJsonPath).catch(() => undefined);
-    await fs.unlink(savedPdfPath).catch(() => undefined);
+    await fs.unlink(savedSourcePath).catch(() => undefined);
   }
 
   const fallbackTitle = cleanFileNameToTitle(params.originalFileName) || 'My Uploaded Book';
   const finalTitle = (params.title || '').trim() || (extracted.title || '').trim() || fallbackTitle;
-  const finalAuthor = (params.author || '').trim() || (extracted.author || '').trim() || 'Personal PDF Upload';
+  const finalAuthor =
+    (params.author || '').trim() ||
+    (extracted.author || '').trim() ||
+    (isEpub ? 'Personal EPUB Upload' : 'Personal PDF Upload');
   const finalCategory = (params.category || '').trim() || 'Self-Growth';
+
+  // Run every uploaded PDF & EPUB through the unified intelligent chapter detection engine
+  const intelligentResult = await extractBookChaptersIntelligently({
+    bookTitle: finalTitle,
+    author: finalAuthor,
+    rawHtml: extracted.rawHtml || null,
+    rawText: extracted.rawText || null,
+    pdfPages: Array.isArray(extracted.pageTexts) ? extracted.pageTexts : null,
+    pdfOutline: Array.isArray(extracted.outline) ? extracted.outline : null,
+    epubSections: Array.isArray(extracted.epubSections) ? extracted.epubSections : null,
+    allowAiBoundaryDetection: true,
+  });
+
+  const finalChapters: UploadedBookChapter[] =
+    intelligentResult.chapters.length > 0
+      ? intelligentResult.chapters
+      : (extracted.chapters || []).map((c) => ({
+          ...c,
+          detectionMethod: c.detectionMethod || 'heading_pattern',
+        }));
+
+  if (!finalChapters.length) {
+    throw new Error('Could not extract readable chapters from this book file.');
+  }
+
+  console.log(
+    `[uploadedBooks] Extracted "${finalTitle}" (${ext}): ${finalChapters.length} chapters via ${intelligentResult.primaryDetectionMethod} (confidence=${intelligentResult.confidence})`,
+  );
 
   const books = await readStore();
   const palette = COVER_PALETTES[books.length % COVER_PALETTES.length];
+  const synopsisFromFirst = finalChapters[0].content.slice(0, 260).replace(/\n/g, ' ').trim();
 
   const record: UploadedBookRecord = {
     id: bookId,
     title: finalTitle.slice(0, 110),
     author: finalAuthor.slice(0, 80),
     category: finalCategory,
-    synopsis: extracted.synopsis || `Uploaded PDF book (${extracted.pageCount} pages, ${extracted.chapters.length} chapters).`,
+    synopsis:
+      extracted.synopsis ||
+      (synopsisFromFirst ? `${synopsisFromFirst}...` : `Uploaded book (${extracted.pageCount || 1} pages, ${finalChapters.length} chapters).`),
     coverBg: palette.bg,
     coverAccent: palette.accent,
     textColor: palette.text,
     source: 'user-pdf',
     hasFullText: true,
     pageCount: extracted.pageCount || 1,
-    chapterCount: extracted.chapters.length,
+    chapterCount: finalChapters.length,
     fileName: params.originalFileName,
     uploadedAt: new Date().toISOString(),
-    chapters: extracted.chapters,
+    chapters: finalChapters,
   };
 
   books.unshift(record);

@@ -27,6 +27,16 @@ export type ImportMatchStatus =
   | 'NEW_CANONICAL'
   | 'PRIVATE_UPLOAD';
 
+export type ChapterDetectionMethod =
+  | 'epub_toc'
+  | 'html_structure'
+  | 'pdf_outline'
+  | 'toc_anchored'
+  | 'heading_pattern'
+  | 'ai_boundary'
+  | 'fallback_thematic'
+  | 'fallback_single_work';
+
 export interface ImportChapterInput {
   id: string;
   number: number;
@@ -34,6 +44,7 @@ export interface ImportChapterInput {
   content: string;
   wordCount?: number;
   preview?: string;
+  detectionMethod?: ChapterDetectionMethod;
 }
 
 export interface ImportBookToCentralLibraryInput {
@@ -66,6 +77,7 @@ export interface CanonicalChapterRecord {
   wordCount: number;
   preview: string;
   content: string;
+  detectionMethod: ChapterDetectionMethod;
   accessScope: AccessScope;
   reusePermitted: boolean;
   ownerUserId: string | null;
@@ -272,6 +284,7 @@ function mapCanonicalChapterRow(row: any): CanonicalChapterRecord {
     wordCount: Number(row.word_count || 0),
     preview: String(row.preview || ''),
     content: String(row.content_text || ''),
+    detectionMethod: (row.detection_method || 'heading_pattern') as ChapterDetectionMethod,
     accessScope: (row.access_scope === 'SHARED_REUSABLE'
       ? 'SHARED_REUSABLE'
       : 'PRIVATE_OWNER_ONLY') as AccessScope,
@@ -553,6 +566,7 @@ export async function importBookIntoCentralLibrary(
         content,
         wordCount: ch.wordCount || words,
         preview: ch.preview || `${content.slice(0, 165).replace(/\n/g, ' ')}...`,
+        detectionMethod: ch.detectionMethod || 'heading_pattern',
         normalizedTextHash: computeNormalizedChapterTextHash(content),
       };
     });
@@ -772,7 +786,7 @@ export async function importBookIntoCentralLibrary(
                 INSERT INTO canonical_chapters (
                   canonical_book_id, chapter_id, chapter_order, title,
                   normalized_text_hash, word_count, preview, content_text,
-                  access_scope, reuse_permitted, owner_user_id, updated_at
+                  detection_method, access_scope, reuse_permitted, owner_user_id, updated_at
                 )
                 VALUES (
                   ${created.id},
@@ -783,12 +797,15 @@ export async function importBookIntoCentralLibrary(
                   ${ch.wordCount},
                   ${ch.preview},
                   ${ch.content},
+                  ${ch.detectionMethod},
                   ${policy.accessScope},
                   ${policy.reusePermitted},
                   ${policy.ownerUserId},
                   NOW()
                 )
-                ON CONFLICT (canonical_book_id, chapter_id) DO NOTHING
+                ON CONFLICT (canonical_book_id, chapter_id) DO UPDATE SET
+                  detection_method = EXCLUDED.detection_method,
+                  updated_at = NOW()
               `,
             ),
           );

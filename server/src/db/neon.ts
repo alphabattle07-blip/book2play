@@ -311,6 +311,7 @@ export async function ensureAuthSchema(): Promise<void> {
         word_count INTEGER NOT NULL DEFAULT 0,
         preview TEXT NOT NULL DEFAULT '',
         content_text TEXT NOT NULL,
+        detection_method TEXT NOT NULL DEFAULT 'heading_pattern',
         access_scope TEXT NOT NULL DEFAULT 'PRIVATE_OWNER_ONLY',
         reuse_permitted BOOLEAN NOT NULL DEFAULT FALSE,
         owner_user_id TEXT,
@@ -318,6 +319,11 @@ export async function ensureAuthSchema(): Promise<void> {
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
         UNIQUE (canonical_book_id, chapter_id)
       )
+    `;
+
+    await sql`
+      ALTER TABLE canonical_chapters
+      ADD COLUMN IF NOT EXISTS detection_method TEXT NOT NULL DEFAULT 'heading_pattern'
     `;
 
     await sql`

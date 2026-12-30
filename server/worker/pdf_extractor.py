@@ -287,29 +287,29 @@ def extract_chapters_from_text(full_raw: str, max_chapters: int = 50) -> List[Di
     if chapters:
         return chapters
 
-    # Clean ~900-word chunking fallback so ANY PDF (including short essays or single-chapter docs) works!
+    # Never arbitrarily split by word count: preserve intact continuous text for intelligent downstream handling
     cleaned_all = clean_text(full_raw)
-    paragraphs = [p for p in cleaned_all.split("\n\n") if p.strip()]
-    buf: List[str] = []
-    buf_words = 0
-
-    for para in paragraphs:
-        wc = len(para.split())
-        buf.append(para)
-        buf_words += wc
-        if buf_words >= 900 and len(chapters) < max_chapters:
-            chapters.append(make_chapter_obj(len(chapters) + 1, f"Chapter {len(chapters) + 1}", "\n\n".join(buf)))
-            buf = []
-            buf_words = 0
-
-    if buf and (buf_words >= 30 or not chapters) and len(chapters) < max_chapters:
-        title = "Full Document" if not chapters else f"Chapter {len(chapters) + 1}"
-        chapters.append(make_chapter_obj(len(chapters) + 1, title, "\n\n".join(buf)))
-
-    return chapters
+    if not cleaned_all:
+        return []
+    return [make_chapter_obj(1, "Complete Work", cleaned_all)]
 
 
-def extract_via_poppler(pdf_path: Path) -> Optional[Tuple[str, str, int, str]]:
+def extract_outline_metadata_only(pdf_path: Path) -> List[Dict]:
+    """Reads native PDF outline/bookmarks without rendering page text (fast, ~3 MB RAM)."""
+    try:
+        reader = PdfReader(str(pdf_path))
+        if reader.is_encrypted:
+            try:
+                reader.decrypt("")
+            except Exception:
+                return []
+        entries = flatten_outline(reader, getattr(reader, "outline", None))
+        return [{"title": t, "pageIndex": int(p)} for t, p in entries]
+    except Exception:
+        return []
+
+
+def extract_via_poppler(pdf_path: Path) -> Optional[Tuple[str, str, int, str, List[str]]]:
     """
     Fast, ultra-low-RAM C++ PDF text extraction via poppler-utils (`pdftotext` + `pdfinfo`).
     Extracts 5–25 MB books in < 1 second using ~12 MB RAM (prevents 512 MB OOM kills on Render!).
@@ -326,13 +326,16 @@ def extract_via_poppler(pdf_path: Path) -> Optional[Tuple[str, str, int, str]]:
             timeout=45,
             check=True,
         )
-        full_raw = txt_proc.stdout or ""
-        if len(full_raw.split()) < 25:
+        raw_with_pages = txt_proc.stdout or ""
+        if len(raw_with_pages.split()) < 25:
             return None
 
         meta_title = ""
         meta_author = ""
-        page_count = max(1, full_raw.count("\x0c") + 1)
+        page_texts = [p for p in raw_with_pages.split("\x0c")]
+        if page_texts and not page_texts[-1].strip():
+            page_texts.pop()
+        page_count = max(1, len(page_texts))
 
         pdfinfo_bin = shutil.which("pdfinfo")
         if pdfinfo_bin:
@@ -356,8 +359,8 @@ def extract_via_poppler(pdf_path: Path) -> Optional[Tuple[str, str, int, str]]:
                             pass
 
         # Replace form-feed page breaks with clean paragraph breaks
-        full_raw = full_raw.replace("\x0c", "\n\n")
-        return meta_title, meta_author, page_count, full_raw
+        full_raw = raw_with_pages.replace("\x0c", "\n\n")
+        return meta_title, meta_author, page_count, full_raw, page_texts
     except Exception:
         return None
 
@@ -366,21 +369,24 @@ def extract_pdf(pdf_path: Path) -> Dict:
     # 1. Try fast C++ poppler-utils first (10-50x faster & ~15 MB RAM vs pure-Python pypdf)
     poppler_res = extract_via_poppler(pdf_path)
     if poppler_res is not None:
-        meta_title, meta_author, page_count, full_raw = poppler_res
+        meta_title, meta_author, page_count, full_raw, page_texts = poppler_res
         total_words = len(full_raw.split())
+        outline = extract_outline_metadata_only(pdf_path)
         chapters = extract_chapters_from_text(full_raw)
-        if chapters:
-            synopsis_src = chapters[0]["content"][:260].replace("\n", " ").strip()
-            if len(chapters[0]["content"]) > 260:
-                synopsis_src += "..."
-            return {
-                "title": meta_title,
-                "author": meta_author,
-                "pageCount": page_count,
-                "totalWords": total_words,
-                "synopsis": synopsis_src,
-                "chapters": chapters,
-            }
+        synopsis_src = clean_text(full_raw)[:260].replace("\n", " ").strip()
+        if len(full_raw) > 260:
+            synopsis_src += "..."
+        return {
+            "title": meta_title,
+            "author": meta_author,
+            "pageCount": page_count,
+            "totalWords": total_words,
+            "synopsis": synopsis_src,
+            "rawText": full_raw,
+            "pageTexts": page_texts,
+            "outline": outline,
+            "chapters": chapters,
+        }
 
     # 2. Fallback to pypdf (also handles PDF native outlines/bookmarks on smaller PDFs)
     reader = PdfReader(str(pdf_path))
@@ -409,6 +415,9 @@ def extract_pdf(pdf_path: Path) -> Dict:
             "No readable text was found in this PDF. It may be a scanned image PDF — please upload a text-based PDF."
         )
 
+    outline_entries = flatten_outline(reader, getattr(reader, "outline", None))
+    outline = [{"title": t, "pageIndex": int(p)} for t, p in outline_entries]
+
     chapters = extract_chapters_from_outline(reader, page_texts)
     if not chapters:
         chapters = extract_chapters_from_text(full_raw)
@@ -426,6 +435,9 @@ def extract_pdf(pdf_path: Path) -> Dict:
         "pageCount": len(reader.pages),
         "totalWords": total_words,
         "synopsis": synopsis_src,
+        "rawText": full_raw,
+        "pageTexts": page_texts,
+        "outline": outline,
         "chapters": chapters,
     }
 

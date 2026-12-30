@@ -1,3 +1,13 @@
+export type ChapterDetectionMethod =
+  | 'epub_toc'
+  | 'html_structure'
+  | 'pdf_outline'
+  | 'toc_anchored'
+  | 'heading_pattern'
+  | 'ai_boundary'
+  | 'fallback_thematic'
+  | 'fallback_single_work';
+
 export interface BookChapter {
   id: string;
   number: number;
@@ -7,6 +17,7 @@ export interface BookChapter {
   estimatedPlayMinutes: number;
   preview: string;
   content: string;
+  detectionMethod?: ChapterDetectionMethod;
 }
 
 export interface LibraryBook {

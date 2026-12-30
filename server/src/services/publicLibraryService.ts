@@ -1,17 +1,26 @@
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
+import { ensureAuthSchema, getSql, isDatabaseConfigured } from '../db/neon.js';
+import { computeNormalizedChapterTextHash, sha256Hex } from './assetRegistryService.js';
+import {
+  ChapterDetectionMethod,
+  extractBookChaptersIntelligently,
+  extractPlainTextChaptersSync,
+} from './chapterExtractionService.js';
+import { normalizeTextKey } from './centralLibraryService.js';
 
 const execFileAsync = promisify(execFile);
+const EXTRACTION_VERSION = 'v2.1-intelligent';
 
-async function downloadTextWithFallback(url: string): Promise<string> {
+async function downloadRemoteDocument(url: string, accept = 'text/html,text/plain,*/*'): Promise<string> {
   try {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 12000);
+    const timer = setTimeout(() => controller.abort(), 14000);
     const res = await fetch(url, {
       signal: controller.signal,
       headers: {
         'User-Agent': 'Book2Play/1.0 (+https://github.com/alphabattle07-blip/book2play)',
-        Accept: 'text/plain,*/*',
+        Accept: accept,
       },
     });
     clearTimeout(timer);
@@ -20,13 +29,13 @@ async function downloadTextWithFallback(url: string): Promise<string> {
       if (txt && txt.length > 500) return txt;
     }
   } catch {
-    // Fall back to system curl (uses verified macOS/OS TLS trust store)
+    // Fall back to system curl (uses verified OS TLS trust store)
   }
 
   const { stdout } = await execFileAsync(
     'curl',
-    ['-sSfL', '--max-time', '15', '-A', 'Book2Play/1.0', url],
-    { maxBuffer: 15 * 1024 * 1024 },
+    ['-sSfL', '--max-time', '16', '-A', 'Book2Play/1.0', url],
+    { maxBuffer: 20 * 1024 * 1024 },
   );
   return stdout;
 }
@@ -40,6 +49,7 @@ export interface PublicBookChapter {
   estimatedPlayMinutes: number;
   preview: string;
   content: string;
+  detectionMethod?: ChapterDetectionMethod;
 }
 
 export interface PublicBookSummary {
@@ -298,91 +308,8 @@ function cleanParagraphText(text: string): string {
     .join('\n\n');
 }
 
-export function parsePlainTextIntoChapters(rawText: string, maxChapters = 40): PublicBookChapter[] {
-  const clean = stripGutenbergBoilerplate(rawText);
-
-  // Match CHAPTER I / CHAPTER 1 / BOOK ONE / THE FIRST BOOK / PART I / LETTER I / I. Title
-  const headingRegex =
-    /^(?:(?:CHAPTER|BOOK|PART|SECTION|LETTER|ESSAY|ACT)\s+(?:[IVXLCDM]+|\d+|ONE|TWO|THREE|FOUR|FIVE|SIX|SEVEN|EIGHT|NINE|TEN|ELEVEN|TWELVE|FIRST|SECOND|THIRD|FOURTH|FIFTH|SIXTH|SEVENTH|EIGHTH|NINTH|TENTH)(?:[.:—\-\s][^\n]{0,90})?|(?:THE\s+)?(?:FIRST|SECOND|THIRD|FOURTH|FIFTH|SIXTH|SEVENTH|EIGHTH|NINTH|TENTH|ELEVENTH|TWELFTH)\s+(?:BOOK|CHAPTER|PART)(?:[.:—\-\s][^\n]{0,80})?|[IVXLCDM]{1,6}\.\s+[A-Z][^\n]{2,80})$/gim;
-
-  const allMatches = Array.from(clean.matchAll(headingRegex));
-  const chapters: PublicBookChapter[] = [];
-
-  if (allMatches.length >= 2) {
-    for (let i = 0; i < allMatches.length && chapters.length < maxChapters; i++) {
-      const m = allMatches[i];
-      const start = m.index ?? 0;
-      const end = i + 1 < allMatches.length ? (allMatches[i + 1].index ?? clean.length) : clean.length;
-      const heading = m[0].trim().replace(/\s+/g, ' ');
-      const rawBody = clean.slice(start + m[0].length, end).trim();
-      const body = cleanParagraphText(rawBody);
-      const words = body.split(/\s+/).filter(Boolean);
-
-      // Skip Table of Contents lines (very short entries right next to each other)
-      if (words.length < 90) continue;
-
-      const num = chapters.length + 1;
-      chapters.push({
-        id: `ch-${num}`,
-        number: num,
-        title: heading,
-        wordCount: words.length,
-        estimatedReadMinutes: Math.max(1, Math.round(words.length / 220)),
-        estimatedPlayMinutes: 1,
-        preview: body.slice(0, 165).replace(/\n/g, ' ') + '...',
-        content: body,
-      });
-    }
-  }
-
-  if (chapters.length > 0) {
-    return chapters;
-  }
-
-  // Clean fallback: split book into readable ~900-word sections preserving full text
-  const paragraphs = cleanParagraphText(clean).split('\n\n');
-  let buffer: string[] = [];
-  let bufferWords = 0;
-
-  for (const para of paragraphs) {
-    const wc = para.split(/\s+/).filter(Boolean).length;
-    buffer.push(para);
-    bufferWords += wc;
-
-    if (bufferWords >= 900 && chapters.length < maxChapters) {
-      const body = buffer.join('\n\n');
-      const num = chapters.length + 1;
-      chapters.push({
-        id: `part-${num}`,
-        number: num,
-        title: `Chapter ${num}`,
-        wordCount: bufferWords,
-        estimatedReadMinutes: Math.max(1, Math.round(bufferWords / 220)),
-        estimatedPlayMinutes: 1,
-        preview: body.slice(0, 165).replace(/\n/g, ' ') + '...',
-        content: body,
-      });
-      buffer = [];
-      bufferWords = 0;
-    }
-  }
-
-  if (bufferWords >= 60 && chapters.length < maxChapters) {
-    const body = buffer.join('\n\n');
-    const num = chapters.length + 1;
-    chapters.push({
-      id: `part-${num}`,
-      number: num,
-      title: `Chapter ${num}`,
-      wordCount: bufferWords,
-      estimatedReadMinutes: Math.max(1, Math.round(bufferWords / 220)),
-      estimatedPlayMinutes: 1,
-      preview: body.slice(0, 165).replace(/\n/g, ' ') + '...',
-      content: body,
-    });
-  }
-
-  return chapters;
+export function parsePlainTextIntoChapters(rawText: string, maxChapters = 200): PublicBookChapter[] {
+  return extractPlainTextChaptersSync(rawText, maxChapters);
 }
 
 async function searchOpenLibraryCatalog(query: string): Promise<PublicBookSummary[]> {
@@ -584,6 +511,194 @@ export async function searchPublicBooks(params: {
   }
 }
 
+async function loadPersistedGutenbergBook(
+  canonicalId: string,
+  gutenbergId: number,
+  requestedBookId: string,
+): Promise<PublicBookDetail | null> {
+  if (!isDatabaseConfigured()) return null;
+  try {
+    await ensureAuthSchema();
+    const sql = getSql();
+    const rows = (await sql`
+      SELECT * FROM canonical_books
+      WHERE id = ${canonicalId}
+        AND metadata_json->>'extractionVersion' = ${EXTRACTION_VERSION}
+      LIMIT 1
+    `) as any[];
+    if (!rows[0]) return null;
+
+    const chRows = (await sql`
+      SELECT * FROM canonical_chapters
+      WHERE canonical_book_id = ${canonicalId}
+      ORDER BY chapter_order ASC
+    `) as any[];
+    if (!chRows.length) return null;
+
+    const row = rows[0];
+    const meta = (row.metadata_json || {}) as Record<string, any>;
+    const palette = paletteForId(gutenbergId);
+    const chapters: PublicBookChapter[] = chRows.map((c) => ({
+      id: String(c.chapter_id),
+      number: Number(c.chapter_order),
+      title: String(c.title),
+      wordCount: Number(c.word_count || 0),
+      estimatedReadMinutes: Math.max(1, Math.round(Number(c.word_count || 0) / 220)),
+      estimatedPlayMinutes: 1,
+      preview: String(c.preview || ''),
+      content: String(c.content_text || ''),
+      detectionMethod: (c.detection_method || 'heading_pattern') as ChapterDetectionMethod,
+    }));
+
+    return {
+      id: requestedBookId,
+      gutenbergId,
+      title: String(row.title),
+      author: String(row.author),
+      category: String(row.category || 'Classics'),
+      synopsis: String(row.synopsis || ''),
+      coverUrl:
+        typeof meta.coverUrl === 'string'
+          ? meta.coverUrl
+          : `https://www.gutenberg.org/cache/epub/${gutenbergId}/pg${gutenbergId}.cover.medium.jpg`,
+      coverBg: typeof meta.coverBg === 'string' ? meta.coverBg : palette.bg,
+      coverAccent: typeof meta.coverAccent === 'string' ? meta.coverAccent : palette.accent,
+      textColor: typeof meta.textColor === 'string' ? meta.textColor : palette.text,
+      downloadCount: typeof meta.downloadCount === 'number' ? meta.downloadCount : undefined,
+      source: 'project-gutenberg',
+      hasFullText: true,
+      chapterCount: chapters.length,
+      chapters,
+    };
+  } catch (err: any) {
+    console.warn(`[publicLibrary] Failed reading persisted Gutenberg book ${canonicalId}: ${err?.message || err}`);
+    return null;
+  }
+}
+
+async function persistGutenbergBookChapters(
+  canonicalId: string,
+  detail: PublicBookDetail,
+  primaryDetectionMethod: ChapterDetectionMethod,
+  confidence: string,
+): Promise<void> {
+  if (!isDatabaseConfigured() || !detail.chapters.length) return;
+  try {
+    await ensureAuthSchema();
+    const sql = getSql();
+
+    const chapterHashes = detail.chapters.map((c) => computeNormalizedChapterTextHash(c.content));
+    const normalizedTextHash = computeNormalizedChapterTextHash(
+      detail.chapters.map((c) => c.content).join('\n\n'),
+    );
+    const chapterStructureHash = sha256Hex(
+      JSON.stringify({
+        language: 'en',
+        count: detail.chapters.length,
+        chapterHashes,
+      }),
+    );
+
+    const metadataJson = JSON.stringify({
+      extractionVersion: EXTRACTION_VERSION,
+      primaryDetectionMethod,
+      confidence,
+      gutenbergId: detail.gutenbergId,
+      coverUrl: detail.coverUrl,
+      coverBg: detail.coverBg,
+      coverAccent: detail.coverAccent,
+      textColor: detail.textColor,
+      downloadCount: detail.downloadCount,
+    });
+
+    await sql`
+      INSERT INTO canonical_books (
+        id, title, normalized_title, author, normalized_author,
+        language, category, synopsis,
+        source_type, license_type, access_scope, reuse_permitted, owner_user_id,
+        normalized_text_hash, chapter_structure_hash,
+        chapter_count, page_count, processing_status, config_version, metadata_json, updated_at
+      )
+      VALUES (
+        ${canonicalId},
+        ${detail.title},
+        ${normalizeTextKey(detail.title)},
+        ${detail.author},
+        ${normalizeTextKey(detail.author)},
+        'en',
+        ${detail.category},
+        ${detail.synopsis},
+        'PUBLIC_DOMAIN',
+        'public-domain',
+        'SHARED_REUSABLE',
+        TRUE,
+        NULL,
+        ${normalizedTextHash},
+        ${chapterStructureHash},
+        ${detail.chapters.length},
+        ${Math.max(1, Math.round(detail.chapters.reduce((s, c) => s + c.wordCount, 0) / 280))},
+        'INGESTED',
+        'v1',
+        ${metadataJson}::jsonb,
+        NOW()
+      )
+      ON CONFLICT (id) DO UPDATE SET
+        title = EXCLUDED.title,
+        author = EXCLUDED.author,
+        normalized_text_hash = EXCLUDED.normalized_text_hash,
+        chapter_structure_hash = EXCLUDED.chapter_structure_hash,
+        chapter_count = EXCLUDED.chapter_count,
+        metadata_json = EXCLUDED.metadata_json,
+        updated_at = NOW()
+    `;
+
+    // Replace chapters cleanly if upgrading an earlier extraction version
+    await sql`DELETE FROM canonical_chapters WHERE canonical_book_id = ${canonicalId}`;
+
+    const BATCH_SIZE = 6;
+    for (let i = 0; i < detail.chapters.length; i += BATCH_SIZE) {
+      const batch = detail.chapters.slice(i, i + BATCH_SIZE);
+      await Promise.all(
+        batch.map((ch, bIdx) =>
+          sql`
+            INSERT INTO canonical_chapters (
+              canonical_book_id, chapter_id, chapter_order, title,
+              normalized_text_hash, word_count, preview, content_text,
+              detection_method, access_scope, reuse_permitted, owner_user_id, updated_at
+            )
+            VALUES (
+              ${canonicalId},
+              ${ch.id},
+              ${ch.number},
+              ${ch.title},
+              ${chapterHashes[i + bIdx]},
+              ${ch.wordCount},
+              ${ch.preview},
+              ${ch.content},
+              ${ch.detectionMethod || primaryDetectionMethod},
+              'SHARED_REUSABLE',
+              TRUE,
+              NULL,
+              NOW()
+            )
+            ON CONFLICT (canonical_book_id, chapter_id) DO UPDATE SET
+              chapter_order = EXCLUDED.chapter_order,
+              title = EXCLUDED.title,
+              normalized_text_hash = EXCLUDED.normalized_text_hash,
+              word_count = EXCLUDED.word_count,
+              preview = EXCLUDED.preview,
+              content_text = EXCLUDED.content_text,
+              detection_method = EXCLUDED.detection_method,
+              updated_at = NOW()
+          `,
+        ),
+      );
+    }
+  } catch (err: any) {
+    console.warn(`[publicLibrary] Failed persisting Gutenberg book ${canonicalId}: ${err?.message || err}`);
+  }
+}
+
 export async function getPublicBookDetail(bookId: string): Promise<PublicBookDetail | null> {
   if (gutenbergBookCache.has(bookId)) {
     return gutenbergBookCache.get(bookId)!;
@@ -611,11 +726,20 @@ export async function getPublicBookDetail(bookId: string): Promise<PublicBookDet
     return null;
   }
 
-  // Fetch metadata (with fast 4s timeout) + direct CDN plain text in parallel
+  const canonicalId = `gutenberg-${gutenbergId}`;
+
+  // 1. Check Neon persistent chapter store first (reuses already-verified intelligent extraction!)
+  const persisted = await loadPersistedGutenbergBook(canonicalId, gutenbergId, bookId);
+  if (persisted) {
+    gutenbergBookCache.set(bookId, persisted);
+    gutenbergBookCache.set(canonicalId, persisted);
+    return persisted;
+  }
+
+  // 2. Fetch Gutendex metadata to discover HTML/EPUB/Text formats
   const curatedMeta = CURATED_PUBLIC_BOOKS.find((b) => b.gutenbergId === gutenbergId);
-  let summary: PublicBookSummary | null = curatedMeta
-    ? { ...curatedMeta }
-    : null;
+  let summary: PublicBookSummary | null = curatedMeta ? { ...curatedMeta } : null;
+  let preferredHtmlUrl: string | undefined;
   let preferredTextUrl: string | undefined;
 
   try {
@@ -628,28 +752,32 @@ export async function getPublicBookDetail(bookId: string): Promise<PublicBookDet
     if (metaRes.ok) {
       const meta = (await metaRes.json()) as GutendexBook;
       summary = mapGutendexSummary(meta);
+      preferredHtmlUrl =
+        meta.formats?.['text/html'] ||
+        meta.formats?.['text/html; charset=utf-8'] ||
+        meta.formats?.['text/html; charset=iso-8859-1'];
       preferredTextUrl =
         meta.formats?.['text/plain; charset=utf-8'] ||
         meta.formats?.['text/plain; charset=us-ascii'] ||
         meta.formats?.['text/plain'];
     }
   } catch {
-    // Proceed directly to Gutenberg CDN text download
+    // Proceed directly to Gutenberg CDN structured HTML + text downloads
   }
 
-  const candidateUrls = [
-    preferredTextUrl,
-    `https://www.gutenberg.org/cache/epub/${gutenbergId}/pg${gutenbergId}.txt`,
-    `https://www.gutenberg.org/ebooks/${gutenbergId}.txt.utf-8`,
-    `https://www.gutenberg.org/files/${gutenbergId}/${gutenbergId}-0.txt`,
+  // 3. Download structured HTML FIRST so we preserve native heading tags & TOC navigation!
+  const htmlCandidateUrls = [
+    preferredHtmlUrl,
+    `https://www.gutenberg.org/cache/epub/${gutenbergId}/pg${gutenbergId}-images.html`,
+    `https://www.gutenberg.org/cache/epub/${gutenbergId}/pg${gutenbergId}.html`,
   ].filter(Boolean) as string[];
 
-  let rawText = '';
-  for (const url of candidateUrls) {
+  let rawHtml = '';
+  for (const url of htmlCandidateUrls) {
     try {
-      const downloaded = await downloadTextWithFallback(url);
-      if (downloaded && downloaded.length > 500) {
-        rawText = downloaded;
+      const downloaded = await downloadRemoteDocument(url, 'text/html,application/xhtml+xml,*/*');
+      if (downloaded && downloaded.length > 800 && /<(?:html|body|h1|h2|p|div)\b/i.test(downloaded)) {
+        rawHtml = downloaded;
         break;
       }
     } catch {
@@ -657,11 +785,6 @@ export async function getPublicBookDetail(bookId: string): Promise<PublicBookDet
     }
   }
 
-  if (!rawText) {
-    throw new Error(`Unable to download full text from Project Gutenberg (#${gutenbergId})`);
-  }
-
-  const chapters = parsePlainTextIntoChapters(rawText, 40);
   const palette = paletteForId(gutenbergId);
   const fallbackSummary: PublicBookSummary = summary || {
     id: bookId,
@@ -678,13 +801,71 @@ export async function getPublicBookDetail(bookId: string): Promise<PublicBookDet
     hasFullText: true,
   };
 
+  // Run HTML structural pass first; if HTML is missing or yields low confidence, also download plain text
+  let rawText = '';
+  let extraction = rawHtml
+    ? await extractBookChaptersIntelligently({
+        bookTitle: fallbackSummary.title,
+        author: fallbackSummary.author,
+        rawHtml,
+        allowAiBoundaryDetection: false,
+      })
+    : null;
+
+  if (!extraction || extraction.confidence !== 'high' || extraction.chapters.length < 2) {
+    const textCandidateUrls = [
+      preferredTextUrl,
+      `https://www.gutenberg.org/cache/epub/${gutenbergId}/pg${gutenbergId}.txt`,
+      `https://www.gutenberg.org/ebooks/${gutenbergId}.txt.utf-8`,
+      `https://www.gutenberg.org/files/${gutenbergId}/${gutenbergId}-0.txt`,
+    ].filter(Boolean) as string[];
+
+    for (const url of textCandidateUrls) {
+      try {
+        const downloaded = await downloadRemoteDocument(url, 'text/plain,*/*');
+        if (downloaded && downloaded.length > 500) {
+          rawText = downloaded;
+          break;
+        }
+      } catch {
+        continue;
+      }
+    }
+
+    if (!rawHtml && !rawText) {
+      throw new Error(`Unable to download full text from Project Gutenberg (#${gutenbergId})`);
+    }
+
+    extraction = await extractBookChaptersIntelligently({
+      bookTitle: fallbackSummary.title,
+      author: fallbackSummary.author,
+      rawHtml: rawHtml || null,
+      rawText: rawText || null,
+      allowAiBoundaryDetection: true,
+    });
+  }
+
+  console.log(
+    `[publicLibrary] Extracted "${fallbackSummary.title}" (#${gutenbergId}): ${extraction.chapters.length} chapters via ${extraction.primaryDetectionMethod} (confidence=${extraction.confidence}, words=${extraction.inspection.totalWords})`,
+  );
+
   const detail: PublicBookDetail = {
     ...fallbackSummary,
     id: bookId,
-    chapterCount: chapters.length,
-    chapters,
+    chapterCount: extraction.chapters.length,
+    chapters: extraction.chapters,
   };
 
   gutenbergBookCache.set(bookId, detail);
+  gutenbergBookCache.set(canonicalId, detail);
+
+  // Persist structured chapters in Neon so future opens & users reuse them instantly
+  await persistGutenbergBookChapters(
+    canonicalId,
+    detail,
+    extraction.primaryDetectionMethod,
+    extraction.confidence,
+  );
+
   return detail;
 }

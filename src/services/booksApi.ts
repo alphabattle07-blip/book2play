@@ -47,11 +47,13 @@ function cleanParagraphText(text: string): string {
     .join('\n\n');
 }
 
-function parsePlainTextIntoChapters(rawText: string, maxChapters = 40): BookChapter[] {
+function parsePlainTextIntoChapters(rawText: string, maxChapters = 200): BookChapter[] {
   const clean = stripGutenbergBoilerplate(rawText);
 
+  // Supports CHAPTER/BOOK/PART/LETTER/ESSAY (Arabic, Roman, written numbers),
+  // standalone Roman numerals (I, II, III), numbered headings, and descriptive ALL-CAPS headings.
   const headingRegex =
-    /^(?:(?:CHAPTER|BOOK|PART|SECTION|LETTER|ESSAY|ACT)\s+(?:[IVXLCDM]+|\d+|ONE|TWO|THREE|FOUR|FIVE|SIX|SEVEN|EIGHT|NINE|TEN|ELEVEN|TWELVE|FIRST|SECOND|THIRD|FOURTH|FIFTH|SIXTH|SEVENTH|EIGHTH|NINTH|TENTH)(?:[.:—\-\s][^\n]{0,90})?|(?:THE\s+)?(?:FIRST|SECOND|THIRD|FOURTH|FIFTH|SIXTH|SEVENTH|EIGHTH|NINTH|TENTH|ELEVENTH|TWELFTH)\s+(?:BOOK|CHAPTER|PART)(?:[.:—\-\s][^\n]{0,80})?|[IVXLCDM]{1,6}\.\s+[A-Z][^\n]{2,80})$/gim;
+    /^(?:(?:CHAPTER|CHAP\.?|BOOK|PART|SECTION|LETTER|ESSAY|ACT|CANTO|LESSON|STAVE|DISCOURSE)\s+(?:THE\s+)?(?:[IVXLCDM]{1,7}|\d{1,3}|ONE|TWO|THREE|FOUR|FIVE|SIX|SEVEN|EIGHT|NINE|TEN|ELEVEN|TWELVE|THIRTEEN|FOURTEEN|FIFTEEN|SIXTEEN|SEVENTEEN|EIGHTEEN|NINETEEN|TWENTY|FIRST|SECOND|THIRD|FOURTH|FIFTH|SIXTH|SEVENTH|EIGHTH|NINTH|TENTH|ELEVENTH|TWELFTH)(?:[.:—\-–\s][^\n]{0,90})?|(?:THE\s+)?(?:FIRST|SECOND|THIRD|FOURTH|FIFTH|SIXTH|SEVENTH|EIGHTH|NINTH|TENTH|ELEVENTH|TWELFTH)\s+(?:BOOK|CHAPTER|PART|SECTION)(?:[.:—\-–\s][^\n]{0,80})?|[IVXLCDM]{1,6}[.:—\-–]\s+[A-Z][^\n]{2,80}|\n[IVXLCDM]{1,6}\.?(?=\n\n))$/gim;
 
   const allMatches = Array.from(clean.matchAll(headingRegex));
   const chapters: BookChapter[] = [];
@@ -67,7 +69,7 @@ function parsePlainTextIntoChapters(rawText: string, maxChapters = 40): BookChap
       const words = body.split(/\s+/).filter(Boolean);
 
       // Skip Table of Contents stubs
-      if (words.length < 90) continue;
+      if (words.length < 65) continue;
 
       const num = chapters.length + 1;
       chapters.push({
@@ -79,58 +81,55 @@ function parsePlainTextIntoChapters(rawText: string, maxChapters = 40): BookChap
         estimatedPlayMinutes: 1,
         preview: body.slice(0, 165).replace(/\n/g, ' ') + '...',
         content: body,
+        detectionMethod: 'heading_pattern',
       });
     }
   }
 
-  if (chapters.length > 0) {
+  if (chapters.length >= 2) {
     return chapters;
   }
 
-  // Fallback: split full book into readable ~900-word chapters preserving full real text
-  const paragraphs = cleanParagraphText(clean).split('\n\n');
-  let buffer: string[] = [];
-  let bufferWords = 0;
+  // Fallback: check authorial section dividers (* * *, ---) — NEVER arbitrarily chop by word count
+  const dividerParts = clean
+    .split(/\n\s*(?:\*\s*\*\s*\*[\s*]*|-{4,}|={4,}|#\s*#\s*#)\s*\n/g)
+    .map((part) => cleanParagraphText(part))
+    .filter((part) => part.split(/\s+/).filter(Boolean).length >= 250);
 
-  for (const para of paragraphs) {
-    const wc = para.split(/\s+/).filter(Boolean).length;
-    buffer.push(para);
-    bufferWords += wc;
-
-    if (bufferWords >= 900 && chapters.length < maxChapters) {
-      const body = buffer.join('\n\n');
-      const num = chapters.length + 1;
-      chapters.push({
-        id: `part-${num}`,
-        number: num,
-        title: `Chapter ${num}`,
-        wordCount: bufferWords,
-        estimatedReadMinutes: Math.max(1, Math.round(bufferWords / 220)),
+  if (dividerParts.length >= 2 && dividerParts.length <= maxChapters) {
+    return dividerParts.map((body, idx) => {
+      const wc = body.split(/\s+/).filter(Boolean).length;
+      return {
+        id: `ch-${idx + 1}`,
+        number: idx + 1,
+        title: `Part ${idx + 1}`,
+        wordCount: wc,
+        estimatedReadMinutes: Math.max(1, Math.round(wc / 220)),
         estimatedPlayMinutes: 1,
         preview: body.slice(0, 165).replace(/\n/g, ' ') + '...',
         content: body,
-      });
-      buffer = [];
-      bufferWords = 0;
-    }
-  }
-
-  if (bufferWords >= 60 && chapters.length < maxChapters) {
-    const body = buffer.join('\n\n');
-    const num = chapters.length + 1;
-    chapters.push({
-      id: `part-${num}`,
-      number: num,
-      title: `Chapter ${num}`,
-      wordCount: bufferWords,
-      estimatedReadMinutes: Math.max(1, Math.round(bufferWords / 220)),
-      estimatedPlayMinutes: 1,
-      preview: body.slice(0, 165).replace(/\n/g, ' ') + '...',
-      content: body,
+        detectionMethod: 'fallback_thematic',
+      };
     });
   }
 
-  return chapters;
+  // Single continuous work fallback — keeps original book intact without word-count chopping
+  const fullClean = cleanParagraphText(clean);
+  const fullWords = fullClean.split(/\s+/).filter(Boolean).length;
+  if (fullWords === 0) return [];
+  return [
+    {
+      id: 'ch-1',
+      number: 1,
+      title: 'Complete Work',
+      wordCount: fullWords,
+      estimatedReadMinutes: Math.max(1, Math.round(fullWords / 220)),
+      estimatedPlayMinutes: 1,
+      preview: fullClean.slice(0, 165).replace(/\n/g, ' ') + '...',
+      content: fullClean,
+      detectionMethod: 'fallback_single_work',
+    },
+  ];
 }
 
 async function searchOpenLibraryDirect(query: string): Promise<LibraryBook[]> {
@@ -425,14 +424,14 @@ export async function fetchBookDetail(
     return localStoredPdf;
   }
 
-  // 1. Try Book2Play backend first (handles uploaded/canonical PDFs + caches full Project Gutenberg chapters)
+  // 1. Try Book2Play backend first (handles uploaded/canonical books + intelligent HTML/EPUB/AI Gutenberg chapter extraction cached in Neon)
   try {
     const controller = new AbortController();
     const isBackendHosted =
       resolvedId.startsWith('upload-') ||
       resolvedId.startsWith('canon-') ||
       resolvedId.startsWith('priv-');
-    const timeoutMs = isBackendHosted ? 10000 : 3500;
+    const timeoutMs = isBackendHosted ? 15000 : 25000;
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     const headers: Record<string, string> = {};
     if (authToken) {
@@ -524,7 +523,7 @@ export async function fetchBookDetail(
         return null;
       }
 
-      const chapters = parsePlainTextIntoChapters(fullText, 40);
+      const chapters = parsePlainTextIntoChapters(fullText, 200);
       const detail: LibraryBook = {
         id: resolvedId,
         gutenbergId,
