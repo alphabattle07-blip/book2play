@@ -1,0 +1,58 @@
+# Book2Play Backend — Render Blueprint (Docker Web Service)
+# Connect your GitHub repository on https://dashboard.render.com -> New -> Blueprint
+services:
+  - type: web
+    name: book2play-api
+    runtime: docker
+    rootDir: server
+    dockerfilePath: ./Dockerfile
+    plan: starter
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: LLM_PROVIDER
+        value: gemini
+      - key: GEMINI_TEXT_MODEL
+        value: gemini-3.5-flash-lite
+      - key: TTS_PROVIDER
+        value: edge-tts
+      - key: TTS_VOICE_MODE
+        value: single
+      - key: TTS_NARRATOR_VOICE
+        value: en-US-AndrewNeural
+      - key: VIDEO_ASPECT_RATIO
+        value: "9:16"
+      - key: IMAGE_GEN_ENABLED
+        value: "true"
+      - key: EDITORIAL_SKETCH_MODE
+        value: hybrid
+      - key: GEMINI_IMAGE_MODEL
+        value: gemini-3.1-flash-image
+      - key: SUPABASE_STORAGE_BUCKET
+        value: book2play
+      - key: SUPABASE_PUBLIC_BUCKET
+        value: "false"
+      - key: MAX_CONCURRENT_FFMPEG
+        value: "1"
+      - key: MAX_CONCURRENT_CHAPTER_JOBS
+        value: "2"
+      # Secrets — fill these in securely inside the Render Dashboard:
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: ADMIN_API_KEY
+        sync: false
+      # Optional free image generator (Cloudflare Workers AI):
+      - key: CLOUDFLARE_ACCOUNT_ID
+        sync: false
+      - key: CLOUDFLARE_API_TOKEN
+        sync: false

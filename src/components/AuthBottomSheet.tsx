@@ -1,113 +1,226 @@
 import React, { useState } from 'react';
 import {
+  ActivityIndicator,
   KeyboardAvoidingView,
   Modal,
   Platform,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from 'react-native';
-import { Feather, FontAwesome } from '@expo/vector-icons';
-import { colors, radii, spacing, typography } from '../constants/theme';
-import { AuthMethod } from '../context/OnboardingContext';
+import { Feather } from '@expo/vector-icons';
+import { radii, spacing, typography } from '../constants/theme';
+import { useTheme } from '../context/ThemeContext';
+import { AuthResponse, loginUser, registerUser } from '../services/authApi';
 import { PrimaryButton } from './PrimaryButton';
 
 interface AuthBottomSheetProps {
   visible: boolean;
+  initialMode?: 'login' | 'register';
   onClose: () => void;
-  onAuthenticated: (method: Exclude<AuthMethod, null>) => void;
+  onAuthenticated: (session: AuthResponse) => void;
 }
 
-export function AuthBottomSheet({ visible, onClose, onAuthenticated }: AuthBottomSheetProps) {
-  const [emailMode, setEmailMode] = useState(false);
+export function AuthBottomSheet({
+  visible,
+  initialMode = 'login',
+  onClose,
+  onAuthenticated,
+}: AuthBottomSheetProps) {
+  const { colors } = useTheme();
+  const [mode, setMode] = useState<'login' | 'register'>(initialMode);
+  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const resetForm = () => {
+    setError(null);
+    setPassword('');
+    setConfirmPassword('');
+    setShowPassword(false);
+  };
 
   const handleClose = () => {
-    setEmailMode(false);
-    setEmail('');
+    if (loading) return;
+    resetForm();
     onClose();
   };
 
-  const handleEmailContinue = () => {
-    if (!email.trim()) return;
-    setEmailMode(false);
-    setEmail('');
-    onAuthenticated('email');
+  const handleSwitchMode = (next: 'login' | 'register') => {
+    setMode(next);
+    setError(null);
   };
+
+  const handleSubmit = async () => {
+    setError(null);
+    const trimmedEmail = email.trim().toLowerCase();
+    const trimmedName = name.trim();
+
+    if (!trimmedEmail || !trimmedEmail.includes('@')) {
+      setError('Please enter a valid email address.');
+      return;
+    }
+
+    if (mode === 'register') {
+      if (trimmedName.length < 2) {
+        setError('Please enter your name (at least 2 characters).');
+        return;
+      }
+      if (password.length < 6) {
+        setError('Password must be at least 6 characters.');
+        return;
+      }
+      if (password !== confirmPassword) {
+        setError('Passwords do not match.');
+        return;
+      }
+    } else if (!password) {
+      setError('Please enter your password.');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const session =
+        mode === 'register'
+          ? await registerUser({
+              name: trimmedName,
+              email: trimmedEmail,
+              password,
+            })
+          : await loginUser({
+              email: trimmedEmail,
+              password,
+            });
+
+      resetForm();
+      setName('');
+      setEmail('');
+      onAuthenticated(session);
+    } catch (err: any) {
+      setError(err?.message || 'Authentication failed. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const canSubmit =
+    mode === 'login'
+      ? email.trim().includes('@') && password.length > 0
+      : name.trim().length >= 2 &&
+        email.trim().includes('@') &&
+        password.length >= 6 &&
+        confirmPassword.length >= 6;
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={handleClose}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={styles.backdrop}
+        style={[styles.backdrop, { backgroundColor: colors.overlay }]}
       >
         <Pressable style={styles.dismissArea} onPress={handleClose} />
 
-        <View style={styles.sheet}>
+        <View
+          style={[
+            styles.sheet,
+            { backgroundColor: colors.white, borderTopColor: colors.surfaceBorder },
+          ]}
+        >
           <View style={styles.closeRow}>
-            {emailMode ? (
-              <Pressable onPress={() => setEmailMode(false)} hitSlop={12}>
-                <Feather name="arrow-left" size={22} color={colors.textPrimary} />
-              </Pressable>
-            ) : (
-              <View />
-            )}
-            <Pressable onPress={handleClose} hitSlop={12}>
+            <Text style={[styles.sheetBadge, { color: colors.accent }]}>BOOK2PLAY ACCOUNT</Text>
+            <Pressable onPress={handleClose} hitSlop={12} disabled={loading}>
               <Feather name="x" size={22} color={colors.textPrimary} />
             </Pressable>
           </View>
 
-          {!emailMode ? (
-            <>
-              <Text style={styles.title}>Start your growth journey today!</Text>
-              <Text style={styles.subtitle}>Create an account and save your progress.</Text>
+          {/* Segmented Sign In / Register Switcher */}
+          <View
+            style={[
+              styles.tabsRow,
+              { backgroundColor: colors.surface, borderColor: colors.surfaceBorder },
+            ]}
+          >
+            <Pressable
+              onPress={() => handleSwitchMode('login')}
+              disabled={loading}
+              style={[
+                styles.tabBtn,
+                mode === 'login' && { backgroundColor: colors.accent },
+              ]}
+            >
+              <Text
+                style={[
+                  styles.tabText,
+                  { color: mode === 'login' ? '#FFFFFF' : colors.textSecondary },
+                ]}
+              >
+                Sign In
+              </Text>
+            </Pressable>
+            <Pressable
+              onPress={() => handleSwitchMode('register')}
+              disabled={loading}
+              style={[
+                styles.tabBtn,
+                mode === 'register' && { backgroundColor: colors.accent },
+              ]}
+            >
+              <Text
+                style={[
+                  styles.tabText,
+                  { color: mode === 'register' ? '#FFFFFF' : colors.textSecondary },
+                ]}
+              >
+                Create Account
+              </Text>
+            </Pressable>
+          </View>
 
-              <View style={styles.buttonStack}>
-                <PrimaryButton
-                  variant="navy"
-                  label="Continue with Google"
-                  onPress={() => onAuthenticated('google')}
-                  leftIcon={
-                    <View style={styles.googleBadge}>
-                      <Text style={styles.googleG}>G</Text>
-                    </View>
-                  }
-                />
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={styles.formBody}
+          >
+            <Text style={[styles.title, { color: colors.textPrimary }]}>
+              {mode === 'login' ? 'Welcome back' : 'Create your account'}
+            </Text>
+            <Text style={[styles.subtitle, { color: colors.textMuted }]}>
+              {mode === 'login'
+                ? 'Sign in to access your synced preferences and library.'
+                : 'Register to save your goals, topics, and progress in the cloud.'}
+            </Text>
 
-                <PrimaryButton
-                  variant="secondary"
-                  label="Continue with Facebook"
-                  onPress={() => onAuthenticated('facebook')}
-                  leftIcon={
-                    <View style={styles.fbBadge}>
-                      <FontAwesome name="facebook" size={14} color="#FFFFFF" />
-                    </View>
-                  }
-                />
-
-                <PrimaryButton
-                  variant="secondary"
-                  label="Continue with Email"
-                  onPress={() => setEmailMode(true)}
-                  leftIcon={<Feather name="mail" size={19} color={colors.textPrimary} />}
+            {mode === 'register' ? (
+              <View style={styles.fieldGroup}>
+                <Text style={[styles.label, { color: colors.textSecondary }]}>Full Name</Text>
+                <TextInput
+                  value={name}
+                  onChangeText={setName}
+                  placeholder="Alex Morgan"
+                  placeholderTextColor={colors.textMuted}
+                  autoCapitalize="words"
+                  editable={!loading}
+                  style={[
+                    styles.input,
+                    {
+                      borderColor: colors.surfaceBorder,
+                      backgroundColor: colors.surface,
+                      color: colors.textPrimary,
+                    },
+                  ]}
                 />
               </View>
+            ) : null}
 
-              <Text style={styles.legal}>
-                By continuing you indicate that you&apos;ve read and agree to our{' '}
-                <Text style={styles.legalLink}>Terms of Service</Text> and{' '}
-                <Text style={styles.legalLink}>Privacy Policy</Text>.
-              </Text>
-            </>
-          ) : (
-            <>
-              <Text style={styles.title}>Sign in with Email</Text>
-              <Text style={styles.subtitle}>
-                Enter your email to save your personalized library.
-              </Text>
-
+            <View style={styles.fieldGroup}>
+              <Text style={[styles.label, { color: colors.textSecondary }]}>Email</Text>
               <TextInput
                 value={email}
                 onChangeText={setEmail}
@@ -116,17 +229,105 @@ export function AuthBottomSheet({ visible, onClose, onAuthenticated }: AuthBotto
                 keyboardType="email-address"
                 autoCapitalize="none"
                 autoCorrect={false}
-                style={styles.input}
+                editable={!loading}
+                style={[
+                  styles.input,
+                  {
+                    borderColor: colors.surfaceBorder,
+                    backgroundColor: colors.surface,
+                    color: colors.textPrimary,
+                  },
+                ]}
               />
+            </View>
 
-              <PrimaryButton
-                variant="primary"
-                label="Continue"
-                disabled={!email.trim().includes('@')}
-                onPress={handleEmailContinue}
-              />
-            </>
-          )}
+            <View style={styles.fieldGroup}>
+              <Text style={[styles.label, { color: colors.textSecondary }]}>Password</Text>
+              <View
+                style={[
+                  styles.passwordWrap,
+                  {
+                    borderColor: colors.surfaceBorder,
+                    backgroundColor: colors.surface,
+                  },
+                ]}
+              >
+                <TextInput
+                  value={password}
+                  onChangeText={setPassword}
+                  placeholder={mode === 'register' ? 'At least 6 characters' : 'Enter password'}
+                  placeholderTextColor={colors.textMuted}
+                  secureTextEntry={!showPassword}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  editable={!loading}
+                  style={[styles.passwordInput, { color: colors.textPrimary }]}
+                />
+                <Pressable
+                  onPress={() => setShowPassword((prev) => !prev)}
+                  hitSlop={10}
+                  style={styles.eyeBtn}
+                >
+                  <Feather
+                    name={showPassword ? 'eye-off' : 'eye'}
+                    size={18}
+                    color={colors.textMuted}
+                  />
+                </Pressable>
+              </View>
+            </View>
+
+            {mode === 'register' ? (
+              <View style={styles.fieldGroup}>
+                <Text style={[styles.label, { color: colors.textSecondary }]}>
+                  Confirm Password
+                </Text>
+                <TextInput
+                  value={confirmPassword}
+                  onChangeText={setConfirmPassword}
+                  placeholder="Re-enter password"
+                  placeholderTextColor={colors.textMuted}
+                  secureTextEntry={!showPassword}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  editable={!loading}
+                  style={[
+                    styles.input,
+                    {
+                      borderColor: colors.surfaceBorder,
+                      backgroundColor: colors.surface,
+                      color: colors.textPrimary,
+                    },
+                  ]}
+                />
+              </View>
+            ) : null}
+
+            {error ? (
+              <View style={styles.errorBox}>
+                <Feather name="alert-circle" size={15} color="#DC2626" />
+                <Text style={styles.errorText}>{error}</Text>
+              </View>
+            ) : null}
+
+            <View style={styles.submitWrap}>
+              {loading ? (
+                <View style={[styles.loadingBtn, { backgroundColor: '#F97316' }]}>
+                  <ActivityIndicator size="small" color="#FFFFFF" />
+                  <Text style={styles.loadingBtnText}>
+                    {mode === 'register' ? 'Creating account...' : 'Signing in...'}
+                  </Text>
+                </View>
+              ) : (
+                <PrimaryButton
+                  variant="primary"
+                  label={mode === 'register' ? 'Create Account' : 'Sign In'}
+                  disabled={!canSubmit}
+                  onPress={handleSubmit}
+                />
+              )}
+            </View>
+          </ScrollView>
         </View>
       </KeyboardAvoidingView>
     </Modal>
@@ -136,81 +337,124 @@ export function AuthBottomSheet({ visible, onClose, onAuthenticated }: AuthBotto
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: colors.overlay,
     justifyContent: 'flex-end',
   },
   dismissArea: {
     flex: 1,
   },
   sheet: {
-    backgroundColor: colors.white,
     borderTopLeftRadius: radii.xl,
     borderTopRightRadius: radii.xl,
+    borderTopWidth: 1,
     paddingHorizontal: spacing.xl,
     paddingTop: spacing.lg,
-    paddingBottom: 34,
+    paddingBottom: 30,
+    maxHeight: '88%',
   },
   closeRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: spacing.sm,
+    marginBottom: 14,
+  },
+  sheetBadge: {
+    ...typography.stepLabel,
+  },
+  tabsRow: {
+    flexDirection: 'row',
+    borderRadius: radii.sm,
+    padding: 4,
+    borderWidth: 1,
+    marginBottom: 16,
+    gap: 4,
+  },
+  tabBtn: {
+    flex: 1,
+    paddingVertical: 9,
+    borderRadius: 7,
+    alignItems: 'center',
+  },
+  tabText: {
+    fontSize: 13.5,
+    fontWeight: '700',
+  },
+  formBody: {
+    paddingBottom: 8,
   },
   title: {
     ...typography.h2,
-    textAlign: 'center',
-    marginBottom: 6,
+    marginBottom: 4,
   },
   subtitle: {
     ...typography.body,
-    fontSize: 14,
-    textAlign: 'center',
-    color: colors.textMuted,
-    marginBottom: spacing.xl,
+    fontSize: 13.5,
+    marginBottom: 16,
   },
-  buttonStack: {
-    gap: 10,
-    marginBottom: spacing.lg,
+  fieldGroup: {
+    marginBottom: 12,
+    gap: 6,
   },
-  googleBadge: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    backgroundColor: colors.white,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  googleG: {
-    fontSize: 13,
-    fontWeight: '800',
-    color: '#4285F4',
-  },
-  fbBadge: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    backgroundColor: '#1877F2',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  legal: {
-    ...typography.caption,
-    textAlign: 'center',
-    paddingHorizontal: spacing.sm,
-  },
-  legalLink: {
-    textDecorationLine: 'underline',
-    color: colors.textSecondary,
+  label: {
+    fontSize: 12.5,
+    fontWeight: '700',
   },
   input: {
-    height: 50,
+    height: 48,
     borderRadius: radii.sm,
     borderWidth: 1.5,
-    borderColor: colors.surfaceBorder,
-    backgroundColor: colors.surface,
     paddingHorizontal: 14,
     fontSize: 15,
-    color: colors.textPrimary,
-    marginBottom: spacing.lg,
+  },
+  passwordWrap: {
+    height: 48,
+    borderRadius: radii.sm,
+    borderWidth: 1.5,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingLeft: 14,
+    paddingRight: 10,
+  },
+  passwordInput: {
+    flex: 1,
+    fontSize: 15,
+    height: '100%',
+  },
+  eyeBtn: {
+    padding: 4,
+  },
+  errorBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: '#FEF2F2',
+    borderColor: '#FECACA',
+    borderWidth: 1,
+    borderRadius: radii.sm,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    marginTop: 4,
+    marginBottom: 10,
+  },
+  errorText: {
+    flex: 1,
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#B91C1C',
+  },
+  submitWrap: {
+    marginTop: 8,
+  },
+  loadingBtn: {
+    height: 50,
+    borderRadius: radii.sm,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+  },
+  loadingBtnText: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#FFFFFF',
   },
 });

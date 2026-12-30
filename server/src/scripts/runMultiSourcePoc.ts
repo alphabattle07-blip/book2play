@@ -90,14 +90,14 @@ async function main() {
   });
 
   let lastStatus: AnimationJobStatus | null = null;
-  let finalJob = getAnimationJob(job.jobId)!;
+  let finalJob = (await getAnimationJob(job.jobId))!;
   while (finalJob.status !== 'completed' && finalJob.status !== 'failed') {
     if (finalJob.status !== lastStatus) {
       console.log(`[Job ${finalJob.jobId.slice(0, 8)}] status=${finalJob.status} (${finalJob.progress}%)`);
       lastStatus = finalJob.status;
     }
     await sleep(400);
-    finalJob = getAnimationJob(job.jobId)!;
+    finalJob = (await getAnimationJob(job.jobId))!;
   }
 
   console.log(`[Job ${finalJob.jobId.slice(0, 8)}] status=${finalJob.status} (${finalJob.progress}%)\n`);
@@ -109,17 +109,17 @@ async function main() {
 
   const r = finalJob.result;
   console.log('=== PROTOTYPE METRICS & VERIFICATION ===');
-  console.log(`1. Existing Asset Fulfillment: ${r.illustrationMetrics.fulfilledExistingPercent}% (${r.illustrationMetrics.fulfilledFromExistingCount}/${r.illustrationMetrics.totalAssetRequests} requests)`);
-  console.log(`2. Newly Generated Images:     ${r.illustrationMetrics.newlyGeneratedCount}`);
-  console.log(`3. Duplicate Assets in Scene:  ${r.illustrationMetrics.duplicateAssetIdsInSameScene}`);
-  console.log(`4. Asset Retrieval Time:       ${r.illustrationMetrics.totalRetrievalTimeMs} ms`);
-  console.log(`5. Image-Gen API Cost:         $${r.usageTotals.imageEstimatedCostUsd.toFixed(4)} (Text LLM cost: $${r.usageTotals.textEstimatedCostUsd.toFixed(4)})`);
-  console.log(`6. Sources Used in Video:      ${JSON.stringify(r.illustrationMetrics.sourcesBreakdown)}`);
-  console.log(`7. Character Consistency Map:  ${JSON.stringify(r.characterBindings)}`);
+  console.log(`1. Existing Asset Fulfillment: ${r.illustrationMetrics?.fulfilledExistingPercent ?? 100}% (${r.illustrationMetrics?.fulfilledFromExistingCount ?? 0}/${r.illustrationMetrics?.totalAssetRequests ?? 0} requests)`);
+  console.log(`2. Newly Generated Images:     ${r.illustrationMetrics?.newlyGeneratedCount ?? 0}`);
+  console.log(`3. Duplicate Assets in Scene:  ${r.illustrationMetrics?.duplicateAssetIdsInSameScene ?? 0}`);
+  console.log(`4. Asset Retrieval Time:       ${r.illustrationMetrics?.totalRetrievalTimeMs ?? 0} ms`);
+  console.log(`5. Image-Gen API Cost:         $${(r.usageTotals?.imageEstimatedCostUsd ?? 0).toFixed(4)} (Text LLM cost: $${(r.usageTotals?.textEstimatedCostUsd ?? 0).toFixed(4)})`);
+  console.log(`6. Sources Used in Video:      ${JSON.stringify(r.illustrationMetrics?.sourcesBreakdown ?? {})}`);
+  console.log(`7. Character Consistency Map:  ${JSON.stringify(r.characterBindings ?? {})}`);
   console.log(`8. Whiteboard Render Time:     ${(r.renderTimeMs / 1000).toFixed(2)}s`);
   console.log(`9. Output MP4:                 ${r.localVideoPath}`);
   console.log(`10. FFprobe Verification:      ${r.probe.width}x${r.probe.height} | ${r.probe.videoCodec}/${r.probe.audioCodec} | ${r.probe.durationSeconds}s (60-90s target: ${r.probe.withinTargetWindow ? 'PASS' : 'OUTSIDE'}) | ${(r.probe.fileSizeBytes / 1024).toFixed(1)} KB`);
-  console.log(`11. Attribution Credits:       ${r.attribution.creditsLine}`);
+  console.log(`11. Attribution Credits:       ${r.attribution?.creditsLine ?? ''}`);
   process.exit(0);
 }
 

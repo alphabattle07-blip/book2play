@@ -148,7 +148,10 @@ export async function ingestUploadedPdf(params: {
     const rawJson = await fs.readFile(extractJsonPath, 'utf-8');
     extracted = JSON.parse(rawJson);
   } finally {
+    // Delete both temporary JSON AND raw uploaded PDF binary immediately after extraction
+    // so large PDF files never bloat server storage (the user's phone stores their library locally).
     await fs.unlink(extractJsonPath).catch(() => undefined);
+    await fs.unlink(savedPdfPath).catch(() => undefined);
   }
 
   const fallbackTitle = cleanFileNameToTitle(params.originalFileName) || 'My Uploaded Book';

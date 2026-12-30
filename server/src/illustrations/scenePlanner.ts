@@ -1,5 +1,6 @@
 import { env } from '../config/env.js';
 import { ChapterPlay, SceneSpec } from '../schemas/chapterPlaySchema.js';
+import { AssetAccessPolicy } from '../services/assetRegistryService.js';
 import { resolveVisualRequest } from './assetResolver.js';
 import {
   MODULAR_CHARACTER_PROFILES,
@@ -35,6 +36,7 @@ export interface SceneLayerSpec {
   layerId: string;
   role: 'character' | 'object' | 'environment';
   assetId: string;
+  persistentAssetId?: string;
   assetName: string;
   source: IllustrationAsset['source'];
   localPath: string;
@@ -333,9 +335,18 @@ function buildVisualBeatForScene(
   };
 }
 
+export interface PlanStoryboardContext {
+  bookId: string;
+  chapterId: string;
+  configVersion?: string;
+  accessPolicy?: AssetAccessPolicy;
+  requestingUserId?: string | null;
+}
+
 export async function planChapterStoryboard(
   play: ChapterPlay,
   extraMissingTestQuery?: string,
+  assetContext?: PlanStoryboardContext,
 ): Promise<PlannedChapterStoryboard> {
   // 1. Lock every named character in this chapter to a unique, consistent ModularCharacterProfile
   const usedProfileIds = new Set<string>();
@@ -373,6 +384,7 @@ export async function planChapterStoryboard(
   const sceneTransitions: SceneTransitionType[] = ['fade', 'wipe_left', 'fade', 'wipe_right'];
 
   // Pre-generate all story-accurate scene illustrations in parallel when Gemini supplied exact `image_prompt`s!
+  // Each generated image is immediately checked in Neon + persistent storage and saved independently.
   const useStoryImagePrompts = env.imageGenEnabled && env.editorialSketchMode === 'hybrid';
   const preGeneratedStoryFrames = await Promise.all(
     play.scenes.map(async (scene) => {
@@ -380,6 +392,16 @@ export async function planChapterStoryboard(
         return generateSceneIllustrationFromPrompt(
           scene.imagePrompt,
           inferCategoryFromText(`${scene.backgroundDescription} ${scene.visualActions.join(' ')}`),
+          assetContext
+            ? {
+                bookId: assetContext.bookId,
+                chapterId: assetContext.chapterId,
+                sceneId: `scene-${String(scene.sceneNumber).padStart(3, '0')}`,
+                configVersion: assetContext.configVersion,
+                accessPolicy: assetContext.accessPolicy,
+                requestingUserId: assetContext.requestingUserId,
+              }
+            : undefined,
         );
       }
       return null;
@@ -413,6 +435,7 @@ export async function planChapterStoryboard(
         layerId: `s${scene.sceneNumber}_story_frame`,
         role: 'environment',
         assetId: storyFrame.asset.id,
+        persistentAssetId: storyFrame.persistentAssetId,
         assetName: scene.title,
         source: storyFrame.asset.source,
         localPath: storyFrame.asset.localPath,
@@ -444,6 +467,14 @@ export async function planChapterStoryboard(
       const bespoke = await generateBespokeEditorialSketch(
         sketchPrompt,
         inferCategoryFromText(scene.backgroundDescription),
+        assetContext
+          ? {
+              bookId: assetContext.bookId,
+              chapterId: assetContext.chapterId,
+              sceneId: `scene-${String(scene.sceneNumber).padStart(3, '0')}`,
+              configVersion: assetContext.configVersion,
+            }
+          : undefined,
       );
       if (bespoke) {
         totalAssetRequests += 1;
@@ -460,6 +491,7 @@ export async function planChapterStoryboard(
           layerId: `s${scene.sceneNumber}_editorial_hero`,
           role: 'environment',
           assetId: bespoke.asset.id,
+          persistentAssetId: bespoke.persistentAssetId,
           assetName: bespoke.asset.name,
           source: bespoke.asset.source,
           localPath: bespoke.asset.localPath,
@@ -480,6 +512,14 @@ export async function planChapterStoryboard(
       const bespokeThinker = await generateBespokeEditorialSketch(
         `expressive upper-body editorial ink sketch of ${charDesc}, scratching head thoughtfully while reflecting on ${visualBeat.heroTerm}`,
         'people',
+        assetContext
+          ? {
+              bookId: assetContext.bookId,
+              chapterId: assetContext.chapterId,
+              sceneId: `scene-${String(scene.sceneNumber).padStart(3, '0')}`,
+              configVersion: assetContext.configVersion,
+            }
+          : undefined,
       );
       if (bespokeThinker) {
         totalAssetRequests += 1;
@@ -497,6 +537,7 @@ export async function planChapterStoryboard(
           layerId: `s${scene.sceneNumber}_temple_thinker`,
           role: 'character',
           assetId: bespokeThinker.asset.id,
+          persistentAssetId: bespokeThinker.persistentAssetId,
           assetName: play.characters[0]?.name || 'Thinker',
           source: bespokeThinker.asset.source,
           localPath: bespokeThinker.asset.localPath,

@@ -5,25 +5,29 @@ import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { PrimaryButton } from '../../components/PrimaryButton';
 import { StepHeader } from '../../components/StepHeader';
-import { colors, radii, spacing, typography } from '../../constants/theme';
+import { radii, spacing, typography } from '../../constants/theme';
 import { useOnboarding } from '../../context/OnboardingContext';
+import { useTheme } from '../../context/ThemeContext';
 import { TOPIC_OPTIONS } from '../../data/onboardingData';
 
 export default function TopicsScreen() {
   const { selectedTopics, toggleTopic } = useOnboarding();
+  const { colors } = useTheme();
   const hasSelection = selectedTopics.length > 0;
 
   return (
-    <SafeAreaView style={styles.safe}>
-      <View style={styles.container}>
-        <StepHeader step={2} totalSteps={4} />
+    <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]}>
+      <View style={[styles.container, { backgroundColor: colors.background }]}>
+        <StepHeader step={2} totalSteps={3} />
 
         <ScrollView
           style={styles.scroll}
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
         >
-          <Text style={styles.headline}>What would you like to know more about?</Text>
+          <Text style={[styles.headline, { color: colors.textPrimary }]}>
+            What would you like to know more about?
+          </Text>
 
           <View style={styles.optionsList}>
             {TOPIC_OPTIONS.map((topic) => {
@@ -34,13 +38,16 @@ export default function TopicsScreen() {
                   onPress={() => toggleTopic(topic)}
                   style={({ pressed }) => [
                     styles.optionCard,
-                    selected && styles.optionCardSelected,
+                    {
+                      backgroundColor: selected ? colors.blueSelectedBg : colors.surface,
+                      borderColor: selected ? colors.accent : 'transparent',
+                    },
                     pressed && styles.pressed,
                   ]}
                 >
-                  <Text style={styles.optionText}>{topic}</Text>
+                  <Text style={[styles.optionText, { color: colors.textPrimary }]}>{topic}</Text>
                   {selected ? (
-                    <Feather name="check" size={18} color={colors.blue} />
+                    <Feather name="check" size={18} color={colors.accent} />
                   ) : null}
                 </Pressable>
               );
@@ -48,7 +55,12 @@ export default function TopicsScreen() {
           </View>
         </ScrollView>
 
-        <View style={styles.footer}>
+        <View
+          style={[
+            styles.footer,
+            { backgroundColor: colors.background, borderTopColor: colors.surfaceBorder },
+          ]}
+        >
           <PrimaryButton
             label="Next"
             variant="primary"
@@ -64,11 +76,9 @@ export default function TopicsScreen() {
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
-    backgroundColor: colors.white,
   },
   container: {
     flex: 1,
-    backgroundColor: colors.white,
   },
   scroll: {
     flex: 1,
@@ -87,17 +97,11 @@ const styles = StyleSheet.create({
   optionCard: {
     minHeight: 52,
     borderRadius: radii.sm,
-    backgroundColor: colors.surface,
     paddingHorizontal: 16,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     borderWidth: 1.5,
-    borderColor: 'transparent',
-  },
-  optionCardSelected: {
-    backgroundColor: colors.blueSelectedBg,
-    borderColor: colors.blue,
   },
   pressed: {
     opacity: 0.85,
@@ -110,6 +114,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xl,
     paddingTop: spacing.md,
     paddingBottom: spacing.xl,
-    backgroundColor: colors.white,
+    borderTopWidth: 1,
   },
 });

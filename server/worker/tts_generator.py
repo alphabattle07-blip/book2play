@@ -172,6 +172,14 @@ def assign_voice(
     return voice
 
 
+def synth_linux_espeak(text: str, voice: str, out_wav: str) -> None:
+    espeak_bin = shutil.which("espeak-ng") or shutil.which("espeak")
+    if not espeak_bin:
+        raise RuntimeError("Linux espeak-ng binary not available")
+    espeak_voice = "en-us+f3" if any(k in voice for k in ("Ava", "Aria", "Sonia", "Jenny")) else "en-us"
+    subprocess.run([espeak_bin, "-v", espeak_voice, "-s", "158", "-w", out_wav, text], check=True)
+
+
 async def synthesize_segment(
     text: str,
     voice: str,
@@ -184,12 +192,19 @@ async def synthesize_segment(
 
     if provider == "edge-tts":
         mp3_path = str(temp_dir / f"{seg_id}.mp3")
-        try:
-            await synth_edge_tts(text, voice, mp3_path)
-            convert_to_wav(ffmpeg_bin, mp3_path, wav_path)
-            return wav_path, "edge-tts"
-        except Exception as exc:
-            print(f"[tts_generator] edge-tts failed for {seg_id} ({exc}); falling back to macOS say", file=sys.stderr)
+        for attempt in range(1, 3):
+            try:
+                await synth_edge_tts(text, voice, mp3_path)
+                convert_to_wav(ffmpeg_bin, mp3_path, wav_path)
+                return wav_path, "edge-tts"
+            except Exception as exc:
+                if attempt < 2:
+                    await asyncio.sleep(1.2)
+                    continue
+                print(
+                    f"[tts_generator] edge-tts failed for {seg_id} ({exc}); trying local TTS fallback",
+                    file=sys.stderr,
+                )
 
     if platform.system() == "Darwin" and shutil.which("say"):
         aiff_path = str(temp_dir / f"{seg_id}.aiff")
@@ -198,7 +213,13 @@ async def synthesize_segment(
         convert_to_wav(ffmpeg_bin, aiff_path, wav_path)
         return wav_path, "macos-say"
 
-    raise RuntimeError("No working TTS provider available (edge-tts failed and macOS say unavailable).")
+    if shutil.which("espeak-ng") or shutil.which("espeak"):
+        raw_wav = str(temp_dir / f"{seg_id}_espeak.wav")
+        synth_linux_espeak(text, voice, raw_wav)
+        convert_to_wav(ffmpeg_bin, raw_wav, wav_path)
+        return wav_path, "espeak-ng"
+
+    raise RuntimeError("No working TTS provider available (edge-tts, macOS say, and espeak-ng unavailable).")
 
 
 def concat_wavs(ffmpeg_bin: str, wav_paths: List[str], out_wav: str, list_file: Path) -> None:

@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useVideoPlayer, VideoView } from 'expo-video';
-import { colors, radii, spacing, typography } from '../constants/theme';
+import { radii, spacing, ThemeColors, typography } from '../constants/theme';
+import { useTheme } from '../context/ThemeContext';
 import { AnimationJobResponse, resolveVideoUrl } from '../services/animationApi';
 
 interface ChapterAnimationPlayerProps {
@@ -9,17 +10,20 @@ interface ChapterAnimationPlayerProps {
 }
 
 const STATUS_LABELS: Record<string, string> = {
-  pending: 'Queued for generation...',
-  analyzing: 'Analyzing chapter story & lessons...',
-  generating_audio: 'Recording narrator & character voices...',
-  generating_animation: 'Drawing black-and-white 2D scenes...',
-  processing_video: 'Syncing audio & encoding MP4...',
-  uploading: 'Saving finished animation...',
-  completed: 'Ready to play',
-  failed: 'Generation failed',
+  pending: 'Processing...',
+  analyzing: 'Working on it...',
+  generating_audio: 'Getting things ready...',
+  generating_animation: 'Almost there...',
+  processing_video: 'Finishing up...',
+  uploading: 'Just a moment...',
+  completed: 'Done!',
+  failed: 'Something went wrong',
 };
 
 export function ChapterAnimationPlayer({ job }: ChapterAnimationPlayerProps) {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+
   const videoUri = job?.result?.videoUrl ? resolveVideoUrl(job.result.videoUrl) : null;
   const player = useVideoPlayer(videoUri, (instance) => {
     instance.loop = false;
@@ -41,7 +45,7 @@ export function ChapterAnimationPlayer({ job }: ChapterAnimationPlayerProps) {
   if (job.status !== 'completed' || !job.result) {
     return (
       <View style={styles.statusCard}>
-        <ActivityIndicator size="small" color={colors.blue} />
+        <ActivityIndicator size="small" color={colors.accent} />
         <Text style={styles.statusTitle}>{STATUS_LABELS[job.status] || job.status}</Text>
         <View style={styles.progressTrack}>
           <View style={[styles.progressFill, { width: `${job.progress}%` }]} />
@@ -110,82 +114,92 @@ export function ChapterAnimationPlayer({ job }: ChapterAnimationPlayerProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    padding: spacing.lg,
-    gap: spacing.lg,
-  },
-  videoFrame: {
-    borderRadius: radii.lg,
-    overflow: 'hidden',
-    backgroundColor: '#FAF8F3',
-    borderWidth: 1,
-    borderColor: colors.surfaceBorder,
-  },
-  video: {
-    width: '100%',
-    height: '100%',
-  },
-  chapterTitle: {
-    ...typography.h2,
-  },
-  coreMessage: {
-    ...typography.option,
-    color: colors.blue,
-  },
-  section: {
-    backgroundColor: colors.surface,
-    borderRadius: radii.md,
-    padding: spacing.lg,
-    gap: spacing.sm,
-  },
-  sectionTitle: {
-    ...typography.stepLabel,
-    textTransform: 'uppercase',
-  },
-  bodyText: {
-    ...typography.body,
-  },
-  listItem: {
-    ...typography.body,
-    color: colors.textPrimary,
-  },
-  dayRow: {
-    gap: 2,
-    paddingTop: 4,
-  },
-  dayLabel: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: colors.textPrimary,
-  },
-  statusCard: {
-    backgroundColor: colors.surface,
-    borderRadius: radii.md,
-    padding: spacing.xl,
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  statusTitle: {
-    ...typography.option,
-  },
-  errorTitle: {
-    ...typography.option,
-    color: '#B91C1C',
-  },
-  statusText: {
-    ...typography.caption,
-    textAlign: 'center',
-  },
-  progressTrack: {
-    width: '100%',
-    height: 6,
-    backgroundColor: colors.progressTrack,
-    borderRadius: radii.full,
-    overflow: 'hidden',
-  },
-  progressFill: {
-    height: '100%',
-    backgroundColor: colors.brandGreen,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: {
+      padding: spacing.lg,
+      gap: spacing.lg,
+    },
+    videoFrame: {
+      borderRadius: radii.lg,
+      overflow: 'hidden',
+      backgroundColor: '#0B1320',
+      borderWidth: 1,
+      borderColor: colors.surfaceBorder,
+    },
+    video: {
+      width: '100%',
+      height: '100%',
+    },
+    chapterTitle: {
+      ...typography.h2,
+      color: colors.textPrimary,
+    },
+    coreMessage: {
+      ...typography.option,
+      color: colors.accent,
+    },
+    section: {
+      backgroundColor: colors.surface,
+      borderRadius: radii.md,
+      padding: spacing.lg,
+      gap: spacing.sm,
+      borderWidth: 1,
+      borderColor: colors.surfaceBorder,
+    },
+    sectionTitle: {
+      ...typography.stepLabel,
+      color: colors.textMuted,
+      textTransform: 'uppercase',
+    },
+    bodyText: {
+      ...typography.body,
+      color: colors.textSecondary,
+    },
+    listItem: {
+      ...typography.body,
+      color: colors.textPrimary,
+    },
+    dayRow: {
+      gap: 2,
+      paddingTop: 4,
+    },
+    dayLabel: {
+      fontSize: 14,
+      fontWeight: '700',
+      color: colors.textPrimary,
+    },
+    statusCard: {
+      backgroundColor: colors.surface,
+      borderRadius: radii.md,
+      padding: spacing.xl,
+      alignItems: 'center',
+      gap: spacing.sm,
+      borderWidth: 1,
+      borderColor: colors.surfaceBorder,
+    },
+    statusTitle: {
+      ...typography.option,
+      color: colors.textPrimary,
+    },
+    errorTitle: {
+      ...typography.option,
+      color: '#EF4444',
+    },
+    statusText: {
+      ...typography.caption,
+      color: colors.textMuted,
+      textAlign: 'center',
+    },
+    progressTrack: {
+      width: '100%',
+      height: 6,
+      backgroundColor: colors.progressTrack,
+      borderRadius: radii.full,
+      overflow: 'hidden',
+    },
+    progressFill: {
+      height: '100%',
+      backgroundColor: colors.accent,
+    },
+  });

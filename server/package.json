@@ -9,23 +9,31 @@
     "start": "node dist/index.js",
     "typecheck": "tsc --noEmit",
     "import:assets": "tsx src/scripts/importAssets.ts",
-    "poc": "tsx src/scripts/runMultiSourcePoc.ts"
+    "poc": "tsx src/scripts/runMultiSourcePoc.ts",
+    "test:phase1": "tsx src/scripts/testPhase1Acceptance.ts",
+    "test:phase2": "tsx src/scripts/testPhase2Acceptance.ts",
+    "test:phase3": "tsx src/scripts/testPhase3Acceptance.ts"
   },
   "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
     "@resvg/resvg-js": "^2.6.2",
     "@supabase/supabase-js": "^2.49.4",
+    "bcryptjs": "^3.0.3",
     "bullmq": "^5.45.1",
     "cors": "^2.8.5",
     "dotenv": "^16.5.0",
     "express": "^5.1.0",
     "ioredis": "^5.6.1",
+    "jsonwebtoken": "^9.0.3",
     "multer": "^2.5.0",
     "uuid": "^11.1.0",
     "zod": "^3.24.2"
   },
   "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
     "@types/cors": "^2.8.17",
     "@types/express": "^5.0.1",
+    "@types/jsonwebtoken": "^9.0.10",
     "@types/multer": "^2.3.0",
     "@types/node": "^22.14.0",
     "@types/uuid": "^10.0.0",

@@ -16,12 +16,13 @@ import { Feather } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { BookCard } from '../../components/BookCard';
 import { PrimaryButton } from '../../components/PrimaryButton';
-import { colors, radii, spacing, typography } from '../../constants/theme';
+import { ThemeToggleButton } from '../../components/ThemeToggleButton';
+import { radii, spacing, typography } from '../../constants/theme';
 import { useOnboarding } from '../../context/OnboardingContext';
+import { useTheme } from '../../context/ThemeContext';
 import { LIBRARY_CATEGORIES, LOCAL_PUBLIC_BOOKS } from '../../data/publicLibraryData';
 import {
   deleteUploadedBook,
-  fetchUploadedBooks,
   uploadPdfBook,
 } from '../../services/booksApi';
 
@@ -43,38 +44,34 @@ function filenameToTitle(fileName: string): string {
 }
 
 export default function MyLibraryScreen() {
+  const { colors, isDark } = useTheme();
   const { action } = useLocalSearchParams<{ action?: string }>();
   const {
+    isHydrated,
+    authToken,
     savedBookIds,
     generatedPlays,
     uploadedBooks,
-    setUploadedBooks,
     addUploadedBook,
     removeUploadedBook,
   } = useOnboarding();
 
   const [segment, setSegment] = useState<'uploads' | 'saved' | 'plays'>('uploads');
-  const [loadingUploads, setLoadingUploads] = useState(false);
+  const loadingUploads = !isHydrated;
 
   // Upload PDF modal state
   const [pickedPdf, setPickedPdf] = useState<PickedPdf | null>(null);
   const [modalVisible, setModalVisible] = useState(false);
   const [bookTitle, setBookTitle] = useState('');
   const [bookAuthor, setBookAuthor] = useState('');
+  const [bookIsbn, setBookIsbn] = useState('');
   const [bookCategory, setBookCategory] = useState<string>('Self-Growth');
+  const [sourceType, setSourceType] = useState<'LICENSED_CANONICAL' | 'USER_PRIVATE'>(
+    'LICENSED_CANONICAL',
+  );
   const [uploading, setUploading] = useState(false);
+  const [uploadStageLabel, setUploadStageLabel] = useState('');
   const [uploadError, setUploadError] = useState<string | null>(null);
-
-  const loadUploads = useCallback(async () => {
-    setLoadingUploads(true);
-    const list = await fetchUploadedBooks();
-    setUploadedBooks(list);
-    setLoadingUploads(false);
-  }, [setUploadedBooks]);
-
-  useEffect(() => {
-    void loadUploads();
-  }, [loadUploads]);
 
   const handlePickPdf = useCallback(async () => {
     setUploadError(null);
@@ -98,14 +95,15 @@ export default function MyLibraryScreen() {
       });
       setBookTitle(filenameToTitle(file.name || ''));
       setBookAuthor('');
+      setBookIsbn('');
       setBookCategory('Self-Growth');
+      setSourceType('LICENSED_CANONICAL');
       setModalVisible(true);
     } catch (err: any) {
       Alert.alert('Unable to open file picker', err?.message || 'Please try again.');
     }
   }, []);
 
-  // Support deep-link shortcut from Home screen ("Upload PDF")
   useEffect(() => {
     if (action === 'upload') {
       setSegment('uploads');
@@ -113,9 +111,10 @@ export default function MyLibraryScreen() {
     }
   }, [action, handlePickPdf]);
 
-  const handleConfirmUpload = async () => {
+  const handleConfirmUpload = async (forceSeparateEdition = false) => {
     if (!pickedPdf) return;
     setUploading(true);
+    setUploadStageLabel('Processing...');
     setUploadError(null);
     try {
       const created = await uploadPdfBook({
@@ -124,35 +123,34 @@ export default function MyLibraryScreen() {
         mimeType: pickedPdf.mimeType,
         title: bookTitle.trim() || undefined,
         author: bookAuthor.trim() || undefined,
+        isbn: bookIsbn.trim() || undefined,
         category: bookCategory,
+        sourceType,
+        forceSeparateEdition,
+        authToken,
       });
       addUploadedBook(created);
       setModalVisible(false);
       setPickedPdf(null);
       setSegment('uploads');
-      // Take the user straight into their uploaded book's extracted chapters!
       router.push(`/book/${created.id}`);
     } catch (err: any) {
-      setUploadError(
-        err?.message ||
-          'Failed to upload PDF. Make sure the Book2Play backend is running on the same Wi-Fi.',
-      );
+      setUploadError(err?.message || 'Unable to add this book right now. Please try again.');
     } finally {
       setUploading(false);
+      setUploadStageLabel('');
     }
   };
 
   const handleDeleteUpload = (bookId: string, title: string) => {
-    Alert.alert('Remove PDF Book', `Delete "${title}" from your uploaded library?`, [
+    Alert.alert('Remove PDF Book', `Remove "${title}" from this device?`, [
       { text: 'Cancel', style: 'cancel' },
       {
-        text: 'Delete',
+        text: 'Remove',
         style: 'destructive',
         onPress: async () => {
-          const ok = await deleteUploadedBook(bookId);
-          if (ok) {
-            removeUploadedBook(bookId);
-          }
+          await deleteUploadedBook(bookId);
+          removeUploadedBook(bookId);
         },
       },
     ]);
@@ -164,42 +162,90 @@ export default function MyLibraryScreen() {
   );
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
-      <View style={styles.container}>
-        <View style={styles.header}>
+    <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]} edges={['top']}>
+      <View style={[styles.container, { backgroundColor: colors.background }]}>
+        <View style={[styles.header, { borderBottomColor: colors.surfaceBorder }]}>
           <View style={styles.headerTopRow}>
-            <Text style={styles.title}>My Library</Text>
-            <Pressable
-              onPress={handlePickPdf}
-              style={({ pressed }) => [styles.uploadPillBtn, pressed && styles.pressed]}
-            >
-              <Feather name="upload" size={14} color={colors.navy} />
-              <Text style={styles.uploadPillText}>Upload PDF</Text>
-            </Pressable>
+            <Text style={[styles.title, { color: colors.textPrimary }]}>My Library</Text>
+            <View style={styles.headerActions}>
+              <ThemeToggleButton compact />
+              <Pressable
+                onPress={handlePickPdf}
+                style={({ pressed }) => [
+                  styles.uploadPillBtn,
+                  { backgroundColor: '#F97316' },
+                  pressed && styles.pressed,
+                ]}
+              >
+                <Feather name="upload" size={14} color="#FFFFFF" />
+                <Text style={styles.uploadPillText}>Upload PDF</Text>
+              </Pressable>
+            </View>
           </View>
 
-          <View style={styles.segmentRow}>
+          <View
+            style={[
+              styles.segmentRow,
+              { backgroundColor: colors.surface, borderColor: colors.surfaceBorder },
+            ]}
+          >
             <Pressable
               onPress={() => setSegment('uploads')}
-              style={[styles.segmentBtn, segment === 'uploads' && styles.segmentBtnActive]}
+              style={[
+                styles.segmentBtn,
+                segment === 'uploads' && [
+                  styles.segmentBtnActive,
+                  { backgroundColor: colors.white },
+                ],
+              ]}
             >
-              <Text style={[styles.segmentText, segment === 'uploads' && styles.segmentTextActive]}>
+              <Text
+                style={[
+                  styles.segmentText,
+                  { color: segment === 'uploads' ? colors.textPrimary : colors.textMuted },
+                  segment === 'uploads' && styles.segmentTextActive,
+                ]}
+              >
                 {`My PDFs (${uploadedBooks.length})`}
               </Text>
             </Pressable>
             <Pressable
               onPress={() => setSegment('saved')}
-              style={[styles.segmentBtn, segment === 'saved' && styles.segmentBtnActive]}
+              style={[
+                styles.segmentBtn,
+                segment === 'saved' && [
+                  styles.segmentBtnActive,
+                  { backgroundColor: colors.white },
+                ],
+              ]}
             >
-              <Text style={[styles.segmentText, segment === 'saved' && styles.segmentTextActive]}>
+              <Text
+                style={[
+                  styles.segmentText,
+                  { color: segment === 'saved' ? colors.textPrimary : colors.textMuted },
+                  segment === 'saved' && styles.segmentTextActive,
+                ]}
+              >
                 {`Saved (${savedBooks.length})`}
               </Text>
             </Pressable>
             <Pressable
               onPress={() => setSegment('plays')}
-              style={[styles.segmentBtn, segment === 'plays' && styles.segmentBtnActive]}
+              style={[
+                styles.segmentBtn,
+                segment === 'plays' && [
+                  styles.segmentBtnActive,
+                  { backgroundColor: colors.white },
+                ],
+              ]}
             >
-              <Text style={[styles.segmentText, segment === 'plays' && styles.segmentTextActive]}>
+              <Text
+                style={[
+                  styles.segmentText,
+                  { color: segment === 'plays' ? colors.textPrimary : colors.textMuted },
+                  segment === 'plays' && styles.segmentTextActive,
+                ]}
+              >
                 {`Plays (${playList.length})`}
               </Text>
             </Pressable>
@@ -212,39 +258,56 @@ export default function MyLibraryScreen() {
         >
           {segment === 'uploads' ? (
             <>
-              {/* Clean Upload PDF Drop Banner */}
               <Pressable
                 onPress={handlePickPdf}
-                style={({ pressed }) => [styles.uploadBanner, pressed && styles.pressed]}
+                style={({ pressed }) => [
+                  styles.uploadBanner,
+                  {
+                    backgroundColor: colors.accentSoft,
+                    borderColor: isDark ? 'rgba(249,115,22,0.35)' : '#FED7AA',
+                  },
+                  pressed && styles.pressed,
+                ]}
               >
-                <View style={styles.uploadIconCircle}>
-                  <Feather name="file-plus" size={20} color={colors.navy} />
+                <View style={[styles.uploadIconCircle, { backgroundColor: '#F97316' }]}>
+                  <Feather name="file-plus" size={20} color="#FFFFFF" />
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.uploadBannerTitle}>Add Your Own PDF Book</Text>
-                  <Text style={styles.uploadBannerSub}>
+                  <Text style={[styles.uploadBannerTitle, { color: colors.textPrimary }]}>
+                    Add Your Own PDF Book
+                  </Text>
+                  <Text style={[styles.uploadBannerSub, { color: colors.textSecondary }]}>
                     Upload any text PDF — we extract every chapter so you can read or animate it.
                   </Text>
                 </View>
-                <Feather name="chevron-right" size={18} color={colors.blue} />
+                <Feather name="chevron-right" size={18} color={colors.accent} />
               </Pressable>
 
               {loadingUploads && uploadedBooks.length === 0 ? (
                 <View style={styles.loadingWrap}>
-                  <ActivityIndicator size="small" color={colors.blue} />
-                  <Text style={styles.loadingText}>Loading your uploaded PDFs...</Text>
+                  <ActivityIndicator size="small" color={colors.accent} />
+                  <Text style={[styles.loadingText, { color: colors.textMuted }]}>
+                    Loading your uploaded PDFs...
+                  </Text>
                 </View>
               ) : uploadedBooks.length === 0 ? (
-                <View style={styles.emptyCard}>
-                  <Feather name="file-text" size={28} color={colors.blue} />
-                  <Text style={styles.emptyTitle}>No uploaded books yet</Text>
-                  <Text style={styles.emptyBody}>
+                <View
+                  style={[
+                    styles.emptyCard,
+                    { backgroundColor: colors.surface, borderColor: colors.surfaceBorder },
+                  ]}
+                >
+                  <Feather name="file-text" size={28} color={colors.accent} />
+                  <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>
+                    No uploaded books yet
+                  </Text>
+                  <Text style={[styles.emptyBody, { color: colors.textMuted }]}>
                     Upload a PDF textbook, ebook, or study guide (up to 25 MB) to split it into
                     chapters and turn any chapter into an animated play.
                   </Text>
                   <PrimaryButton
                     label="Choose PDF File"
-                    leftIcon={<Feather name="upload" size={15} color={colors.navy} />}
+                    leftIcon={<Feather name="upload" size={15} color="#FFFFFF" />}
                     onPress={handlePickPdf}
                   />
                 </View>
@@ -273,10 +336,17 @@ export default function MyLibraryScreen() {
             </>
           ) : segment === 'saved' ? (
             savedBooks.length === 0 ? (
-              <View style={styles.emptyCard}>
+              <View
+                style={[
+                  styles.emptyCard,
+                  { backgroundColor: colors.surface, borderColor: colors.surfaceBorder },
+                ]}
+              >
                 <Feather name="bookmark" size={28} color={colors.textMuted} />
-                <Text style={styles.emptyTitle}>No saved books yet</Text>
-                <Text style={styles.emptyBody}>
+                <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>
+                  No saved books yet
+                </Text>
+                <Text style={[styles.emptyBody, { color: colors.textMuted }]}>
                   Explore our free public library and bookmark books to turn their chapters into
                   animated plays.
                 </Text>
@@ -298,10 +368,17 @@ export default function MyLibraryScreen() {
               </View>
             )
           ) : playList.length === 0 ? (
-            <View style={styles.emptyCard}>
-              <Feather name="film" size={28} color={colors.blue} />
-              <Text style={styles.emptyTitle}>No generated plays yet</Text>
-              <Text style={styles.emptyBody}>
+            <View
+              style={[
+                styles.emptyCard,
+                { backgroundColor: colors.surface, borderColor: colors.surfaceBorder },
+              ]}
+            >
+              <Feather name="film" size={28} color={colors.accent} />
+              <Text style={[styles.emptyTitle, { color: colors.textPrimary }]}>
+                No generated plays yet
+              </Text>
+              <Text style={[styles.emptyBody, { color: colors.textMuted }]}>
                 Open any book chapter and tap &ldquo;Generate Animated Play&rdquo; to create your
                 first 60–90s hand-drawn educational video.
               </Text>
@@ -316,18 +393,28 @@ export default function MyLibraryScreen() {
                 <Pressable
                   key={play.key}
                   onPress={() => router.push(`/chapter/${play.bookId}/${play.chapterId}`)}
-                  style={styles.playCard}
+                  style={[
+                    styles.playCard,
+                    { backgroundColor: colors.accentSoft, borderColor: colors.surfaceBorder },
+                  ]}
                 >
-                  <View style={styles.playIcon}>
-                    <Feather name="play" size={18} color={colors.navy} />
+                  <View style={[styles.playIcon, { backgroundColor: '#F97316' }]}>
+                    <Feather name="play" size={18} color="#FFFFFF" />
                   </View>
                   <View style={styles.playMeta}>
-                    <Text style={styles.playBook}>{play.bookTitle}</Text>
-                    <Text style={styles.playChapter} numberOfLines={2}>
+                    <Text style={[styles.playBook, { color: colors.accent }]}>
+                      {play.bookTitle}
+                    </Text>
+                    <Text
+                      style={[styles.playChapter, { color: colors.textPrimary }]}
+                      numberOfLines={2}
+                    >
                       {play.chapterTitle}
                     </Text>
                     {play.durationSeconds ? (
-                      <Text style={styles.playDur}>{`${Math.round(play.durationSeconds)}s animated play`}</Text>
+                      <Text style={[styles.playDur, { color: colors.textMuted }]}>
+                        {`${Math.round(play.durationSeconds)}s animated play`}
+                      </Text>
                     ) : null}
                   </View>
                   <Feather name="chevron-right" size={18} color={colors.textMuted} />
@@ -347,50 +434,153 @@ export default function MyLibraryScreen() {
           if (!uploading) setModalVisible(false);
         }}
       >
-        <View style={styles.modalBackdrop}>
-          <View style={styles.modalSheet}>
+        <View style={[styles.modalBackdrop, { backgroundColor: colors.overlay }]}>
+          <View
+            style={[
+              styles.modalSheet,
+              { backgroundColor: colors.white, borderTopColor: colors.surfaceBorder },
+            ]}
+          >
             <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Add PDF Book</Text>
+              <Text style={[styles.modalTitle, { color: colors.textPrimary }]}>Add PDF Book</Text>
               <Pressable
                 onPress={() => !uploading && setModalVisible(false)}
                 hitSlop={8}
                 disabled={uploading}
               >
-                <Feather name="x" size={20} color={colors.navy} />
+                <Feather name="x" size={20} color={colors.textPrimary} />
               </Pressable>
             </View>
 
             {pickedPdf ? (
-              <View style={styles.fileChip}>
-                <Feather name="file-text" size={16} color={colors.blue} />
-                <Text style={styles.fileChipText} numberOfLines={1}>
+              <View style={[styles.fileChip, { backgroundColor: colors.accentSoft }]}>
+                <Feather name="file-text" size={16} color={colors.accent} />
+                <Text
+                  style={[styles.fileChipText, { color: colors.textPrimary }]}
+                  numberOfLines={1}
+                >
                   {pickedPdf.name}
                   {pickedPdf.size ? ` (${(pickedPdf.size / (1024 * 1024)).toFixed(1)} MB)` : ''}
                 </Text>
               </View>
             ) : null}
 
-            <Text style={styles.inputLabel}>Book Title</Text>
+            <Text style={[styles.inputLabel, { color: colors.textSecondary }]}>Book Title</Text>
             <TextInput
               value={bookTitle}
               onChangeText={setBookTitle}
               placeholder="e.g. Atomic Habits"
               placeholderTextColor={colors.textMuted}
-              style={styles.input}
+              style={[
+                styles.input,
+                {
+                  borderColor: colors.surfaceBorder,
+                  backgroundColor: colors.surface,
+                  color: colors.textPrimary,
+                },
+              ]}
               editable={!uploading}
             />
 
-            <Text style={styles.inputLabel}>Author (optional)</Text>
+            <Text style={[styles.inputLabel, { color: colors.textSecondary }]}>
+              Author (optional)
+            </Text>
             <TextInput
               value={bookAuthor}
               onChangeText={setBookAuthor}
               placeholder="e.g. James Clear"
               placeholderTextColor={colors.textMuted}
-              style={styles.input}
+              style={[
+                styles.input,
+                {
+                  borderColor: colors.surfaceBorder,
+                  backgroundColor: colors.surface,
+                  color: colors.textPrimary,
+                },
+              ]}
               editable={!uploading}
             />
 
-            <Text style={styles.inputLabel}>Category</Text>
+            <Text style={[styles.inputLabel, { color: colors.textSecondary }]}>
+              ISBN (optional — improves edition matching)
+            </Text>
+            <TextInput
+              value={bookIsbn}
+              onChangeText={setBookIsbn}
+              placeholder="e.g. 9780735211292"
+              placeholderTextColor={colors.textMuted}
+              style={[
+                styles.input,
+                {
+                  borderColor: colors.surfaceBorder,
+                  backgroundColor: colors.surface,
+                  color: colors.textPrimary,
+                },
+              ]}
+              editable={!uploading}
+            />
+
+            <Text style={[styles.inputLabel, { color: colors.textSecondary }]}>
+              Library Reuse &amp; Privacy
+            </Text>
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              <Pressable
+                onPress={() => setSourceType('LICENSED_CANONICAL')}
+                disabled={uploading}
+                style={[
+                  styles.catChip,
+                  {
+                    flex: 1,
+                    alignItems: 'center',
+                    backgroundColor:
+                      sourceType === 'LICENSED_CANONICAL' ? colors.accent : colors.surface,
+                    borderColor:
+                      sourceType === 'LICENSED_CANONICAL' ? colors.accent : colors.surfaceBorder,
+                  },
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.catChipText,
+                    {
+                      color: sourceType === 'LICENSED_CANONICAL' ? '#FFFFFF' : colors.textSecondary,
+                    },
+                  ]}
+                >
+                  Shared Library (Reuse)
+                </Text>
+              </Pressable>
+              <Pressable
+                onPress={() => setSourceType('USER_PRIVATE')}
+                disabled={uploading}
+                style={[
+                  styles.catChip,
+                  {
+                    flex: 1,
+                    alignItems: 'center',
+                    backgroundColor: sourceType === 'USER_PRIVATE' ? colors.accent : colors.surface,
+                    borderColor:
+                      sourceType === 'USER_PRIVATE' ? colors.accent : colors.surfaceBorder,
+                  },
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.catChipText,
+                    { color: sourceType === 'USER_PRIVATE' ? '#FFFFFF' : colors.textSecondary },
+                  ]}
+                >
+                  Private (Only Me)
+                </Text>
+              </Pressable>
+            </View>
+            <Text style={{ fontSize: 11.5, color: colors.textMuted, marginTop: -2 }}>
+              {sourceType === 'LICENSED_CANONICAL'
+                ? 'Available across your devices & Book2Play library.'
+                : 'Kept strictly private to your account.'}
+            </Text>
+
+            <Text style={[styles.inputLabel, { color: colors.textSecondary }]}>Category</Text>
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
@@ -403,9 +593,20 @@ export default function MyLibraryScreen() {
                     key={cat}
                     onPress={() => setBookCategory(cat)}
                     disabled={uploading}
-                    style={[styles.catChip, active && styles.catChipActive]}
+                    style={[
+                      styles.catChip,
+                      {
+                        backgroundColor: active ? colors.accent : colors.surface,
+                        borderColor: active ? colors.accent : colors.surfaceBorder,
+                      },
+                    ]}
                   >
-                    <Text style={[styles.catChipText, active && styles.catChipTextActive]}>
+                    <Text
+                      style={[
+                        styles.catChipText,
+                        { color: active ? '#FFFFFF' : colors.textSecondary },
+                      ]}
+                    >
                       {cat}
                     </Text>
                   </Pressable>
@@ -421,17 +622,17 @@ export default function MyLibraryScreen() {
 
             <View style={styles.modalActions}>
               {uploading ? (
-                <View style={styles.uploadingRow}>
-                  <ActivityIndicator size="small" color={colors.blue} />
-                  <Text style={styles.uploadingText}>
-                    Uploading PDF &amp; extracting chapters...
+                <View style={[styles.uploadingRow, { backgroundColor: colors.surface }]}>
+                  <ActivityIndicator size="small" color={colors.accent} />
+                  <Text style={[styles.uploadingText, { color: colors.textPrimary }]}>
+                    {uploadStageLabel || 'Processing...'}
                   </Text>
                 </View>
               ) : (
                 <PrimaryButton
-                  label="Add Book & Extract Chapters"
-                  leftIcon={<Feather name="book-open" size={16} color={colors.navy} />}
-                  onPress={handleConfirmUpload}
+                  label="Add Book"
+                  leftIcon={<Feather name="book-open" size={16} color="#FFFFFF" />}
+                  onPress={() => handleConfirmUpload(false)}
                 />
               )}
             </View>
@@ -445,7 +646,6 @@ export default function MyLibraryScreen() {
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
-    backgroundColor: colors.white,
   },
   container: {
     flex: 1,
@@ -455,13 +655,17 @@ const styles = StyleSheet.create({
     paddingTop: 12,
     paddingBottom: 14,
     borderBottomWidth: 1,
-    borderBottomColor: colors.surfaceBorder,
     gap: 14,
   },
   headerTopRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+  },
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
   title: {
     ...typography.hero,
@@ -470,7 +674,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: colors.brandGreen,
     paddingHorizontal: 13,
     paddingVertical: 8,
     borderRadius: radii.full,
@@ -478,17 +681,17 @@ const styles = StyleSheet.create({
   uploadPillText: {
     fontSize: 13,
     fontWeight: '700',
-    color: colors.navy,
+    color: '#FFFFFF',
   },
   pressed: {
     opacity: 0.85,
   },
   segmentRow: {
     flexDirection: 'row',
-    backgroundColor: colors.surface,
     borderRadius: radii.sm,
     padding: 4,
     gap: 4,
+    borderWidth: 1,
   },
   segmentBtn: {
     flex: 1,
@@ -497,7 +700,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   segmentBtnActive: {
-    backgroundColor: colors.white,
     shadowColor: '#032330',
     shadowOpacity: 0.08,
     shadowRadius: 4,
@@ -507,10 +709,8 @@ const styles = StyleSheet.create({
   segmentText: {
     fontSize: 12.5,
     fontWeight: '600',
-    color: colors.textMuted,
   },
   segmentTextActive: {
-    color: colors.textPrimary,
     fontWeight: '700',
   },
   scrollContent: {
@@ -523,28 +723,23 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: colors.blueSoft,
     borderRadius: radii.md,
     padding: 14,
     borderWidth: 1,
-    borderColor: '#D6E8F8',
   },
   uploadIconCircle: {
     width: 42,
     height: 42,
     borderRadius: 21,
-    backgroundColor: colors.brandGreen,
     alignItems: 'center',
     justifyContent: 'center',
   },
   uploadBannerTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: colors.navy,
   },
   uploadBannerSub: {
     fontSize: 12.5,
-    color: colors.textSecondary,
     marginTop: 2,
     lineHeight: 17,
   },
@@ -555,7 +750,6 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     fontSize: 13,
-    color: colors.textMuted,
   },
   stack: {
     gap: 10,
@@ -569,12 +763,12 @@ const styles = StyleSheet.create({
     padding: 8,
   },
   emptyCard: {
-    backgroundColor: colors.surface,
     borderRadius: radii.lg,
     padding: 24,
     alignItems: 'center',
     gap: 10,
     marginTop: 4,
+    borderWidth: 1,
   },
   emptyTitle: {
     ...typography.h2,
@@ -584,22 +778,20 @@ const styles = StyleSheet.create({
     ...typography.body,
     fontSize: 14,
     textAlign: 'center',
-    color: colors.textMuted,
     marginBottom: 8,
   },
   playCard: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: colors.blueSoft,
     borderRadius: radii.md,
     padding: 14,
+    borderWidth: 1,
   },
   playIcon: {
     width: 42,
     height: 42,
     borderRadius: 21,
-    backgroundColor: colors.brandGreen,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -610,27 +802,23 @@ const styles = StyleSheet.create({
   playBook: {
     fontSize: 11.5,
     fontWeight: '700',
-    color: colors.blue,
     textTransform: 'uppercase',
   },
   playChapter: {
     fontSize: 15,
     fontWeight: '700',
-    color: colors.textPrimary,
   },
   playDur: {
     fontSize: 12,
-    color: colors.textMuted,
   },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(3, 35, 48, 0.45)',
     justifyContent: 'flex-end',
   },
   modalSheet: {
-    backgroundColor: colors.white,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
+    borderTopWidth: 1,
     paddingHorizontal: spacing.xl,
     paddingTop: 20,
     paddingBottom: 32,
@@ -650,7 +838,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: colors.blueSoft,
     borderRadius: radii.sm,
     paddingHorizontal: 12,
     paddingVertical: 10,
@@ -659,23 +846,18 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 13,
     fontWeight: '600',
-    color: colors.navy,
   },
   inputLabel: {
     fontSize: 12.5,
     fontWeight: '700',
-    color: colors.textSecondary,
     marginTop: 4,
   },
   input: {
     borderWidth: 1,
-    borderColor: colors.surfaceBorder,
-    backgroundColor: colors.surface,
     borderRadius: radii.sm,
     paddingHorizontal: 12,
     paddingVertical: 11,
     fontSize: 15,
-    color: colors.textPrimary,
   },
   catRow: {
     gap: 8,
@@ -685,21 +867,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 7,
     borderRadius: radii.full,
-    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: colors.surfaceBorder,
-  },
-  catChipActive: {
-    backgroundColor: colors.navy,
-    borderColor: colors.navy,
   },
   catChipText: {
     fontSize: 12.5,
     fontWeight: '600',
-    color: colors.textSecondary,
-  },
-  catChipTextActive: {
-    color: colors.white,
   },
   errorBox: {
     backgroundColor: '#FEF2F2',
@@ -722,12 +894,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 10,
     paddingVertical: 14,
-    backgroundColor: colors.surface,
     borderRadius: radii.md,
   },
   uploadingText: {
     fontSize: 14,
     fontWeight: '600',
-    color: colors.navy,
   },
 });

@@ -2,6 +2,7 @@ import { env } from '../config/env.js';
 import { SAMPLE_CHAPTER_PLAY } from '../data/sampleChapter.js';
 import { SYSTEM_PROMPT } from '../prompts/systemPrompt.js';
 import { ChapterPlay, validateChapterPlayJson } from '../schemas/chapterPlaySchema.js';
+import { generateGeminiJsonContent } from './geminiClient.js';
 
 export interface AnalyzeChapterInput {
   bookTitle: string;
@@ -477,47 +478,13 @@ async function callOpenAi(userPrompt: string): Promise<string> {
   return content;
 }
 
-async function callGeminiModelOnce(model: string, userPrompt: string): Promise<{ ok: boolean; status: number; text: string }> {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(env.geminiApiKey)}`;
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      system_instruction: { parts: [{ text: SYSTEM_PROMPT }] },
-      contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
-      generationConfig: {
-        temperature: 0.4,
-        responseMimeType: 'application/json',
-      },
-    }),
-  });
-  if (!res.ok) {
-    return { ok: false, status: res.status, text: await res.text() };
-  }
-  const data = (await res.json()) as any;
-  const parts: any[] = data?.candidates?.[0]?.content?.parts || [];
-  const content = parts
-    .filter((p) => !p?.thought && typeof p?.text === 'string')
-    .map((p) => p.text)
-    .join('')
-    .trim();
-  if (!content) throw new Error(`Gemini (${model}) returned empty content`);
-  return { ok: true, status: res.status, text: content };
-}
-
 async function callGemini(userPrompt: string): Promise<string> {
-  if (!env.geminiApiKey) throw new Error('GEMINI_API_KEY is missing');
-  const primaryModel = env.llmModel || 'gemini-3.5-flash-lite';
-  const first = await callGeminiModelOnce(primaryModel, userPrompt);
-  if (first.ok) return first.text;
-
-  // Google deprecated gemini-2.5-flash for new keys; gracefully fall back to gemini-3.5-flash-lite
-  if (first.status === 404 && primaryModel !== 'gemini-3.5-flash-lite') {
-    const fallback = await callGeminiModelOnce('gemini-3.5-flash-lite', userPrompt);
-    if (fallback.ok) return fallback.text;
-    throw new Error(`Gemini API error (${fallback.status}): ${fallback.text}`);
-  }
-  throw new Error(`Gemini API error (${first.status}): ${first.text}`);
+  return generateGeminiJsonContent({
+    systemPrompt: SYSTEM_PROMPT,
+    userPrompt,
+    temperature: 0.4,
+    callerLabel: 'aiAnalyzer',
+  });
 }
 
 async function callAnthropic(userPrompt: string): Promise<string> {

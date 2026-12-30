@@ -1,5 +1,10 @@
 import { BookChapter, LibraryBook, LOCAL_PUBLIC_BOOKS } from '../data/publicLibraryData';
 import { getAnimationApiBase } from './animationApi';
+import {
+  loadLocalUploadedBookDetail,
+  removeLocalUploadedBook,
+  saveLocalUploadedBook,
+} from './localPdfLibraryStorage';
 
 const PALETTES = [
   { bg: '#0E3A4D', accent: '#2CE080', text: '#FFFFFF' },
@@ -387,7 +392,10 @@ export async function fetchPublicBooks(params: {
   };
 }
 
-export async function fetchBookDetail(bookId: string): Promise<LibraryBook | null> {
+export async function fetchBookDetail(
+  bookId: string,
+  authToken?: string | null,
+): Promise<LibraryBook | null> {
   if (bookDetailCache.has(bookId)) {
     return bookDetailCache.get(bookId)!;
   }
@@ -410,12 +418,28 @@ export async function fetchBookDetail(bookId: string): Promise<LibraryBook | nul
     return localBuiltIn;
   }
 
-  // 1. Try Book2Play backend first (handles user-uploaded PDFs + caches full Project Gutenberg chapters)
+  // 0. Check phone's own local PDF storage first (instant & works offline after closing app!)
+  const localStoredPdf = await loadLocalUploadedBookDetail(resolvedId);
+  if (localStoredPdf && localStoredPdf.chapters && localStoredPdf.chapters.length > 0) {
+    bookDetailCache.set(bookId, localStoredPdf);
+    return localStoredPdf;
+  }
+
+  // 1. Try Book2Play backend first (handles uploaded/canonical PDFs + caches full Project Gutenberg chapters)
   try {
     const controller = new AbortController();
-    const timeoutMs = resolvedId.startsWith('upload-') ? 10000 : 3500;
+    const isBackendHosted =
+      resolvedId.startsWith('upload-') ||
+      resolvedId.startsWith('canon-') ||
+      resolvedId.startsWith('priv-');
+    const timeoutMs = isBackendHosted ? 10000 : 3500;
     const timer = setTimeout(() => controller.abort(), timeoutMs);
+    const headers: Record<string, string> = {};
+    if (authToken) {
+      headers.Authorization = `Bearer ${authToken}`;
+    }
     const res = await fetch(`${getAnimationApiBase()}/api/books/${encodeURIComponent(resolvedId)}`, {
+      headers,
       signal: controller.signal,
     });
     clearTimeout(timer);
@@ -573,11 +597,16 @@ export async function fetchBookDetail(bookId: string): Promise<LibraryBook | nul
   return null;
 }
 
-export async function fetchUploadedBooks(): Promise<LibraryBook[]> {
+export async function fetchUploadedBooks(authToken?: string | null): Promise<LibraryBook[]> {
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 6000);
+    const headers: Record<string, string> = {};
+    if (authToken) {
+      headers.Authorization = `Bearer ${authToken}`;
+    }
     const res = await fetch(`${getAnimationApiBase()}/api/books/uploads`, {
+      headers,
       signal: controller.signal,
     });
     clearTimeout(timer);
@@ -589,6 +618,31 @@ export async function fetchUploadedBooks(): Promise<LibraryBook[]> {
   }
 }
 
+export interface CentralImportResult {
+  matchStatus:
+    | 'EXACT_CANONICAL_REUSE'
+    | 'PARTIAL_CHAPTER_REUSE'
+    | 'SEPARATE_EDITION'
+    | 'NEW_CANONICAL'
+    | 'PRIVATE_UPLOAD';
+  matchConfidence: 'exact' | 'partial' | 'separate_edition' | 'private' | 'new';
+  matchMessage: string;
+  reusedExistingCanonicalBook: boolean;
+  reusableChapterCount: number;
+  availability: {
+    canonicalBookId: string;
+    totalChapters: number;
+    readyChapterVideos: number;
+    partialAssetChapters: number;
+    missingChapters: number;
+    fullBookVideoReady: boolean;
+  };
+}
+
+export type UploadedBookWithImportResult = LibraryBook & {
+  importResult?: CentralImportResult | null;
+};
+
 export async function uploadPdfBook(params: {
   uri: string;
   name: string;
@@ -596,7 +650,12 @@ export async function uploadPdfBook(params: {
   title?: string;
   author?: string;
   category?: string;
-}): Promise<LibraryBook> {
+  isbn?: string;
+  editionLabel?: string;
+  sourceType?: 'USER_PRIVATE' | 'PUBLIC_DOMAIN' | 'LICENSED_CANONICAL';
+  forceSeparateEdition?: boolean;
+  authToken?: string | null;
+}): Promise<UploadedBookWithImportResult> {
   const form = new FormData();
   const safeName = params.name.toLowerCase().endsWith('.pdf') ? params.name : `${params.name}.pdf`;
   form.append('file', {
@@ -607,21 +666,31 @@ export async function uploadPdfBook(params: {
   if (params.title?.trim()) form.append('title', params.title.trim());
   if (params.author?.trim()) form.append('author', params.author.trim());
   if (params.category?.trim()) form.append('category', params.category.trim());
+  if (params.isbn?.trim()) form.append('isbn', params.isbn.trim());
+  if (params.editionLabel?.trim()) form.append('editionLabel', params.editionLabel.trim());
+  if (params.sourceType) form.append('sourceType', params.sourceType);
+  if (params.forceSeparateEdition) form.append('forceSeparateEdition', 'true');
 
   const url = `${getAnimationApiBase()}/api/books/upload`;
 
-  // Use React Native's native XMLHttpRequest for multipart file uploads
-  // (Expo SDK 58's WinterCG fetch rejects `{ uri, name, type }` with "Unsupported FormDataPart implementation")
-  const data = await new Promise<{ book?: LibraryBook; error?: string }>((resolve, reject) => {
+  const data = await new Promise<{
+    book?: LibraryBook;
+    importResult?: CentralImportResult | null;
+    error?: string;
+  }>((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open('POST', url);
     xhr.timeout = 90000;
     xhr.setRequestHeader('Accept', 'application/json');
+    if (params.authToken) {
+      xhr.setRequestHeader('Authorization', `Bearer ${params.authToken}`);
+    }
 
     xhr.onload = () => {
       try {
         const parsed = JSON.parse(xhr.responseText || '{}') as {
           book?: LibraryBook;
+          importResult?: CentralImportResult | null;
           error?: string;
         };
         if (xhr.status >= 200 && xhr.status < 300 && parsed.book) {
@@ -654,21 +723,70 @@ export async function uploadPdfBook(params: {
   }
 
   bookDetailCache.set(data.book.id, data.book);
-  return data.book;
+  await saveLocalUploadedBook(data.book);
+  return {
+    ...data.book,
+    importResult: data.importResult ?? null,
+  };
+}
+
+export async function fetchUserBookProgress(
+  bookId: string,
+  authToken: string,
+): Promise<
+  Array<{
+    chapterId: string;
+    completed: boolean;
+    lastPositionSeconds: number;
+    bookmarked: boolean;
+    notes: string;
+  }>
+> {
+  try {
+    const res = await fetch(
+      `${getAnimationApiBase()}/api/library/progress/${encodeURIComponent(bookId)}`,
+      {
+        headers: { Authorization: `Bearer ${authToken}` },
+      },
+    );
+    if (!res.ok) return [];
+    const data = await res.json();
+    return Array.isArray(data?.progress) ? data.progress : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function saveUserChapterProgress(
+  bookId: string,
+  chapterId: string,
+  patch: {
+    completed?: boolean;
+    lastPositionSeconds?: number;
+    bookmarked?: boolean;
+    notes?: string;
+  },
+  authToken: string,
+): Promise<void> {
+  try {
+    await fetch(
+      `${getAnimationApiBase()}/api/library/progress/${encodeURIComponent(bookId)}/${encodeURIComponent(chapterId)}`,
+      {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${authToken}`,
+        },
+        body: JSON.stringify(patch),
+      },
+    );
+  } catch {
+    // Non-blocking background sync
+  }
 }
 
 export async function deleteUploadedBook(bookId: string): Promise<boolean> {
-  try {
-    const res = await fetch(
-      `${getAnimationApiBase()}/api/books/uploads/${encodeURIComponent(bookId)}`,
-      { method: 'DELETE' },
-    );
-    if (res.ok) {
-      bookDetailCache.delete(bookId);
-      return true;
-    }
-    return false;
-  } catch {
-    return false;
-  }
+  bookDetailCache.delete(bookId);
+  await removeLocalUploadedBook(bookId);
+  return true;
 }

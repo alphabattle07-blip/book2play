@@ -1,33 +1,54 @@
 import React from 'react';
-import Svg, { Path } from 'react-native-svg';
-import { colors } from '../constants/theme';
+import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
-interface DropletLogoProps {
+interface Book2PlayLogoProps {
   size?: number;
   outerColor?: string;
   innerColor?: string;
 }
 
 /**
- * Iconic droplet-in-ring mark matching the splash, loading, welcome, and title-card badges.
+ * Original Book2Play geometric brand mark in signature Book2Play Orange:
+ * An open book silhouette cradling a forward play triangle inside a modern rounded badge.
  */
-export function DropletLogo({
+export function Book2PlayLogo({
   size = 96,
-  outerColor = colors.brandGreen,
-  innerColor = colors.navy,
-}: DropletLogoProps) {
+  outerColor = '#F97316',
+  innerColor = '#18181B',
+}: Book2PlayLogoProps) {
+  const isDefaultOrange = outerColor === '#F97316';
+
   return (
     <Svg width={size} height={size} viewBox="0 0 100 100" fill="none">
-      {/* Outer green ring with 45-degree V-notch at the top */}
+      <Defs>
+        <LinearGradient id="b2pOrangeGrad" x1="8" y1="6" x2="92" y2="94" gradientUnits="userSpaceOnUse">
+          <Stop offset="0%" stopColor={isDefaultOrange ? '#FF8A34' : outerColor} stopOpacity="1" />
+          <Stop offset="100%" stopColor={isDefaultOrange ? '#EA580C' : outerColor} stopOpacity="0.92" />
+        </LinearGradient>
+      </Defs>
+
+      {/* Rounded squircle badge */}
+      <Rect x="6" y="6" width="88" height="88" rx="26" fill="url(#b2pOrangeGrad)" />
+
+      {/* Open book base (left & right pages) */}
       <Path
-        d="M50 38.5 L31.5 20 A40 40 0 1 0 68.5 20 L50 38.5 Z"
-        fill={outerColor}
-      />
-      {/* Center navy teardrop */}
-      <Path
-        d="M50 38.5 C50 38.5 64 51.5 64 62 C64 69.73 57.73 76 50 76 C42.27 76 36 69.73 36 62 C36 51.5 50 38.5 50 38.5 Z"
+        d="M23 33.5C23 30.8 25.2 28.8 27.9 29.2L47.5 32.3V69.5L27.2 66.2C24.8 65.8 23 63.7 23 61.3V33.5Z"
         fill={innerColor}
+        opacity={0.92}
+      />
+      <Path
+        d="M77 33.5C77 30.8 74.8 28.8 72.1 29.2L52.5 32.3V69.5L72.8 66.2C75.2 65.8 77 63.7 77 61.3V33.5Z"
+        fill={innerColor}
+        opacity={0.78}
+      />
+
+      {/* Crisp play triangle */}
+      <Path
+        d="M44 40.5C44 38.8 45.9 37.8 47.3 38.7L64.8 49.2C66.2 50 66.2 52 64.8 52.8L47.3 63.3C45.9 64.2 44 63.2 44 61.5V40.5Z"
+        fill="#FFFFFF"
       />
     </Svg>
   );
 }
+
+export const DropletLogo = Book2PlayLogo;

@@ -5,7 +5,8 @@ import { FontAwesome } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { PrimaryButton } from '../../components/PrimaryButton';
-import { colors, radii, spacing } from '../../constants/theme';
+import { radii, spacing } from '../../constants/theme';
+import { useTheme } from '../../context/ThemeContext';
 
 function LeoAvatar() {
   return (
@@ -29,18 +30,20 @@ function LeoAvatar() {
 }
 
 export default function SocialProofScreen() {
+  const { colors } = useTheme();
+
   return (
-    <SafeAreaView style={styles.safe}>
-      <View style={styles.container}>
+    <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]}>
+      <View style={[styles.container, { backgroundColor: colors.background }]}>
         <View style={styles.topBlock}>
-          <Text style={styles.headline}>Big results ahead!</Text>
-          <Text style={styles.statText}>
+          <Text style={[styles.headline, { color: colors.accent }]}>Big results ahead!</Text>
+          <Text style={[styles.statText, { color: colors.textPrimary }]}>
             <Text style={styles.bold}>87%</Text> of people using the Book2Play app have made{' '}
             <Text style={styles.bold}>positive changes</Text> in their lives.
           </Text>
         </View>
 
-        <View style={styles.card}>
+        <View style={[styles.card, { backgroundColor: colors.accentSoft }]}>
           <View style={styles.cardHeader}>
             <LeoAvatar />
             <View style={styles.metaCol}>
@@ -49,11 +52,11 @@ export default function SocialProofScreen() {
                   <FontAwesome key={idx} name="star" size={20} color={colors.star} />
                 ))}
               </View>
-              <Text style={styles.authorName}>Leo M.</Text>
+              <Text style={[styles.authorName, { color: colors.textSecondary }]}>Leo M.</Text>
             </View>
           </View>
 
-          <Text style={styles.quote}>
+          <Text style={[styles.quote, { color: colors.textPrimary }]}>
             &ldquo;This is genuinely the most brilliant app out there...{' '}
             <Text style={styles.quoteBold}>
               It&apos;s so much better to spend your time gaining new insights from books rather
@@ -77,11 +80,9 @@ export default function SocialProofScreen() {
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
-    backgroundColor: colors.white,
   },
   container: {
     flex: 1,
-    backgroundColor: colors.white,
     justifyContent: 'space-between',
     paddingHorizontal: spacing.xl,
     paddingTop: 48,
@@ -94,14 +95,12 @@ const styles = StyleSheet.create({
     fontSize: 27,
     lineHeight: 33,
     fontWeight: '700',
-    color: colors.blue,
     textAlign: 'center',
     marginBottom: 12,
   },
   statText: {
     fontSize: 14.5,
     lineHeight: 20,
-    color: colors.textPrimary,
     textAlign: 'center',
     paddingHorizontal: 12,
   },
@@ -109,7 +108,6 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   card: {
-    backgroundColor: colors.blueSoft,
     borderRadius: radii.lg,
     padding: 22,
   },
@@ -134,12 +132,10 @@ const styles = StyleSheet.create({
   authorName: {
     fontSize: 16,
     fontWeight: '500',
-    color: colors.textSecondary,
   },
   quote: {
     fontSize: 19,
     lineHeight: 28,
-    color: colors.textPrimary,
     fontFamily: 'Georgia',
   },
   quoteBold: {

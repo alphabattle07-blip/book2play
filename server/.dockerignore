@@ -1,0 +1,11 @@
+node_modules
+dist
+output
+.env
+.env.*
+!.env.example
+worker/.venv
+worker/__pycache__
+assets/generated
+*.log
+.DS_Store

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   AppState,
@@ -13,30 +13,37 @@ import { Feather } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { PrimaryButton } from '../../../components/PrimaryButton';
-import { colors, radii, spacing, typography } from '../../../constants/theme';
+import { radii, spacing, ThemeColors, typography } from '../../../constants/theme';
 import { useOnboarding } from '../../../context/OnboardingContext';
+import { useTheme } from '../../../context/ThemeContext';
 import { BookChapter, LibraryBook } from '../../../data/publicLibraryData';
 import {
   AnimationJobResponse,
   fetchAnimationJobStatus,
   findExistingChapterJob,
+  getAnimationApiBase,
+  renewMediaAssetUrl,
   resolveVideoUrl,
   startChapterAnimation,
 } from '../../../services/animationApi';
-import { fetchBookDetail } from '../../../services/booksApi';
+import {
+  fetchBookDetail,
+  fetchUserBookProgress,
+  saveUserChapterProgress,
+} from '../../../services/booksApi';
 
 type ViewMode = 'read' | 'play';
 type LearningTab = 'overview' | 'lessons' | 'actions' | 'plan';
 
 const STATUS_LABELS: Record<string, string> = {
-  pending: 'Queued for animation...',
-  analyzing: 'AI analyzing chapter & writing story...',
-  generating_audio: 'Recording storyteller voiceover...',
-  generating_animation: 'Drawing B&W 2D hand-drawn scenes...',
-  processing_video: 'Syncing audio & encoding MP4 via FFmpeg...',
-  uploading: 'Finalizing storage & stream URL...',
-  completed: 'Animated play ready!',
-  failed: 'Generation failed',
+  pending: 'Processing...',
+  analyzing: 'Working on it...',
+  generating_audio: 'Getting things ready...',
+  generating_animation: 'Almost there...',
+  processing_video: 'Finishing up...',
+  uploading: 'Just a moment...',
+  completed: 'Done!',
+  failed: 'Something went wrong',
 };
 
 export default function ChapterPlayScreen() {
@@ -49,12 +56,15 @@ export default function ChapterPlayScreen() {
   }>();
 
   const {
+    authToken,
     completedActions,
     toggleActionDone,
     completedPlanDays,
     togglePlanDayDone,
     recordGeneratedPlay,
   } = useOnboarding();
+  const { colors, isDark } = useTheme();
+  const styles = useMemo(() => createStyles(colors, isDark), [colors, isDark]);
 
   const [book, setBook] = useState<LibraryBook | null>(null);
   const [chapter, setChapter] = useState<BookChapter | null>(null);
@@ -67,24 +77,159 @@ export default function ChapterPlayScreen() {
   const [starting, setStarting] = useState(false);
   const [reconnecting, setReconnecting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [playbackError, setPlaybackError] = useState<string | null>(null);
+  const [renewingUrl, setRenewingUrl] = useState(false);
   const [activeTab, setActiveTab] = useState<LearningTab>('overview');
 
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const activeJobIdRef = useRef<string | null>(null);
   const consecutivePollErrorsRef = useRef<number>(0);
   const appStateRef = useRef<string>(AppState.currentState || 'active');
+  const urlRenewalAttemptedRef = useRef<boolean>(false);
+  const savedResumeSecondsRef = useRef<number>(0);
+  const hasRestoredPositionRef = useRef<boolean>(false);
+  const lastSavedSecondsRef = useRef<number>(-1);
 
   const videoUri = job?.result?.videoUrl ? resolveVideoUrl(job.result.videoUrl) : null;
-  const player = useVideoPlayer(videoUri, (instance) => {
+  const videoSource = useMemo(() => {
+    if (!videoUri) return null;
+    return authToken
+      ? { uri: videoUri, headers: { Authorization: `Bearer ${authToken}` } }
+      : { uri: videoUri };
+  }, [videoUri, authToken]);
+
+  const player = useVideoPlayer(videoSource, (instance) => {
     instance.loop = false;
   });
+
+  // Load user's saved resume position for this chapter (no writes during playback)
+  useEffect(() => {
+    if (!authToken || !bookId || !chapterId) return;
+    let mounted = true;
+    hasRestoredPositionRef.current = false;
+    void fetchUserBookProgress(bookId, authToken).then((items) => {
+      if (!mounted) return;
+      const match = items.find((p) => p.chapterId === chapterId);
+      if (match && match.lastPositionSeconds > 1 && !match.completed) {
+        savedResumeSecondsRef.current = match.lastPositionSeconds;
+      }
+    });
+    return () => {
+      mounted = false;
+    };
+  }, [authToken, bookId, chapterId]);
+
+  const persistPlaybackPosition = (completed = false) => {
+    if (!authToken || !book?.id || !chapter?.id) return;
+    const pos = Math.max(0, Math.floor(player.currentTime || 0));
+    if (!completed && Math.abs(pos - lastSavedSecondsRef.current) < 3) return;
+    lastSavedSecondsRef.current = pos;
+    void saveUserChapterProgress(
+      book.id,
+      chapter.id,
+      { lastPositionSeconds: completed ? 0 : pos, ...(completed ? { completed: true } : {}) },
+      authToken,
+    );
+  };
+
+  // Monitor Expo Video playback errors (auto-renew expired URLs) & resume/save playback position
+  useEffect(() => {
+    urlRenewalAttemptedRef.current = false;
+    setPlaybackError(null);
+
+    const statusSub = player.addListener('statusChange', ({ status, error }) => {
+      if (status === 'readyToPlay') {
+        setPlaybackError(null);
+        if (!hasRestoredPositionRef.current && savedResumeSecondsRef.current > 1) {
+          const target = savedResumeSecondsRef.current;
+          const dur = player.duration || 0;
+          if (dur === 0 || target < dur - 2) {
+            try {
+              player.currentTime = target;
+            } catch {
+              // Seek best-effort
+            }
+          }
+          hasRestoredPositionRef.current = true;
+        }
+      } else if (status === 'error') {
+        const assetId = job?.result?.videoAssetId;
+        if (assetId && !urlRenewalAttemptedRef.current) {
+          urlRenewalAttemptedRef.current = true;
+          setRenewingUrl(true);
+          void renewMediaAssetUrl(assetId, authToken).then(async (renewed) => {
+            setRenewingUrl(false);
+            if (renewed?.playbackUrl) {
+              const nextUri = resolveVideoUrl(renewed.playbackUrl);
+              try {
+                await player.replaceAsync(
+                  authToken
+                    ? { uri: nextUri, headers: { Authorization: `Bearer ${authToken}` } }
+                    : { uri: nextUri },
+                );
+                return;
+              } catch {
+                // Fall through to recovery banner
+              }
+            }
+            setPlaybackError(
+              'Unable to load video right now. Tap below to try again.',
+            );
+          });
+        } else {
+          setPlaybackError(
+            'Unable to load video right now. Tap below to try again.',
+          );
+        }
+      }
+    });
+
+    const playingSub = player.addListener('playingChange', ({ isPlaying }) => {
+      if (!isPlaying) {
+        persistPlaybackPosition(false);
+      }
+    });
+
+    const endSub = player.addListener('playToEnd', () => {
+      persistPlaybackPosition(true);
+    });
+
+    return () => {
+      persistPlaybackPosition(false);
+      statusSub.remove();
+      playingSub.remove();
+      endSub.remove();
+    };
+  }, [player, videoUri, job?.result?.videoAssetId, authToken, book?.id, chapter?.id]);
+
+  const handleManualReloadVideo = async () => {
+    setPlaybackError(null);
+    const assetId = job?.result?.videoAssetId;
+    if (assetId) {
+      setRenewingUrl(true);
+      const renewed = await renewMediaAssetUrl(assetId, authToken);
+      setRenewingUrl(false);
+      if (renewed?.playbackUrl) {
+        urlRenewalAttemptedRef.current = false;
+        const nextUri = resolveVideoUrl(renewed.playbackUrl);
+        await player.replaceAsync(
+          authToken
+            ? { uri: nextUri, headers: { Authorization: `Bearer ${authToken}` } }
+            : { uri: nextUri },
+        );
+        return;
+      }
+    }
+    // If asset was marked missing on server, safely trigger check/repair
+    await handleGeneratePlay();
+  };
 
   useEffect(() => {
     let mounted = true;
     const load = async () => {
       if (!bookId) return;
       setLoadingBook(true);
-      const detail = await fetchBookDetail(bookId);
+      const detail = await fetchBookDetail(bookId, authToken);
       if (!mounted) return;
 
       if (customContent && customContent.trim().length > 0) {
@@ -96,9 +241,9 @@ export default function ChapterPlayScreen() {
             author: 'Your Library',
             category: 'Notes',
             synopsis: '',
-            coverBg: colors.navy,
-            coverAccent: colors.brandGreen,
-            textColor: colors.white,
+            coverBg: '#0B1320',
+            coverAccent: '#F97316',
+            textColor: '#FFFFFF',
             source: 'open-library-catalog',
             hasFullText: true,
           },
@@ -153,7 +298,6 @@ export default function ChapterPlayScreen() {
   };
 
   const pollOnce = async (jobId: string, currentBook: LibraryBook, currentChapter: BookChapter) => {
-    // Skip network calls while the app is backgrounded; AppState listener resumes immediately on return
     if (appStateRef.current !== 'active') return;
     try {
       const latest = await fetchAnimationJobStatus(jobId);
@@ -175,7 +319,6 @@ export default function ChapterPlayScreen() {
         }
       }
     } catch {
-      // Transient Wi-Fi / app-switch drops: keep polling gently so the job seamlessly finishes when Wi-Fi returns!
       consecutivePollErrorsRef.current += 1;
       if (consecutivePollErrorsRef.current >= 2) {
         setReconnecting(true);
@@ -183,12 +326,16 @@ export default function ChapterPlayScreen() {
     }
   };
 
-  // Auto-attach to an already-completed or currently-running job on the server when opening this chapter
   useEffect(() => {
     if (!book || !chapter || job) return;
     let cancelled = false;
     void (async () => {
-      const existing = await findExistingChapterJob(book.id, chapter.id);
+      const existing = await findExistingChapterJob(
+        book.id,
+        chapter.id,
+        getAnimationApiBase(),
+        authToken,
+      );
       if (cancelled || !existing) return;
       setJob(existing);
       if (existing.status === 'completed' && existing.result) {
@@ -229,17 +376,21 @@ export default function ChapterPlayScreen() {
     setStarting(true);
     stopPolling();
 
-    // Send up to ~1,200 words to the AI Story Architect so synthesis is fast & focused
     const focusedContent = chapter.content.split(/\s+/).slice(0, 1200).join(' ');
 
     try {
-      const { job: initialJob } = await startChapterAnimation({
-        bookId: book.id,
-        chapterId: chapter.id,
-        bookTitle: book.title,
-        chapterTitle: chapter.title,
-        chapterContent: focusedContent,
-      });
+      const { job: initialJob } = await startChapterAnimation(
+        {
+          bookId: book.id,
+          chapterId: chapter.id,
+          chapterOrder: chapter.number,
+          bookTitle: book.title,
+          chapterTitle: chapter.title,
+          chapterContent: focusedContent,
+        },
+        getAnimationApiBase(),
+        authToken,
+      );
       setJob(initialJob);
       setStarting(false);
 
@@ -259,8 +410,7 @@ export default function ChapterPlayScreen() {
     } catch (err: any) {
       setStarting(false);
       setErrorMsg(
-        err?.message ||
-          'Could not reach Book2Play animation server. Make sure both the backend (`cd server && npm run dev`) and Expo are running on the same Wi-Fi.',
+        'Could not process right now. Please check your connection and try again.',
       );
     }
   };
@@ -269,8 +419,8 @@ export default function ChapterPlayScreen() {
     return (
       <SafeAreaView style={styles.safe}>
         <View style={styles.center}>
-          <ActivityIndicator size="small" color={colors.blue} />
-          <Text style={styles.muted}>Loading full chapter text...</Text>
+          <ActivityIndicator size="small" color={colors.accent} />
+          <Text style={styles.muted}>Loading...</Text>
         </View>
       </SafeAreaView>
     );
@@ -304,7 +454,7 @@ export default function ChapterPlayScreen() {
       {/* Top Bar */}
       <View style={styles.topBar}>
         <Pressable onPress={() => router.back()} style={styles.iconBtn} hitSlop={8}>
-          <Feather name="arrow-left" size={20} color={colors.navy} />
+          <Feather name="arrow-left" size={20} color={colors.textPrimary} />
         </Pressable>
         <View style={styles.topTitleWrap}>
           <Text style={styles.topBook} numberOfLines={1}>
@@ -346,7 +496,7 @@ export default function ChapterPlayScreen() {
             <Feather
               name="book-open"
               size={15}
-              color={viewMode === 'read' ? colors.navy : colors.textMuted}
+              color={viewMode === 'read' ? colors.accent : colors.textMuted}
             />
             <Text style={[styles.modeText, viewMode === 'read' && styles.modeTextActive]}>
               Read Text
@@ -360,7 +510,7 @@ export default function ChapterPlayScreen() {
             <Feather
               name="film"
               size={15}
-              color={viewMode === 'play' ? colors.navy : colors.textMuted}
+              color={viewMode === 'play' ? colors.accent : colors.textMuted}
             />
             <Text style={[styles.modeText, viewMode === 'play' && styles.modeTextActive]}>
               Animated Play
@@ -379,10 +529,9 @@ export default function ChapterPlayScreen() {
             {`${chapter.wordCount.toLocaleString()} words • ${chapter.estimatedReadMinutes} min read`}
           </Text>
 
-          {/* Quick jump banner to turn this exact chapter into an animated play */}
           <Pressable onPress={handleGeneratePlay} style={styles.animateBanner}>
             <View style={styles.animateBannerIcon}>
-              <Feather name="play" size={16} color={colors.navy} />
+              <Feather name="play" size={16} color="#FFFFFF" />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.animateBannerTitle}>Prefer to watch instead?</Text>
@@ -390,10 +539,9 @@ export default function ChapterPlayScreen() {
                 Turn this chapter into a 60–90s hand-drawn animated play
               </Text>
             </View>
-            <Feather name="chevron-right" size={18} color={colors.blue} />
+            <Feather name="chevron-right" size={18} color={colors.accent} />
           </Pressable>
 
-          {/* Full Real Chapter Text */}
           <View style={styles.paragraphsWrap}>
             {paragraphs.map((para, idx) => (
               <Text
@@ -408,7 +556,6 @@ export default function ChapterPlayScreen() {
             ))}
           </View>
 
-          {/* Prev / Next Chapter Navigation */}
           {prevChapter || nextChapter ? (
             <View style={styles.chapterNavRow}>
               <View style={{ flex: 1 }}>
@@ -447,43 +594,59 @@ export default function ChapterPlayScreen() {
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
         >
-          {/* Animation Stage / Video Player */}
           {job?.status === 'completed' && videoUri ? (
-            <View
-              style={[
-                styles.videoFrame,
-                (job.result?.probe?.height || 1280) > (job.result?.probe?.width || 720)
-                  ? styles.videoFrameVertical
-                  : styles.videoFrameLandscape,
-              ]}
-            >
-              <VideoView
-                player={player}
-                style={styles.video}
-                nativeControls
-                contentFit="contain"
-              />
+            <View style={{ gap: 10 }}>
+              <View
+                style={[
+                  styles.videoFrame,
+                  (job.result?.probe?.height || 1280) > (job.result?.probe?.width || 720)
+                    ? styles.videoFrameVertical
+                    : styles.videoFrameLandscape,
+                ]}
+              >
+                <VideoView
+                  player={player}
+                  style={styles.video}
+                  nativeControls
+                  contentFit="contain"
+                />
+              </View>
+              {renewingUrl ? (
+                <View style={styles.errorBox}>
+                  <Text style={styles.errorText}>Loading...</Text>
+                </View>
+              ) : null}
+              {playbackError ? (
+                <View style={styles.errorBox}>
+                  <Text style={styles.errorText}>{playbackError}</Text>
+                  <PrimaryButton
+                    label="Try Again"
+                    variant="secondary"
+                    onPress={handleManualReloadVideo}
+                  />
+                </View>
+              ) : null}
             </View>
           ) : (
             <View style={styles.stageCard}>
               <View style={styles.stageIconCircle}>
                 {isGenerating ? (
-                  <ActivityIndicator size="small" color={colors.navy} />
+                  <ActivityIndicator size="small" color={colors.accent} />
                 ) : (
-                  <Feather name="film" size={26} color={colors.navy} />
+                  <Feather name="film" size={26} color={colors.accent} />
                 )}
               </View>
 
               <Text style={styles.stageTitle}>
                 {isGenerating
                   ? STATUS_LABELS[job?.status || 'pending']
-                  : 'Hand-Drawn 2D Animated Play'}
+                  : 'Animated Chapter Play'}
               </Text>
 
               <Text style={styles.stageDesc}>
                 {isGenerating
-                  ? 'You can switch to Read Text while our background queue renders your 60–90s video.'
-                  : 'Transform this chapter into a 60–90s black-and-white hand-drawn play with narrator + character voices, 3 lessons, 5 practical actions, and a 7-day plan.'}
+                  ? 'Hang tight — this will be ready shortly. You can read while you wait.'
+                  : 'Watch this chapter as an engaging animated story with key lessons, practical actions, and a 7-day plan.'}
               </Text>
 
               {isGenerating && job ? (
@@ -493,14 +656,14 @@ export default function ChapterPlayScreen() {
                       style={[styles.progressFill, { width: `${Math.max(8, job.progress)}%` }]}
                     />
                   </View>
-                  <Text style={styles.progressLabel}>{`${job.progress}% • ${job.status}`}</Text>
+                  <Text style={styles.progressLabel}>{`${job.progress}%`}</Text>
                 </View>
               ) : (
                 <View style={{ width: '100%' }}>
                   <PrimaryButton
-                    label="Generate Animated Play"
+                    label="Watch Animated Play"
                     variant="primary"
-                    leftIcon={<Feather name="play" size={16} color={colors.navy} />}
+                    leftIcon={<Feather name="play" size={16} color="#FFFFFF" />}
                     onPress={handleGeneratePlay}
                   />
                 </View>
@@ -509,10 +672,10 @@ export default function ChapterPlayScreen() {
               {reconnecting && isGenerating ? (
                 <View style={styles.errorBox}>
                   <Text style={styles.errorText}>
-                    Reconnecting to server… Your video is still rendering in the background.
+                    Still processing — wait a little bit.
                   </Text>
                   <PrimaryButton
-                    label="Check Status Now"
+                    label="Check Again"
                     variant="secondary"
                     onPress={() => {
                       if (job?.jobId && book && chapter) {
@@ -525,13 +688,11 @@ export default function ChapterPlayScreen() {
 
               {errorMsg || job?.status === 'failed' ? (
                 <View style={styles.errorBox}>
-                  <Text style={styles.errorText}>{errorMsg || job?.error}</Text>
-                  <Text style={styles.errorHint}>
-                    Make sure your phone &amp; Mac are on the same Wi-Fi and the server is running
-                    (`npm run server`).
+                  <Text style={styles.errorText}>
+                    {errorMsg || 'Something went wrong while preparing this video.'}
                   </Text>
                   <PrimaryButton
-                    label="Retry"
+                    label="Try Again"
                     variant="secondary"
                     onPress={handleGeneratePlay}
                   />
@@ -540,7 +701,6 @@ export default function ChapterPlayScreen() {
             </View>
           )}
 
-          {/* Interactive Learning Tabs once play is generated */}
           {play ? (
             <View style={styles.learningWrap}>
               <View style={styles.tabRow}>
@@ -569,7 +729,7 @@ export default function ChapterPlayScreen() {
 
               {activeTab === 'overview' && (
                 <View style={styles.panelStack}>
-                  <View style={styles.blueCallout}>
+                  <View style={styles.calloutCard}>
                     <Text style={styles.calloutLabel}>CORE MESSAGE</Text>
                     <Text style={styles.calloutText}>{play.coreMessage}</Text>
                   </View>
@@ -605,7 +765,7 @@ export default function ChapterPlayScreen() {
                         style={[styles.checkCard, done && styles.checkCardDone]}
                       >
                         <View style={[styles.checkbox, done && styles.checkboxDone]}>
-                          {done ? <Feather name="check" size={14} color={colors.white} /> : null}
+                          {done ? <Feather name="check" size={14} color="#FFFFFF" /> : null}
                         </View>
                         <Text style={[styles.checkText, done && styles.checkTextDone]}>
                           {action}
@@ -628,7 +788,7 @@ export default function ChapterPlayScreen() {
                         style={[styles.checkCard, done && styles.checkCardDone]}
                       >
                         <View style={[styles.checkbox, done && styles.checkboxDone]}>
-                          {done ? <Feather name="check" size={14} color={colors.white} /> : null}
+                          {done ? <Feather name="check" size={14} color="#FFFFFF" /> : null}
                         </View>
                         <View style={{ flex: 1, gap: 2 }}>
                           <Text style={styles.dayHeading}>
@@ -651,382 +811,405 @@ export default function ChapterPlayScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  safe: {
-    flex: 1,
-    backgroundColor: colors.white,
-  },
-  center: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: spacing.xl,
-    gap: 12,
-  },
-  muted: {
-    ...typography.body,
-    color: colors.textMuted,
-  },
-  errorTitle: {
-    ...typography.h2,
-  },
-  topBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    paddingHorizontal: spacing.xl,
-    paddingVertical: 10,
-  },
-  iconBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: colors.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  topTitleWrap: {
-    flex: 1,
-    alignItems: 'center',
-  },
-  topBook: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: colors.blue,
-    textTransform: 'uppercase',
-  },
-  topChapter: {
-    fontSize: 14.5,
-    fontWeight: '700',
-    color: colors.textPrimary,
-  },
-  fontControls: {
-    flexDirection: 'row',
-    gap: 4,
-  },
-  fontBtn: {
-    paddingHorizontal: 8,
-    paddingVertical: 6,
-    borderRadius: 6,
-    backgroundColor: colors.surface,
-  },
-  fontBtnText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: colors.navy,
-  },
-  modeBar: {
-    paddingHorizontal: spacing.xl,
-    paddingBottom: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.surfaceBorder,
-  },
-  modeSwitch: {
-    flexDirection: 'row',
-    backgroundColor: colors.surface,
-    borderRadius: radii.sm,
-    padding: 4,
-    gap: 4,
-  },
-  modeBtn: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    paddingVertical: 9,
-    borderRadius: 6,
-  },
-  modeBtnActive: {
-    backgroundColor: colors.white,
-    shadowColor: '#032330',
-    shadowOpacity: 0.08,
-    shadowRadius: 4,
-    shadowOffset: { width: 0, height: 1 },
-    elevation: 1,
-  },
-  modeText: {
-    fontSize: 13.5,
-    fontWeight: '600',
-    color: colors.textMuted,
-  },
-  modeTextActive: {
-    color: colors.navy,
-    fontWeight: '700',
-  },
-  readerContent: {
-    paddingHorizontal: spacing.xl,
-    paddingTop: 20,
-    paddingBottom: 42,
-  },
-  readerHeading: {
-    ...typography.h1,
-    marginBottom: 6,
-  },
-  readerMeta: {
-    ...typography.caption,
-    marginBottom: 16,
-  },
-  animateBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    backgroundColor: colors.blueSoft,
-    borderRadius: radii.md,
-    padding: 12,
-    marginBottom: 22,
-  },
-  animateBannerIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: colors.brandGreen,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  animateBannerTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: colors.navy,
-  },
-  animateBannerSub: {
-    fontSize: 12,
-    color: colors.textSecondary,
-  },
-  paragraphsWrap: {
-    gap: 16,
-    marginBottom: 28,
-  },
-  readerParagraph: {
-    color: colors.textPrimary,
-    fontFamily: 'Georgia',
-  },
-  chapterNavRow: {
-    flexDirection: 'row',
-    gap: 10,
-    paddingTop: 8,
-    borderTopWidth: 1,
-    borderTopColor: colors.surfaceBorder,
-  },
-  scrollContent: {
-    paddingHorizontal: spacing.xl,
-    paddingTop: 18,
-    paddingBottom: 40,
-    gap: 16,
-  },
-  videoFrame: {
-    borderRadius: radii.lg,
-    overflow: 'hidden',
-    backgroundColor: '#FAF8F3',
-    borderWidth: 1.5,
-    borderColor: '#D6D1C6',
-    alignSelf: 'center',
-  },
-  videoFrameVertical: {
-    width: '86%',
-    maxWidth: 340,
-    aspectRatio: 9 / 16,
-  },
-  videoFrameLandscape: {
-    width: '100%',
-    aspectRatio: 16 / 9,
-  },
-  video: {
-    width: '100%',
-    height: '100%',
-  },
-  stageCard: {
-    backgroundColor: colors.surfaceCard,
-    borderRadius: radii.lg,
-    borderWidth: 1,
-    borderColor: colors.surfaceBorder,
-    padding: 20,
-    alignItems: 'center',
-    gap: 12,
-  },
-  stageIconCircle: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: colors.blueSoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  stageTitle: {
-    ...typography.h2,
-    fontSize: 19,
-    textAlign: 'center',
-  },
-  stageDesc: {
-    ...typography.body,
-    fontSize: 14,
-    textAlign: 'center',
-    color: colors.textMuted,
-  },
-  progressWrap: {
-    width: '100%',
-    gap: 6,
-  },
-  progressTrack: {
-    width: '100%',
-    height: 7,
-    backgroundColor: colors.progressTrack,
-    borderRadius: radii.full,
-    overflow: 'hidden',
-  },
-  progressFill: {
-    height: '100%',
-    backgroundColor: colors.brandGreen,
-  },
-  progressLabel: {
-    ...typography.caption,
-    textAlign: 'center',
-    fontWeight: '600',
-  },
-  errorBox: {
-    width: '100%',
-    backgroundColor: '#FEF2F2',
-    borderRadius: radii.sm,
-    padding: 12,
-    gap: 6,
-  },
-  errorText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: '#B91C1C',
-  },
-  errorHint: {
-    fontSize: 12,
-    color: '#7F1D1D',
-    lineHeight: 17,
-  },
-  learningWrap: {
-    gap: 14,
-  },
-  tabRow: {
-    flexDirection: 'row',
-    gap: 6,
-  },
-  tabPill: {
-    flex: 1,
-    paddingVertical: 9,
-    borderRadius: radii.sm,
-    backgroundColor: colors.surface,
-    alignItems: 'center',
-  },
-  tabPillActive: {
-    backgroundColor: colors.navy,
-  },
-  tabText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: colors.textPrimary,
-  },
-  tabTextActive: {
-    color: colors.white,
-  },
-  panelStack: {
-    gap: 10,
-  },
-  blueCallout: {
-    backgroundColor: colors.blueSoft,
-    borderRadius: radii.md,
-    padding: 16,
-    gap: 4,
-  },
-  calloutLabel: {
-    fontSize: 11,
-    fontWeight: '800',
-    color: colors.blue,
-    letterSpacing: 0.6,
-  },
-  calloutText: {
-    fontSize: 16,
-    lineHeight: 23,
-    fontWeight: '700',
-    color: colors.navy,
-  },
-  panel: {
-    backgroundColor: colors.surface,
-    borderRadius: radii.md,
-    padding: 16,
-    gap: 6,
-  },
-  panelTitle: {
-    ...typography.stepLabel,
-    textTransform: 'uppercase',
-  },
-  bodyText: {
-    ...typography.body,
-    fontSize: 14.5,
-  },
-  lessonCard: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 12,
-    backgroundColor: colors.surface,
-    borderRadius: radii.md,
-    padding: 14,
-  },
-  lessonNum: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
-    backgroundColor: colors.brandGreen,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  lessonNumText: {
-    fontSize: 13,
-    fontWeight: '800',
-    color: colors.navy,
-  },
-  lessonText: {
-    ...typography.body,
-    flex: 1,
-    color: colors.textPrimary,
-    fontWeight: '500',
-  },
-  checkCard: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 12,
-    backgroundColor: colors.surface,
-    borderRadius: radii.md,
-    padding: 14,
-    borderWidth: 1.5,
-    borderColor: 'transparent',
-  },
-  checkCardDone: {
-    backgroundColor: colors.blueSelectedBg,
-    borderColor: colors.blue,
-  },
-  checkbox: {
-    width: 22,
-    height: 22,
-    borderRadius: 6,
-    borderWidth: 2,
-    borderColor: colors.navy,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 2,
-  },
-  checkboxDone: {
-    backgroundColor: colors.blue,
-    borderColor: colors.blue,
-  },
-  checkText: {
-    ...typography.body,
-    flex: 1,
-    color: colors.textPrimary,
-  },
-  checkTextDone: {
-    textDecorationLine: 'line-through',
-    opacity: 0.7,
-  },
-  dayHeading: {
-    fontSize: 14.5,
-    fontWeight: '700',
-    color: colors.textPrimary,
-  },
-});
+const createStyles = (colors: ThemeColors, isDark: boolean) =>
+  StyleSheet.create({
+    safe: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    center: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: spacing.xl,
+      gap: 12,
+    },
+    muted: {
+      ...typography.body,
+      color: colors.textMuted,
+    },
+    errorTitle: {
+      ...typography.h2,
+      color: colors.textPrimary,
+    },
+    topBar: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 10,
+      paddingHorizontal: spacing.xl,
+      paddingVertical: 10,
+    },
+    iconBtn: {
+      width: 38,
+      height: 38,
+      borderRadius: 19,
+      backgroundColor: colors.surface,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    topTitleWrap: {
+      flex: 1,
+      alignItems: 'center',
+    },
+    topBook: {
+      fontSize: 11,
+      fontWeight: '700',
+      color: colors.accent,
+      textTransform: 'uppercase',
+    },
+    topChapter: {
+      fontSize: 14.5,
+      fontWeight: '700',
+      color: colors.textPrimary,
+    },
+    fontControls: {
+      flexDirection: 'row',
+      gap: 4,
+    },
+    fontBtn: {
+      paddingHorizontal: 8,
+      paddingVertical: 6,
+      borderRadius: 6,
+      backgroundColor: colors.surface,
+    },
+    fontBtnText: {
+      fontSize: 12,
+      fontWeight: '700',
+      color: colors.textPrimary,
+    },
+    modeBar: {
+      paddingHorizontal: spacing.xl,
+      paddingBottom: 12,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.surfaceBorder,
+    },
+    modeSwitch: {
+      flexDirection: 'row',
+      backgroundColor: colors.surface,
+      borderRadius: radii.sm,
+      padding: 4,
+      gap: 4,
+      borderWidth: 1,
+      borderColor: colors.surfaceBorder,
+    },
+    modeBtn: {
+      flex: 1,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 6,
+      paddingVertical: 9,
+      borderRadius: 6,
+    },
+    modeBtnActive: {
+      backgroundColor: colors.white,
+      shadowColor: '#032330',
+      shadowOpacity: 0.08,
+      shadowRadius: 4,
+      shadowOffset: { width: 0, height: 1 },
+      elevation: 1,
+    },
+    modeText: {
+      fontSize: 13.5,
+      fontWeight: '600',
+      color: colors.textMuted,
+    },
+    modeTextActive: {
+      color: colors.textPrimary,
+      fontWeight: '700',
+    },
+    readerContent: {
+      paddingHorizontal: spacing.xl,
+      paddingTop: 20,
+      paddingBottom: 42,
+    },
+    readerHeading: {
+      ...typography.h1,
+      color: colors.textPrimary,
+      marginBottom: 6,
+    },
+    readerMeta: {
+      ...typography.caption,
+      color: colors.textMuted,
+      marginBottom: 16,
+    },
+    animateBanner: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      backgroundColor: colors.accentSoft,
+      borderRadius: radii.md,
+      padding: 12,
+      marginBottom: 22,
+      borderWidth: 1,
+      borderColor: isDark ? 'rgba(249,115,22,0.35)' : '#FED7AA',
+    },
+    animateBannerIcon: {
+      width: 36,
+      height: 36,
+      borderRadius: 18,
+      backgroundColor: '#F97316',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    animateBannerTitle: {
+      fontSize: 14,
+      fontWeight: '700',
+      color: colors.textPrimary,
+    },
+    animateBannerSub: {
+      fontSize: 12,
+      color: colors.textSecondary,
+    },
+    paragraphsWrap: {
+      gap: 16,
+      marginBottom: 28,
+    },
+    readerParagraph: {
+      color: colors.textPrimary,
+      fontFamily: 'Georgia',
+    },
+    chapterNavRow: {
+      flexDirection: 'row',
+      gap: 10,
+      paddingTop: 12,
+      borderTopWidth: 1,
+      borderTopColor: colors.surfaceBorder,
+    },
+    scrollContent: {
+      paddingHorizontal: spacing.xl,
+      paddingTop: 18,
+      paddingBottom: 40,
+      gap: 16,
+    },
+    videoFrame: {
+      borderRadius: radii.lg,
+      overflow: 'hidden',
+      backgroundColor: isDark ? '#050810' : '#FAF8F3',
+      borderWidth: 1.5,
+      borderColor: colors.surfaceBorder,
+      alignSelf: 'center',
+    },
+    videoFrameVertical: {
+      width: '86%',
+      maxWidth: 340,
+      aspectRatio: 9 / 16,
+    },
+    videoFrameLandscape: {
+      width: '100%',
+      aspectRatio: 16 / 9,
+    },
+    video: {
+      width: '100%',
+      height: '100%',
+    },
+    stageCard: {
+      backgroundColor: colors.surfaceCard,
+      borderRadius: radii.lg,
+      borderWidth: 1,
+      borderColor: colors.surfaceBorder,
+      padding: 20,
+      alignItems: 'center',
+      gap: 12,
+    },
+    stageIconCircle: {
+      width: 56,
+      height: 56,
+      borderRadius: 28,
+      backgroundColor: colors.accentSoft,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    stageTitle: {
+      ...typography.h2,
+      fontSize: 19,
+      color: colors.textPrimary,
+      textAlign: 'center',
+    },
+    stageDesc: {
+      ...typography.body,
+      fontSize: 14,
+      textAlign: 'center',
+      color: colors.textMuted,
+    },
+    progressWrap: {
+      width: '100%',
+      gap: 6,
+    },
+    progressTrack: {
+      width: '100%',
+      height: 7,
+      backgroundColor: colors.progressTrack,
+      borderRadius: radii.full,
+      overflow: 'hidden',
+    },
+    progressFill: {
+      height: '100%',
+      backgroundColor: '#F97316',
+    },
+    progressLabel: {
+      ...typography.caption,
+      color: colors.textMuted,
+      textAlign: 'center',
+      fontWeight: '600',
+    },
+    errorBox: {
+      width: '100%',
+      backgroundColor: isDark ? 'rgba(239, 68, 68, 0.14)' : '#FEF2F2',
+      borderColor: isDark ? 'rgba(239, 68, 68, 0.35)' : '#FECACA',
+      borderWidth: 1,
+      borderRadius: radii.sm,
+      padding: 12,
+      gap: 6,
+    },
+    errorText: {
+      fontSize: 13,
+      fontWeight: '600',
+      color: isDark ? '#FCA5A5' : '#B91C1C',
+    },
+    errorHint: {
+      fontSize: 12,
+      color: isDark ? '#FECACA' : '#7F1D1D',
+      lineHeight: 17,
+    },
+    learningWrap: {
+      gap: 14,
+    },
+    tabRow: {
+      flexDirection: 'row',
+      gap: 6,
+    },
+    tabPill: {
+      flex: 1,
+      paddingVertical: 9,
+      borderRadius: radii.sm,
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.surfaceBorder,
+      alignItems: 'center',
+    },
+    tabPillActive: {
+      backgroundColor: '#F97316',
+      borderColor: '#F97316',
+    },
+    tabText: {
+      fontSize: 12,
+      fontWeight: '700',
+      color: colors.textPrimary,
+    },
+    tabTextActive: {
+      color: '#FFFFFF',
+    },
+    panelStack: {
+      gap: 10,
+    },
+    calloutCard: {
+      backgroundColor: colors.accentSoft,
+      borderRadius: radii.md,
+      padding: 16,
+      gap: 4,
+      borderWidth: 1,
+      borderColor: isDark ? 'rgba(249,115,22,0.35)' : '#FED7AA',
+    },
+    calloutLabel: {
+      fontSize: 11,
+      fontWeight: '800',
+      color: colors.accent,
+      letterSpacing: 0.6,
+    },
+    calloutText: {
+      fontSize: 16,
+      lineHeight: 23,
+      fontWeight: '700',
+      color: colors.textPrimary,
+    },
+    panel: {
+      backgroundColor: colors.surface,
+      borderRadius: radii.md,
+      padding: 16,
+      gap: 6,
+      borderWidth: 1,
+      borderColor: colors.surfaceBorder,
+    },
+    panelTitle: {
+      ...typography.stepLabel,
+      color: colors.textMuted,
+      textTransform: 'uppercase',
+    },
+    bodyText: {
+      ...typography.body,
+      fontSize: 14.5,
+      color: colors.textSecondary,
+    },
+    lessonCard: {
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      gap: 12,
+      backgroundColor: colors.surface,
+      borderRadius: radii.md,
+      padding: 14,
+      borderWidth: 1,
+      borderColor: colors.surfaceBorder,
+    },
+    lessonNum: {
+      width: 26,
+      height: 26,
+      borderRadius: 13,
+      backgroundColor: '#F97316',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    lessonNumText: {
+      fontSize: 13,
+      fontWeight: '800',
+      color: '#FFFFFF',
+    },
+    lessonText: {
+      ...typography.body,
+      flex: 1,
+      color: colors.textPrimary,
+      fontWeight: '500',
+    },
+    checkCard: {
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      gap: 12,
+      backgroundColor: colors.surface,
+      borderRadius: radii.md,
+      padding: 14,
+      borderWidth: 1.5,
+      borderColor: colors.surfaceBorder,
+    },
+    checkCardDone: {
+      backgroundColor: colors.blueSelectedBg,
+      borderColor: colors.accent,
+    },
+    checkbox: {
+      width: 22,
+      height: 22,
+      borderRadius: 6,
+      borderWidth: 2,
+      borderColor: colors.textMuted,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginTop: 2,
+    },
+    checkboxDone: {
+      backgroundColor: '#F97316',
+      borderColor: '#F97316',
+    },
+    checkText: {
+      ...typography.body,
+      flex: 1,
+      color: colors.textPrimary,
+    },
+    checkTextDone: {
+      textDecorationLine: 'line-through',
+      opacity: 0.7,
+    },
+    dayHeading: {
+      fontSize: 14.5,
+      fontWeight: '700',
+      color: colors.textPrimary,
+    },
+  });

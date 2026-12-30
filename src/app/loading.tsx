@@ -2,9 +2,9 @@ import React, { useEffect } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
-import { DropletLogo } from '../components/DropletLogo';
+import { Book2PlayLogo } from '../components/DropletLogo';
 import { LoadingBubbleIcon } from '../components/OnboardingIllustrations';
-import { colors } from '../constants/theme';
+import { useTheme } from '../context/ThemeContext';
 
 interface BubbleConfig {
   id: string;
@@ -29,6 +29,7 @@ const BUBBLES: BubbleConfig[] = [
 ];
 
 export default function LoadingScreen() {
+  const { colors } = useTheme();
   useEffect(() => {
     const timer = setTimeout(() => {
       router.replace('/welcome');
@@ -37,12 +38,15 @@ export default function LoadingScreen() {
   }, []);
 
   return (
-    <SafeAreaView style={styles.safe}>
-      <Pressable style={styles.container} onPress={() => router.replace('/welcome')}>
+    <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]}>
+      <Pressable
+        style={[styles.container, { backgroundColor: colors.background }]}
+        onPress={() => router.replace('/welcome')}
+      >
         {/* Top brand header */}
         <View style={styles.header}>
-          <DropletLogo size={26} />
-          <Text style={styles.brandName}>Book2Play</Text>
+          <Book2PlayLogo size={26} />
+          <Text style={[styles.brandName, { color: colors.textPrimary }]}>Book2Play</Text>
         </View>
 
         {/* Floating bubbles */}
@@ -70,7 +74,7 @@ export default function LoadingScreen() {
         </View>
 
         {/* Bottom loading label */}
-        <Text style={styles.loadingText}>Loading content...</Text>
+        <Text style={[styles.loadingText, { color: colors.textMuted }]}>Loading content...</Text>
       </Pressable>
     </SafeAreaView>
   );
@@ -79,11 +83,9 @@ export default function LoadingScreen() {
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
-    backgroundColor: colors.white,
   },
   container: {
     flex: 1,
-    backgroundColor: colors.white,
     justifyContent: 'space-between',
     paddingBottom: 42,
   },
@@ -98,7 +100,6 @@ const styles = StyleSheet.create({
   brandName: {
     fontSize: 23,
     fontWeight: '800',
-    color: colors.navy,
     letterSpacing: -0.5,
   },
   canvas: {
@@ -132,7 +133,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontSize: 16,
     fontWeight: '600',
-    color: colors.textMuted,
     zIndex: 10,
   },
 });

@@ -3,46 +3,42 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import Svg, { Path } from 'react-native-svg';
 import { PrimaryButton } from '../../components/PrimaryButton';
 import { StepHeader } from '../../components/StepHeader';
-import { colors, radii, spacing, typography } from '../../constants/theme';
+import { radii, spacing, typography } from '../../constants/theme';
 import { useOnboarding } from '../../context/OnboardingContext';
+import { useTheme } from '../../context/ThemeContext';
 import { CATEGORY_OPTIONS } from '../../data/onboardingData';
 
-function CategoryIcon({ icon }: { icon: string }) {
-  const color = colors.textPrimary;
+function CategoryIcon({
+  icon,
+  selected,
+  accentColor,
+  defaultColor,
+}: {
+  icon: string;
+  selected: boolean;
+  accentColor: string;
+  defaultColor: string;
+}) {
+  const color = selected ? accentColor : defaultColor;
   switch (icon) {
     case 'vase':
-      return (
-        <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
-          <Path
-            d="M8 3H16M9 3V6C7 7.5 6 10 6 13C6 17 8.5 20 12 20C15.5 20 18 17 18 13C18 10 17 7.5 15 6V3M6 9C4.5 9 4 10.5 4.5 12C5 13 6 13 6 13M18 9C19.5 9 20 10.5 19.5 12C19 13 18 13 18 13"
-            stroke={color}
-            strokeWidth={1.7}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </Svg>
-      );
-    case 'hearts':
-      return <MaterialCommunityIcons name="heart-multiple-outline" size={20} color={color} />;
+      return <MaterialCommunityIcons name="pillar" size={20} color={color} />;
     case 'bulb':
       return <MaterialCommunityIcons name="lightbulb-on-outline" size={20} color={color} />;
     case 'quill':
       return <MaterialCommunityIcons name="feather" size={20} color={color} />;
-    case 'tent':
-      return <MaterialCommunityIcons name="tent" size={20} color={color} />;
     case 'columns':
       return <MaterialCommunityIcons name="bank-outline" size={20} color={color} />;
     case 'cap':
-      return <MaterialCommunityIcons name="school-outline" size={20} color={color} />;
+      return <MaterialCommunityIcons name="cash-multiple" size={20} color={color} />;
     case 'lotus':
-      return <MaterialCommunityIcons name="spa-outline" size={20} color={color} />;
+      return <MaterialCommunityIcons name="brain" size={20} color={color} />;
     case 'apple':
-      return <MaterialCommunityIcons name="food-apple-outline" size={20} color={color} />;
+      return <MaterialCommunityIcons name="atom" size={20} color={color} />;
     case 'rocket':
-      return <MaterialCommunityIcons name="rocket-launch-outline" size={20} color={color} />;
+      return <MaterialCommunityIcons name="chess-knight" size={20} color={color} />;
     default:
       return <Feather name="book-open" size={18} color={color} />;
   }
@@ -50,23 +46,31 @@ function CategoryIcon({ icon }: { icon: string }) {
 
 export default function CategoriesScreen() {
   const { selectedCategories, toggleCategory } = useOnboarding();
+  const { colors } = useTheme();
   const hasSelection = selectedCategories.length > 0;
 
   return (
-    <SafeAreaView style={styles.safe}>
-      <View style={styles.container}>
-        <StepHeader step={3} totalSteps={4} />
+    <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]}>
+      <View style={[styles.container, { backgroundColor: colors.background }]}>
+        <StepHeader
+          step={2}
+          totalSteps={3}
+          onSkip={() => router.push('/personalize/titles')}
+        />
 
         <ScrollView
           style={styles.scroll}
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
         >
-          <Text style={styles.headline}>
-            Follow categories you&apos;re interested in to get recommendations
+          <Text style={[styles.headline, { color: colors.textPrimary }]}>
+            Which topics spark your curiosity?
+          </Text>
+          <Text style={[styles.helper, { color: colors.textMuted }]}>
+            These directly filter your For You feed and 70,000+ public-domain catalog.
           </Text>
 
-          <View style={styles.optionsList}>
+          <View style={styles.grid}>
             {CATEGORY_OPTIONS.map((cat) => {
               const selected = selectedCategories.includes(cat.id);
               return (
@@ -74,27 +78,65 @@ export default function CategoriesScreen() {
                   key={cat.id}
                   onPress={() => toggleCategory(cat.id)}
                   style={({ pressed }) => [
-                    styles.optionCard,
-                    selected && styles.optionCardSelected,
+                    styles.card,
+                    {
+                      backgroundColor: selected ? colors.blueSelectedBg : colors.surfaceCard,
+                      borderColor: selected ? colors.accent : colors.surfaceBorder,
+                    },
                     pressed && styles.pressed,
                   ]}
                 >
-                  <View style={styles.leftGroup}>
-                    <CategoryIcon icon={cat.icon} />
-                    <Text style={styles.optionText}>{cat.label}</Text>
+                  <View style={styles.cardTop}>
+                    <View
+                      style={[
+                        styles.iconPill,
+                        {
+                          backgroundColor: selected ? colors.accentSoft : colors.surface,
+                          borderColor: selected ? colors.accent : colors.surfaceBorder,
+                        },
+                      ]}
+                    >
+                      <CategoryIcon
+                        icon={cat.icon}
+                        selected={selected}
+                        accentColor={colors.accent}
+                        defaultColor={colors.textPrimary}
+                      />
+                    </View>
+                    {selected ? (
+                      <View style={[styles.checkBadge, { backgroundColor: colors.accent }]}>
+                        <Feather name="check" size={12} color="#FFFFFF" />
+                      </View>
+                    ) : null}
                   </View>
-                  {selected ? (
-                    <Feather name="check" size={18} color={colors.blue} />
-                  ) : null}
+
+                  <Text style={[styles.cardTitle, { color: colors.textPrimary }]}>
+                    {cat.label}
+                  </Text>
+                  <Text
+                    style={[styles.cardDesc, { color: colors.textMuted }]}
+                    numberOfLines={2}
+                  >
+                    {cat.description}
+                  </Text>
                 </Pressable>
               );
             })}
           </View>
         </ScrollView>
 
-        <View style={styles.footer}>
+        <View
+          style={[
+            styles.footer,
+            { backgroundColor: colors.background, borderTopColor: colors.surfaceBorder },
+          ]}
+        >
           <PrimaryButton
-            label="Continue"
+            label={
+              hasSelection
+                ? `Continue (${selectedCategories.length} selected)`
+                : 'Select at least 1 topic'
+            }
             variant="primary"
             disabled={!hasSelection}
             onPress={() => router.push('/personalize/titles')}
@@ -108,11 +150,9 @@ export default function CategoriesScreen() {
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
-    backgroundColor: colors.white,
   },
   container: {
     flex: 1,
-    backgroundColor: colors.white,
   },
   scroll: {
     flex: 1,
@@ -123,42 +163,61 @@ const styles = StyleSheet.create({
   },
   headline: {
     ...typography.h1,
-    marginBottom: 22,
+    marginBottom: 6,
   },
-  optionsList: {
-    gap: 14,
+  helper: {
+    ...typography.body,
+    fontSize: 14,
+    marginBottom: 20,
   },
-  optionCard: {
-    minHeight: 52,
-    borderRadius: radii.sm,
-    backgroundColor: colors.surface,
-    paddingHorizontal: 16,
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  card: {
+    width: '48%',
+    borderRadius: radii.md,
+    padding: 14,
+    borderWidth: 1.5,
+    gap: 8,
+  },
+  pressed: {
+    opacity: 0.88,
+  },
+  cardTop: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    borderWidth: 1.5,
-    borderColor: 'transparent',
   },
-  optionCardSelected: {
-    backgroundColor: colors.blueSelectedBg,
-    borderColor: colors.blue,
-  },
-  pressed: {
-    opacity: 0.85,
-  },
-  leftGroup: {
-    flexDirection: 'row',
+  iconPill: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    borderWidth: 1,
     alignItems: 'center',
-    gap: 12,
-    flex: 1,
+    justifyContent: 'center',
   },
-  optionText: {
-    ...typography.option,
+  checkBadge: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  cardTitle: {
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  cardDesc: {
+    fontSize: 12,
+    lineHeight: 16,
   },
   footer: {
     paddingHorizontal: spacing.xl,
     paddingTop: spacing.md,
     paddingBottom: spacing.xl,
-    backgroundColor: colors.white,
+    borderTopWidth: 1,
   },
 });

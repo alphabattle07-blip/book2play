@@ -1,74 +1,139 @@
 import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { DropletLogo } from '../../components/DropletLogo';
+import { BookCoverThumb } from '../../components/BookCard';
+import { Book2PlayLogo } from '../../components/DropletLogo';
 import { PrimaryButton } from '../../components/PrimaryButton';
-import { colors, radii, spacing, typography } from '../../constants/theme';
+import { radii, spacing, typography } from '../../constants/theme';
 import { useOnboarding } from '../../context/OnboardingContext';
-import { CATEGORY_OPTIONS, PICKABLE_TITLES } from '../../data/onboardingData';
+import { useTheme } from '../../context/ThemeContext';
+import { CATEGORY_OPTIONS } from '../../data/onboardingData';
+import { LOCAL_PUBLIC_BOOKS } from '../../data/publicLibraryData';
 
 export default function PersonalizeCompleteScreen() {
   const {
+    userName,
     authMethod,
+    dailyMinutesGoal,
     selectedGoals,
-    selectedTopics,
     selectedCategories,
-    selectedTitles,
-    resetOnboarding,
+    savedBookIds,
+    uploadedBooks,
+    completeOnboarding,
   } = useOnboarding();
+  const { colors } = useTheme();
 
-  const savedBooks = PICKABLE_TITLES.filter((t) => selectedTitles.includes(t.id));
+  const allBooks = [...uploadedBooks, ...LOCAL_PUBLIC_BOOKS];
+  const savedBooks = allBooks.filter((b) => savedBookIds.includes(b.id));
   const savedCategoryLabels = CATEGORY_OPTIONS.filter((c) =>
     selectedCategories.includes(c.id),
   ).map((c) => c.label);
 
-  const handleRestart = () => {
-    resetOnboarding();
-    router.replace('/');
+  const handleEnterLibrary = () => {
+    completeOnboarding();
+    router.replace('/(tabs)');
+  };
+
+  const handleWatchFirstPlay = () => {
+    completeOnboarding();
+    router.replace('/chapter/atomic-habits/chapter-1');
   };
 
   return (
-    <SafeAreaView style={styles.safe}>
-      <View style={styles.container}>
+    <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]}>
+      <View style={[styles.container, { backgroundColor: colors.background }]}>
         <ScrollView
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.header}>
-            <DropletLogo size={54} />
-            <Text style={styles.headline}>Your Book2Play space is ready</Text>
-            <Text style={styles.subtitle}>
-              We&apos;ve tailored your recommendations based on your preferences
-              {authMethod ? ` (signed in with ${authMethod})` : ''}.
+            <Book2PlayLogo size={54} />
+            <Text style={[styles.headline, { color: colors.textPrimary }]}>
+              {userName ? `${userName}, your space is ready` : 'Your Book2Play space is ready'}
+            </Text>
+            <Text style={[styles.subtitle, { color: colors.textMuted }]}>
+              Daily goal:{' '}
+              <Text style={[styles.bold, { color: colors.textPrimary }]}>
+                {dailyMinutesGoal} min/day
+              </Text>
+              {authMethod ? ` • Synced via ${authMethod}` : ' • Saved locally on device'}
             </Text>
           </View>
 
-          <SummarySection title="Goals" items={selectedGoals} emptyLabel="None selected" />
-          <SummarySection title="Topics" items={selectedTopics} emptyLabel="None selected" />
           <SummarySection
-            title="Categories"
+            title="Your Goals"
+            items={selectedGoals}
+            emptyLabel="General learning & daily plays"
+          />
+          <SummarySection
+            title="Followed Topics"
             items={savedCategoryLabels}
-            emptyLabel="None selected"
+            emptyLabel="All categories enabled"
           />
-          <SummarySection
-            title="Saved Titles"
-            items={savedBooks.map((b) => b.title.replace('\n', ' '))}
-            emptyLabel="Skipped for now"
-          />
+
+          <View
+            style={[
+              styles.section,
+              { backgroundColor: colors.surfaceCard, borderColor: colors.surfaceBorder },
+            ]}
+          >
+            <Text style={[styles.sectionTitle, { color: colors.textMuted }]}>
+              Ready in Your Library ({savedBooks.length})
+            </Text>
+            <View style={styles.savedBooksList}>
+              {savedBooks.slice(0, 4).map((book) => (
+                <Pressable
+                  key={book.id}
+                  onPress={() => {
+                    completeOnboarding();
+                    router.replace(`/book/${book.id}`);
+                  }}
+                  style={[
+                    styles.savedBookRow,
+                    { backgroundColor: colors.background, borderColor: colors.surfaceBorder },
+                  ]}
+                >
+                  <BookCoverThumb book={book} width={40} height={56} />
+                  <View style={styles.savedBookCopy}>
+                    <Text
+                      style={[styles.savedBookTitle, { color: colors.textPrimary }]}
+                      numberOfLines={1}
+                    >
+                      {book.title}
+                    </Text>
+                    <Text
+                      style={[styles.savedBookAuthor, { color: colors.textMuted }]}
+                      numberOfLines={1}
+                    >
+                      {book.author} • {book.category}
+                    </Text>
+                  </View>
+                  <Feather name="chevron-right" size={16} color={colors.textMuted} />
+                </Pressable>
+              ))}
+            </View>
+          </View>
         </ScrollView>
 
-        <View style={styles.footer}>
+        <View
+          style={[
+            styles.footer,
+            { backgroundColor: colors.background, borderTopColor: colors.surfaceBorder },
+          ]}
+        >
           <PrimaryButton
-            label="Enter Book2Play Library"
+            label="Watch Your First 85s Play"
             variant="primary"
-            onPress={() => router.replace('/(tabs)')}
+            leftIcon={<Feather name="play" size={16} color="#FFFFFF" />}
+            onPress={handleWatchFirstPlay}
           />
           <View style={{ height: 10 }} />
           <PrimaryButton
-            label="Restart Onboarding"
+            label="Go to For You Feed"
             variant="secondary"
-            onPress={handleRestart}
+            onPress={handleEnterLibrary}
           />
         </View>
       </View>
@@ -85,16 +150,28 @@ function SummarySection({
   items: string[];
   emptyLabel: string;
 }) {
+  const { colors } = useTheme();
   return (
-    <View style={styles.section}>
-      <Text style={styles.sectionTitle}>{title}</Text>
+    <View
+      style={[
+        styles.section,
+        { backgroundColor: colors.surfaceCard, borderColor: colors.surfaceBorder },
+      ]}
+    >
+      <Text style={[styles.sectionTitle, { color: colors.textMuted }]}>{title}</Text>
       {items.length === 0 ? (
-        <Text style={styles.emptyText}>{emptyLabel}</Text>
+        <Text style={[styles.emptyText, { color: colors.textMuted }]}>{emptyLabel}</Text>
       ) : (
         <View style={styles.chipRow}>
           {items.map((item) => (
-            <View key={item} style={styles.chip}>
-              <Text style={styles.chipText}>{item}</Text>
+            <View
+              key={item}
+              style={[
+                styles.chip,
+                { backgroundColor: colors.background, borderColor: colors.surfaceBorder },
+              ]}
+            >
+              <Text style={[styles.chipText, { color: colors.textPrimary }]}>{item}</Text>
             </View>
           ))}
         </View>
@@ -106,37 +183,37 @@ function SummarySection({
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
-    backgroundColor: colors.white,
   },
   container: {
     flex: 1,
-    backgroundColor: colors.white,
   },
   scrollContent: {
     paddingHorizontal: spacing.xl,
-    paddingTop: 32,
+    paddingTop: 28,
     paddingBottom: spacing.xl,
   },
   header: {
     alignItems: 'center',
-    marginBottom: 28,
+    marginBottom: 24,
   },
   headline: {
     ...typography.h1,
     textAlign: 'center',
     marginTop: 14,
-    marginBottom: 8,
+    marginBottom: 6,
   },
   subtitle: {
     ...typography.body,
     textAlign: 'center',
-    color: colors.textMuted,
+  },
+  bold: {
+    fontWeight: '700',
   },
   section: {
-    backgroundColor: colors.surface,
     borderRadius: radii.md,
-    padding: 16,
+    padding: 14,
     marginBottom: 12,
+    borderWidth: 1,
   },
   sectionTitle: {
     ...typography.stepLabel,
@@ -145,8 +222,7 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     ...typography.body,
-    fontSize: 14,
-    color: colors.textMuted,
+    fontSize: 13.5,
   },
   chipRow: {
     flexDirection: 'row',
@@ -154,21 +230,41 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   chip: {
-    backgroundColor: colors.white,
     borderRadius: radii.full,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+    paddingHorizontal: 11,
+    paddingVertical: 5,
     borderWidth: 1,
-    borderColor: colors.surfaceBorder,
   },
   chipText: {
-    fontSize: 13,
+    fontSize: 12.5,
     fontWeight: '600',
-    color: colors.textPrimary,
+  },
+  savedBooksList: {
+    gap: 8,
+  },
+  savedBookRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    padding: 8,
+    borderRadius: radii.sm,
+    borderWidth: 1,
+  },
+  savedBookCopy: {
+    flex: 1,
+    gap: 2,
+  },
+  savedBookTitle: {
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  savedBookAuthor: {
+    fontSize: 12,
   },
   footer: {
     paddingHorizontal: spacing.xl,
     paddingTop: spacing.md,
     paddingBottom: spacing.xl,
+    borderTopWidth: 1,
   },
 });

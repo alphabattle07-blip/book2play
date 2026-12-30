@@ -45,7 +45,7 @@ export const env = {
   editorialSketchMode: (process.env.EDITORIAL_SKETCH_MODE === 'fallback' ? 'fallback' : 'hybrid') as
     | 'fallback'
     | 'hybrid',
-  geminiImageModel: process.env.GEMINI_IMAGE_MODEL || 'gemini-2.5-flash-image',
+  geminiImageModel: process.env.GEMINI_IMAGE_MODEL || 'gemini-3.1-flash-image',
   cloudflareAccountId: process.env.CLOUDFLARE_ACCOUNT_ID || '',
   cloudflareApiToken: process.env.CLOUDFLARE_API_TOKEN || '',
   cloudflareImageModel:
@@ -67,4 +67,21 @@ export const env = {
   pythonBin: resolvePythonBin(),
   assetsDir: process.env.ASSETS_DIR || ASSETS_DIR,
   outputDir: process.env.OUTPUT_DIR || DEFAULT_OUTPUT_DIR,
+  // Neon PostgreSQL database & JWT auth
+  databaseUrl: process.env.DATABASE_URL || '',
+  jwtSecret: process.env.JWT_SECRET || 'book2play-dev-jwt-secret-change-in-production',
+  jwtExpiresIn: process.env.JWT_EXPIRES_IN || '30d',
+
+  // Phase 3: Storage Monitoring, Cleanup Retention, Concurrency & Delivery Controls
+  adminApiKey: process.env.ADMIN_API_KEY || '',
+  storageBudgetMb: Number(process.env.STORAGE_BUDGET_MB || 5000),
+  storageWarnPercent: Number(process.env.STORAGE_WARN_PERCENT || 80),
+  tempStorageWarnMb: Number(process.env.TEMP_STORAGE_WARN_MB || 500),
+  storageGrowthWarnMb24h: Number(process.env.STORAGE_GROWTH_WARN_MB_24H || 1000),
+  tempFileRetentionMinutes: Number(process.env.TEMP_FILE_RETENTION_MINUTES || 30),
+  cleanupIntervalMinutes: Number(process.env.CLEANUP_INTERVAL_MINUTES || 15),
+  maxConcurrentFfmpeg: Math.max(1, Number(process.env.MAX_CONCURRENT_FFMPEG || 2)),
+  maxConcurrentChapterJobs: Math.max(1, Number(process.env.MAX_CONCURRENT_CHAPTER_JOBS || 2)),
+  maxJobRetries: Math.max(1, Number(process.env.MAX_JOB_RETRIES || 3)),
+  signedUrlTtlSeconds: Math.max(300, Number(process.env.SIGNED_URL_TTL_SECONDS || 3600)),
 };

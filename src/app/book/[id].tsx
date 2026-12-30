@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -13,15 +13,32 @@ import { Feather } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { BookCoverThumb } from '../../components/BookCard';
 import { PrimaryButton } from '../../components/PrimaryButton';
-import { colors, radii, spacing, typography } from '../../constants/theme';
+import { radii, spacing, ThemeColors, typography } from '../../constants/theme';
 import { useOnboarding } from '../../context/OnboardingContext';
+import { useTheme } from '../../context/ThemeContext';
 import { LibraryBook } from '../../data/publicLibraryData';
+import {
+  BookAssetStatusResponse,
+  fetchBookAssetStatus,
+  getAnimationApiBase,
+} from '../../services/animationApi';
+import {
+  AudioSummaryJobResponse,
+  findExistingAudioSummary,
+} from '../../services/audioSummaryApi';
 import { fetchBookDetail } from '../../services/booksApi';
+import { ExistingQuizResponse, fetchExistingBookQuiz } from '../../services/quizApi';
 
 export default function BookDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { savedBookIds, toggleSaveBook, generatedPlays } = useOnboarding();
+  const { authToken, savedBookIds, toggleSaveBook, generatedPlays } = useOnboarding();
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+
   const [book, setBook] = useState<LibraryBook | null>(null);
+  const [existingAudio, setExistingAudio] = useState<AudioSummaryJobResponse | null>(null);
+  const [assetStatus, setAssetStatus] = useState<BookAssetStatusResponse | null>(null);
+  const [existingQuiz, setExistingQuiz] = useState<ExistingQuizResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [customTitle, setCustomTitle] = useState('Chapter 1 Notes');
   const [customNotes, setCustomNotes] = useState('');
@@ -31,9 +48,17 @@ export default function BookDetailScreen() {
     const load = async () => {
       if (!id) return;
       setLoading(true);
-      const detail = await fetchBookDetail(id);
+      const [detail, audioJob, bookAssets, quizInfo] = await Promise.all([
+        fetchBookDetail(id, authToken),
+        findExistingAudioSummary(id, authToken),
+        fetchBookAssetStatus(id, getAnimationApiBase(), authToken),
+        fetchExistingBookQuiz(id, authToken),
+      ]);
       if (mounted) {
         setBook(detail);
+        setExistingAudio(audioJob);
+        setAssetStatus(bookAssets);
+        setExistingQuiz(quizInfo);
         setLoading(false);
       }
     };
@@ -41,16 +66,14 @@ export default function BookDetailScreen() {
     return () => {
       mounted = false;
     };
-  }, [id]);
+  }, [id, authToken]);
 
   if (loading) {
     return (
       <SafeAreaView style={styles.safe}>
         <View style={styles.center}>
-          <ActivityIndicator size="small" color={colors.blue} />
-          <Text style={styles.loadingText}>
-            Downloading full public-domain text &amp; parsing chapters...
-          </Text>
+          <ActivityIndicator size="small" color={colors.accent} />
+          <Text style={styles.loadingText}>Loading...</Text>
         </View>
       </SafeAreaView>
     );
@@ -91,7 +114,7 @@ export default function BookDetailScreen() {
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
       <View style={styles.topNav}>
         <Pressable onPress={() => router.back()} style={styles.iconBtn} hitSlop={8}>
-          <Feather name="arrow-left" size={20} color={colors.navy} />
+          <Feather name="arrow-left" size={20} color={colors.textPrimary} />
         </Pressable>
         <Text style={styles.navTitle} numberOfLines={1}>
           Book Details
@@ -100,7 +123,7 @@ export default function BookDetailScreen() {
           <Feather
             name="bookmark"
             size={20}
-            color={isSaved ? colors.blue : colors.navy}
+            color={isSaved ? colors.accent : colors.textPrimary}
           />
         </Pressable>
       </View>
@@ -132,6 +155,127 @@ export default function BookDetailScreen() {
 
         <Text style={styles.synopsis}>{book.synopsis}</Text>
 
+        {/* Full-Book 15-Minute Educational Podcast Card */}
+        {book.hasFullText && chapters.length > 0 ? (
+          <Pressable
+            onPress={() =>
+              router.push({
+                pathname: '/audio-summary/[bookId]',
+                params: {
+                  bookId: book.id,
+                  bookTitle: book.title,
+                  author: book.author,
+                  category: book.category,
+                },
+              })
+            }
+            style={({ pressed }) => [styles.podcastCard, pressed && styles.pressed]}
+          >
+            <View style={styles.podcastIconCircle}>
+              <Feather name="headphones" size={20} color="#FFFFFF" />
+            </View>
+            <View style={{ flex: 1, gap: 2 }}>
+              <View style={styles.podcastBadgeRow}>
+                <Text style={styles.podcastBadgeText}>
+                  {existingAudio?.status === 'completed'
+                    ? '15-MIN PODCAST READY'
+                    : 'NEW • 15-MIN AUDIO EXPERIENCE'}
+                </Text>
+              </View>
+              <Text style={styles.podcastTitle}>
+                {existingAudio?.status === 'completed'
+                  ? 'Listen to Full-Book Audio Summary'
+                  : 'Generate 15-Min Educational Podcast'}
+              </Text>
+              <Text style={styles.podcastSub}>
+                {existingAudio?.status === 'completed' && existingAudio.result
+                  ? `${Math.round(existingAudio.result.durationSeconds / 60)} min studio audio • 6 parts • Key takeaways & challenge`
+                  : 'Complete book unpacked in 6 conversational parts (~1,900 spoken words)'}
+              </Text>
+            </View>
+            <Feather name="chevron-right" size={18} color={colors.accent} />
+          </Pressable>
+        ) : null}
+
+        {/* Full-Book Complete Animated Movie Card (Reuses all saved chapter videos!) */}
+        {book.hasFullText && chapters.length > 0 ? (
+          <Pressable
+            onPress={() =>
+              router.push({
+                pathname: '/full-video/[bookId]',
+                params: {
+                  bookId: book.id,
+                  bookTitle: book.title,
+                },
+              })
+            }
+            style={({ pressed }) => [styles.fullMovieCard, pressed && styles.pressed]}
+          >
+            <View style={styles.fullMovieIconCircle}>
+              <Feather name="film" size={20} color="#FFFFFF" />
+            </View>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={styles.podcastBadgeText}>
+                {assetStatus?.fullBookVideoReady
+                  ? 'COMPLETE BOOK VIDEO READY'
+                  : 'FULL-BOOK ANIMATED MOVIE'}
+              </Text>
+              <Text style={styles.podcastTitle}>
+                {assetStatus?.fullBookVideoReady
+                  ? 'Watch Complete Book Video'
+                  : 'Generate Complete Book Video'}
+              </Text>
+              <Text style={styles.podcastSub}>
+                {assetStatus?.fullBookVideoReady && assetStatus.fullBookVideo
+                  ? `${Math.max(1, Math.round(assetStatus.fullBookVideo.durationSeconds / 60))} min • All ${assetStatus.totalChapters} chapters`
+                  : `Watch all ${chapters.length} chapters in one continuous movie`}
+              </Text>
+            </View>
+            <Feather name="chevron-right" size={18} color={colors.accent} />
+          </Pressable>
+        ) : null}
+
+        {/* Interactive Book Quiz Card (Works for Uploaded PDFs & Free Public-Domain Books!) */}
+        {book.hasFullText && chapters.length > 0 ? (
+          <Pressable
+            onPress={() =>
+              router.push({
+                pathname: '/quiz/[bookId]',
+                params: {
+                  bookId: book.id,
+                  bookTitle: book.title,
+                  author: book.author,
+                },
+              })
+            }
+            style={({ pressed }) => [styles.fullMovieCard, pressed && styles.pressed]}
+          >
+            <View style={[styles.fullMovieIconCircle, { backgroundColor: '#EA580C' }]}>
+              <Feather name="help-circle" size={20} color="#FFFFFF" />
+            </View>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={styles.podcastBadgeText}>
+                {existingQuiz?.ready
+                  ? existingQuiz.bestPercentage !== null
+                    ? `QUIZ READY • BEST SCORE ${existingQuiz.bestPercentage}%`
+                    : 'BOOK QUIZ READY'
+                  : 'INTERACTIVE MASTERY QUIZ'}
+              </Text>
+              <Text style={styles.podcastTitle}>
+                {existingQuiz?.ready
+                  ? 'Take Book Mastery Quiz'
+                  : 'Generate Quiz from This Book'}
+              </Text>
+              <Text style={styles.podcastSub}>
+                {existingQuiz?.ready && existingQuiz.quiz
+                  ? `${existingQuiz.quiz.questionCount} questions • ${existingQuiz.quiz.difficulty} • Instant feedback`
+                  : 'Full book or any single chapter • Easy, Medium, or Hard'}
+              </Text>
+            </View>
+            <Feather name="chevron-right" size={18} color={colors.accent} />
+          </Pressable>
+        ) : null}
+
         {/* Full-text public-domain book: Read or Play Chapter 1 CTAs + All Real Chapters */}
         {book.hasFullText && chapters.length > 0 ? (
           <>
@@ -140,7 +284,7 @@ export default function BookDetailScreen() {
                 <PrimaryButton
                   label="Read Ch. 1"
                   variant="secondary"
-                  leftIcon={<Feather name="book-open" size={15} color={colors.navy} />}
+                  leftIcon={<Feather name="book-open" size={15} color={colors.textPrimary} />}
                   onPress={() =>
                     router.push({
                       pathname: '/chapter/[bookId]/[chapterId]',
@@ -153,7 +297,7 @@ export default function BookDetailScreen() {
                 <PrimaryButton
                   label="Animate Ch. 1"
                   variant="primary"
-                  leftIcon={<Feather name="play" size={15} color={colors.navy} />}
+                  leftIcon={<Feather name="play" size={15} color="#FFFFFF" />}
                   onPress={() =>
                     router.push({
                       pathname: '/chapter/[bookId]/[chapterId]',
@@ -172,7 +316,10 @@ export default function BookDetailScreen() {
             <View style={styles.chapterList}>
               {chapters.map((chapter) => {
                 const playKey = `${book.id}:${chapter.id}`;
-                const hasPlay = Boolean(generatedPlays[playKey]);
+                const savedOnServer = Boolean(
+                  assetStatus?.chapters.find((c) => c.chapterId === chapter.id && c.ready),
+                );
+                const hasPlay = savedOnServer || Boolean(generatedPlays[playKey]);
                 return (
                   <Pressable
                     key={chapter.id}
@@ -198,12 +345,12 @@ export default function BookDetailScreen() {
                         <Feather
                           name={hasPlay ? 'check-circle' : 'book-open'}
                           size={12}
-                          color={hasPlay ? '#15803D' : colors.blue}
+                          color={hasPlay ? '#22C55E' : colors.accent}
                         />
                         <Text
                           style={[
                             styles.chapterMetaText,
-                            hasPlay && { color: '#15803D', fontWeight: '700' },
+                            hasPlay && { color: '#22C55E', fontWeight: '700' },
                           ]}
                         >
                           {hasPlay
@@ -222,7 +369,7 @@ export default function BookDetailScreen() {
                       style={styles.playPillBtn}
                       hitSlop={6}
                     >
-                      <Feather name="play" size={14} color={colors.navy} />
+                      <Feather name="play" size={14} color="#FFFFFF" />
                     </Pressable>
                   </Pressable>
                 );
@@ -258,8 +405,45 @@ export default function BookDetailScreen() {
               label="Generate Animated Play from Notes"
               variant="primary"
               disabled={customNotes.trim().length < 30}
-              leftIcon={<Feather name="film" size={16} color={colors.navy} />}
+              leftIcon={<Feather name="film" size={16} color="#FFFFFF" />}
               onPress={handleAnimateCustomNotes}
+            />
+            <PrimaryButton
+              label="Generate Podcast Audio from Notes"
+              variant="secondary"
+              disabled={customNotes.trim().length < 30}
+              leftIcon={<Feather name="headphones" size={16} color={colors.textPrimary} />}
+              onPress={() => {
+                if (customNotes.trim().length < 30) return;
+                router.push({
+                  pathname: '/audio-summary/[bookId]',
+                  params: {
+                    bookId: book.id,
+                    bookTitle: book.title,
+                    author: book.author,
+                    category: book.category,
+                    customContent: customNotes.trim(),
+                  },
+                });
+              }}
+            />
+            <PrimaryButton
+              label="Generate Quiz from Notes"
+              variant="secondary"
+              disabled={customNotes.trim().length < 30}
+              leftIcon={<Feather name="help-circle" size={16} color={colors.textPrimary} />}
+              onPress={() => {
+                if (customNotes.trim().length < 30) return;
+                router.push({
+                  pathname: '/quiz/[bookId]',
+                  params: {
+                    bookId: book.id,
+                    bookTitle: book.title,
+                    author: book.author,
+                    customContent: customNotes.trim(),
+                  },
+                });
+              }}
             />
           </View>
         )}
@@ -268,200 +452,265 @@ export default function BookDetailScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  safe: {
-    flex: 1,
-    backgroundColor: colors.white,
-  },
-  center: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: spacing.xl,
-    gap: 12,
-  },
-  loadingText: {
-    ...typography.body,
-    color: colors.textMuted,
-    textAlign: 'center',
-  },
-  errorTitle: {
-    ...typography.h2,
-  },
-  topNav: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing.xl,
-    paddingVertical: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.surfaceBorder,
-  },
-  iconBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: colors.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  navTitle: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: colors.textPrimary,
-  },
-  scrollContent: {
-    paddingHorizontal: spacing.xl,
-    paddingTop: 20,
-    paddingBottom: 36,
-  },
-  heroBox: {
-    flexDirection: 'row',
-    gap: 16,
-    marginBottom: 16,
-  },
-  heroInfo: {
-    flex: 1,
-    justifyContent: 'center',
-    gap: 6,
-  },
-  catPill: {
-    alignSelf: 'flex-start',
-    backgroundColor: colors.blueSoft,
-    paddingHorizontal: 10,
-    paddingVertical: 3,
-    borderRadius: radii.full,
-  },
-  catText: {
-    fontSize: 11,
-    fontWeight: '700',
-    color: colors.blue,
-  },
-  bookTitle: {
-    ...typography.h2,
-  },
-  bookAuthor: {
-    fontSize: 14.5,
-    fontWeight: '600',
-    color: colors.textSecondary,
-  },
-  bookSource: {
-    fontSize: 12,
-    color: colors.textMuted,
-  },
-  synopsis: {
-    ...typography.body,
-    fontSize: 14.5,
-    marginBottom: 18,
-  },
-  dualCtaRow: {
-    flexDirection: 'row',
-    gap: 10,
-    marginBottom: 24,
-  },
-  sectionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 12,
-  },
-  sectionTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: colors.textPrimary,
-  },
-  sectionHint: {
-    fontSize: 12,
-    color: colors.textMuted,
-    fontWeight: '600',
-  },
-  chapterList: {
-    gap: 10,
-  },
-  chapterCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    backgroundColor: colors.surfaceCard,
-    borderRadius: radii.md,
-    padding: 12,
-    borderWidth: 1,
-    borderColor: colors.surfaceBorder,
-  },
-  pressed: {
-    opacity: 0.85,
-  },
-  chapterNumBadge: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: colors.blueSoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  chapterNumText: {
-    fontSize: 13,
-    fontWeight: '800',
-    color: colors.blue,
-  },
-  chapterBody: {
-    flex: 1,
-    gap: 4,
-  },
-  chapterTitle: {
-    fontSize: 14.5,
-    fontWeight: '700',
-    color: colors.textPrimary,
-  },
-  chapterPreview: {
-    fontSize: 12.5,
-    lineHeight: 17,
-    color: colors.textMuted,
-  },
-  chapterMetaRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    marginTop: 2,
-  },
-  chapterMetaText: {
-    fontSize: 11.5,
-    color: colors.textSecondary,
-  },
-  playPillBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: colors.brandGreen,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  customBox: {
-    backgroundColor: colors.surface,
-    borderRadius: radii.lg,
-    padding: 16,
-    gap: 12,
-  },
-  customTitle: {
-    ...typography.h2,
-    fontSize: 18,
-  },
-  customDesc: {
-    ...typography.body,
-    fontSize: 13.5,
-    color: colors.textMuted,
-  },
-  input: {
-    backgroundColor: colors.white,
-    borderRadius: radii.sm,
-    borderWidth: 1,
-    borderColor: colors.surfaceBorder,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    fontSize: 14,
-    color: colors.textPrimary,
-  },
-  textArea: {
-    minHeight: 130,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    safe: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    center: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: spacing.xl,
+      gap: 12,
+    },
+    loadingText: {
+      ...typography.body,
+      color: colors.textMuted,
+      textAlign: 'center',
+    },
+    errorTitle: {
+      ...typography.h2,
+      color: colors.textPrimary,
+    },
+    topNav: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingHorizontal: spacing.xl,
+      paddingVertical: 10,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.surfaceBorder,
+    },
+    iconBtn: {
+      width: 38,
+      height: 38,
+      borderRadius: 19,
+      backgroundColor: colors.surface,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    navTitle: {
+      fontSize: 15,
+      fontWeight: '700',
+      color: colors.textPrimary,
+    },
+    scrollContent: {
+      paddingHorizontal: spacing.xl,
+      paddingTop: 20,
+      paddingBottom: 36,
+    },
+    heroBox: {
+      flexDirection: 'row',
+      gap: 16,
+      marginBottom: 16,
+    },
+    heroInfo: {
+      flex: 1,
+      justifyContent: 'center',
+      gap: 6,
+    },
+    catPill: {
+      alignSelf: 'flex-start',
+      backgroundColor: colors.accentSoft,
+      paddingHorizontal: 10,
+      paddingVertical: 3,
+      borderRadius: radii.full,
+    },
+    catText: {
+      fontSize: 11,
+      fontWeight: '700',
+      color: colors.accent,
+    },
+    bookTitle: {
+      ...typography.h2,
+      color: colors.textPrimary,
+    },
+    bookAuthor: {
+      fontSize: 14.5,
+      fontWeight: '600',
+      color: colors.textSecondary,
+    },
+    bookSource: {
+      fontSize: 12,
+      color: colors.textMuted,
+    },
+    synopsis: {
+      ...typography.body,
+      fontSize: 14.5,
+      color: colors.textSecondary,
+      marginBottom: 16,
+    },
+    podcastCard: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      backgroundColor: colors.accentSoft,
+      borderRadius: radii.md,
+      padding: 14,
+      marginBottom: 16,
+      borderWidth: 1.5,
+      borderColor: colors.accent,
+    },
+    podcastIconCircle: {
+      width: 44,
+      height: 44,
+      borderRadius: 22,
+      backgroundColor: '#F97316',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    podcastBadgeRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+    },
+    podcastBadgeText: {
+      fontSize: 10.5,
+      fontWeight: '800',
+      color: colors.accent,
+      letterSpacing: 0.5,
+    },
+    podcastTitle: {
+      fontSize: 15,
+      fontWeight: '800',
+      color: colors.textPrimary,
+    },
+    podcastSub: {
+      fontSize: 12,
+      lineHeight: 17,
+      color: colors.textSecondary,
+    },
+    fullMovieCard: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      backgroundColor: colors.surfaceCard,
+      borderRadius: radii.md,
+      padding: 14,
+      marginBottom: 16,
+      borderWidth: 1,
+      borderColor: colors.surfaceBorder,
+    },
+    fullMovieIconCircle: {
+      width: 44,
+      height: 44,
+      borderRadius: 22,
+      backgroundColor: '#EA580C',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    dualCtaRow: {
+      flexDirection: 'row',
+      gap: 10,
+      marginBottom: 24,
+    },
+    sectionHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      marginBottom: 12,
+    },
+    sectionTitle: {
+      fontSize: 18,
+      fontWeight: '700',
+      color: colors.textPrimary,
+    },
+    sectionHint: {
+      fontSize: 12,
+      color: colors.textMuted,
+      fontWeight: '600',
+    },
+    chapterList: {
+      gap: 10,
+    },
+    chapterCard: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      backgroundColor: colors.surfaceCard,
+      borderRadius: radii.md,
+      padding: 12,
+      borderWidth: 1,
+      borderColor: colors.surfaceBorder,
+    },
+    pressed: {
+      opacity: 0.85,
+    },
+    chapterNumBadge: {
+      width: 32,
+      height: 32,
+      borderRadius: 16,
+      backgroundColor: colors.accentSoft,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    chapterNumText: {
+      fontSize: 13,
+      fontWeight: '800',
+      color: colors.accent,
+    },
+    chapterBody: {
+      flex: 1,
+      gap: 4,
+    },
+    chapterTitle: {
+      fontSize: 14.5,
+      fontWeight: '700',
+      color: colors.textPrimary,
+    },
+    chapterPreview: {
+      fontSize: 12.5,
+      lineHeight: 17,
+      color: colors.textMuted,
+    },
+    chapterMetaRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 5,
+      marginTop: 2,
+    },
+    chapterMetaText: {
+      fontSize: 11.5,
+      color: colors.textSecondary,
+    },
+    playPillBtn: {
+      width: 34,
+      height: 34,
+      borderRadius: 17,
+      backgroundColor: '#F97316',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    customBox: {
+      backgroundColor: colors.surface,
+      borderRadius: radii.lg,
+      padding: 16,
+      gap: 12,
+      borderWidth: 1,
+      borderColor: colors.surfaceBorder,
+    },
+    customTitle: {
+      ...typography.h2,
+      fontSize: 18,
+      color: colors.textPrimary,
+    },
+    customDesc: {
+      ...typography.body,
+      fontSize: 13.5,
+      color: colors.textMuted,
+    },
+    input: {
+      backgroundColor: colors.background,
+      borderRadius: radii.sm,
+      borderWidth: 1,
+      borderColor: colors.surfaceBorder,
+      paddingHorizontal: 12,
+      paddingVertical: 10,
+      fontSize: 14,
+      color: colors.textPrimary,
+    },
+    textArea: {
+      minHeight: 130,
+    },
+  });

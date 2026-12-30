@@ -1,6 +1,8 @@
 import React, { useRef, useState } from 'react';
 import {
   Dimensions,
+  Image,
+  ImageSourcePropType,
   NativeScrollEvent,
   NativeSyntheticEvent,
   Pressable,
@@ -10,43 +12,59 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { AuthBottomSheet } from '../components/AuthBottomSheet';
-import {
-  DrivingIllustration,
-  RelaxingIllustration,
-  RunningIllustration,
-  TravelingIllustration,
-} from '../components/OnboardingIllustrations';
 import { PrimaryButton } from '../components/PrimaryButton';
-import { colors, spacing, typography } from '../constants/theme';
-import { AuthMethod, useOnboarding } from '../context/OnboardingContext';
-import { CAROUSEL_SLIDES, CarouselSlide } from '../data/onboardingData';
+import { ThemeToggleButton } from '../components/ThemeToggleButton';
+import { radii, spacing, typography } from '../constants/theme';
+import { useTheme } from '../context/ThemeContext';
+import { INTRO_SLIDES, IntroSlide } from '../data/onboardingData';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
-function renderSlideIllustration(kind: CarouselSlide['illustration']) {
-  switch (kind) {
-    case 'running':
-      return <RunningIllustration />;
-    case 'relaxing':
-      return <RelaxingIllustration />;
-    case 'driving':
-      return <DrivingIllustration />;
-    case 'traveling':
-      return <TravelingIllustration />;
-  }
+const SLIDE_IMAGES: Record<IntroSlide['kind'], ImageSourcePropType> = {
+  library: require('../../assets/onboarding/intro-library.jpg'),
+  storyboard: require('../../assets/onboarding/intro-storyboard.jpg'),
+  'action-plan': require('../../assets/onboarding/intro-action-plan.jpg'),
+};
+
+function SlideHeroImage({ slide }: { slide: IntroSlide }) {
+  const { colors } = useTheme();
+  const iconName: React.ComponentProps<typeof Feather>['name'] =
+    slide.kind === 'library'
+      ? 'book-open'
+      : slide.kind === 'storyboard'
+        ? 'play-circle'
+        : 'check-circle';
+
+  return (
+    <View
+      style={[
+        styles.imageCard,
+        { borderColor: colors.surfaceBorder, backgroundColor: colors.navyDark },
+      ]}
+    >
+      <Image
+        source={SLIDE_IMAGES[slide.kind]}
+        style={styles.heroImage}
+        resizeMode="cover"
+      />
+      <View style={styles.floatingPill}>
+        <Feather name={iconName} size={13} color="#FB923C" />
+        <Text style={styles.floatingPillText}>{slide.statsLabel}</Text>
+      </View>
+    </View>
+  );
 }
 
 export default function OnboardingIntroScreen() {
+  const { colors } = useTheme();
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [authOpen, setAuthOpen] = useState(false);
-  const { setAuthMethod } = useOnboarding();
 
   const handleScrollEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const index = Math.round(e.nativeEvent.contentOffset.x / SCREEN_WIDTH);
-    if (index >= 0 && index < CAROUSEL_SLIDES.length) {
+    if (index >= 0 && index < INTRO_SLIDES.length) {
       setActiveIndex(index);
     }
   };
@@ -56,16 +74,35 @@ export default function OnboardingIntroScreen() {
     scrollRef.current?.scrollTo({ x: index * SCREEN_WIDTH, animated: true });
   };
 
-  const handleAuthenticated = (method: Exclude<AuthMethod, null>) => {
-    setAuthMethod(method);
-    setAuthOpen(false);
-    router.push('/personalize/goals');
+  const isLastSlide = activeIndex === INTRO_SLIDES.length - 1;
+
+  const handlePrimaryPress = () => {
+    if (!isLastSlide) {
+      jumpToSlide(activeIndex + 1);
+    } else {
+      router.push('/personalize/goals');
+    }
   };
 
   return (
-    <SafeAreaView style={styles.safe}>
-      <View style={styles.container}>
-        {/* Horizontal swipeable slides */}
+    <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]}>
+      <View style={[styles.container, { backgroundColor: colors.background }]}>
+        <View style={styles.topBar}>
+          <Pressable
+            onPress={() => router.back()}
+            hitSlop={10}
+            style={[styles.backBtn, { backgroundColor: colors.surface }]}
+          >
+            <Feather name="arrow-left" size={20} color={colors.textPrimary} />
+          </Pressable>
+          <View style={styles.topRight}>
+            <ThemeToggleButton compact />
+            <Pressable onPress={() => router.push('/personalize/goals')} hitSlop={10}>
+              <Text style={[styles.skipText, { color: colors.textMuted }]}>Skip intro</Text>
+            </Pressable>
+          </View>
+        </View>
+
         <ScrollView
           ref={scrollRef}
           horizontal
@@ -75,61 +112,55 @@ export default function OnboardingIntroScreen() {
           scrollEventThrottle={16}
           style={styles.pager}
         >
-          {CAROUSEL_SLIDES.map((slide) => (
+          {INTRO_SLIDES.map((slide) => (
             <View key={slide.id} style={styles.slide}>
-              <View style={styles.illustrationBox}>
-                {renderSlideIllustration(slide.illustration)}
+              <View style={styles.visualContainer}>
+                <SlideHeroImage slide={slide} />
               </View>
 
               <View style={styles.copyBlock}>
-                <Text style={styles.headline}>
-                  Invest in your personal{'\n'}growth while{' '}
-                  <Text style={styles.highlight}>{slide.highlightWord}</Text>
+                <Text style={[styles.badgeLabel, { color: colors.accent }]}>
+                  {slide.badge}
                 </Text>
-                <Text style={styles.subtitle}>
-                  Get the knowledge and insight you need to be a better you—anytime, anywhere.
+                <Text style={[styles.headline, { color: colors.textPrimary }]}>
+                  {slide.title}
+                  <Text style={{ color: colors.accent }}>{slide.highlight}</Text>
+                </Text>
+                <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
+                  {slide.description}
                 </Text>
               </View>
             </View>
           ))}
         </ScrollView>
 
-        {/* Bottom controls: pagination dots + CTAs */}
         <View style={styles.footer}>
           <View style={styles.dotsRow}>
-            {CAROUSEL_SLIDES.map((slide, index) => {
+            {INTRO_SLIDES.map((slide, index) => {
               const active = index === activeIndex;
               return (
                 <Pressable
                   key={slide.id}
                   onPress={() => jumpToSlide(index)}
                   hitSlop={8}
-                  style={[styles.dot, active ? styles.dotActive : styles.dotInactive]}
+                  style={[
+                    styles.dot,
+                    active
+                      ? [styles.dotActive, { backgroundColor: colors.accent }]
+                      : [styles.dotInactive, { backgroundColor: colors.dotInactive }],
+                  ]}
                 />
               );
             })}
           </View>
 
-          <View style={styles.ctaStack}>
-            <PrimaryButton
-              label="Tell us your interests"
-              variant="primary"
-              onPress={() => router.push('/personalize/goals')}
-            />
-            <PrimaryButton
-              label="Log in"
-              variant="secondary"
-              onPress={() => setAuthOpen(true)}
-            />
-          </View>
+          <PrimaryButton
+            label={isLastSlide ? 'Personalize My Feed' : 'Continue'}
+            variant="primary"
+            onPress={handlePrimaryPress}
+          />
         </View>
       </View>
-
-      <AuthBottomSheet
-        visible={authOpen}
-        onClose={() => setAuthOpen(false)}
-        onAuthenticated={handleAuthenticated}
-      />
     </SafeAreaView>
   );
 }
@@ -137,11 +168,32 @@ export default function OnboardingIntroScreen() {
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
-    backgroundColor: colors.white,
   },
   container: {
     flex: 1,
-    backgroundColor: colors.white,
+  },
+  topBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: spacing.xl,
+    paddingTop: spacing.sm,
+  },
+  topRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  backBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  skipText: {
+    fontSize: 14,
+    fontWeight: '600',
   },
   pager: {
     flex: 1,
@@ -150,24 +202,60 @@ const styles = StyleSheet.create({
     width: SCREEN_WIDTH,
     flex: 1,
     justifyContent: 'space-between',
-    paddingTop: 32,
+    paddingTop: 18,
   },
-  illustrationBox: {
+  visualContainer: {
     flex: 1,
-    alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.xl,
+  },
+  imageCard: {
+    width: '100%',
+    aspectRatio: 4 / 3,
+    borderRadius: radii.xl,
+    overflow: 'hidden',
+    borderWidth: 1,
+    shadowColor: '#060B14',
+    shadowOpacity: 0.16,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 10 },
+    elevation: 5,
+  },
+  heroImage: {
+    width: '100%',
+    height: '100%',
+  },
+  floatingPill: {
+    position: 'absolute',
+    left: 14,
+    bottom: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: 'rgba(6, 11, 20, 0.78)',
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: radii.full,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.14)',
+  },
+  floatingPillText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#FFFFFF',
+    letterSpacing: 0.2,
   },
   copyBlock: {
     paddingHorizontal: spacing.xl,
     paddingBottom: spacing.md,
   },
+  badgeLabel: {
+    ...typography.stepLabel,
+    marginBottom: 8,
+  },
   headline: {
     ...typography.hero,
-    marginBottom: 12,
-  },
-  highlight: {
-    color: colors.blue,
+    marginBottom: 10,
   },
   subtitle: {
     ...typography.body,
@@ -176,28 +264,22 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xl,
     paddingBottom: spacing.xl,
     paddingTop: spacing.sm,
+    gap: 20,
   },
   dotsRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 10,
-    marginBottom: 24,
+    gap: 8,
   },
   dot: {
+    height: 7,
     borderRadius: 99,
   },
   dotActive: {
-    width: 8,
-    height: 8,
-    backgroundColor: colors.navy,
+    width: 24,
   },
   dotInactive: {
-    width: 6,
-    height: 6,
-    backgroundColor: colors.dotInactive,
-  },
-  ctaStack: {
-    gap: 10,
+    width: 7,
   },
 });

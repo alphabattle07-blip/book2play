@@ -13,7 +13,9 @@ import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { BookCard } from '../../components/BookCard';
 import { PrimaryButton } from '../../components/PrimaryButton';
-import { colors, radii, spacing, typography } from '../../constants/theme';
+import { ThemeToggleButton } from '../../components/ThemeToggleButton';
+import { radii, spacing, typography } from '../../constants/theme';
+import { useTheme } from '../../context/ThemeContext';
 import {
   LIBRARY_CATEGORIES,
   LibraryBook,
@@ -22,6 +24,7 @@ import {
 import { fetchPublicBooks } from '../../services/booksApi';
 
 export default function ExploreScreen() {
+  const { colors } = useTheme();
   const [query, setQuery] = useState('');
   const [submittedQuery, setSubmittedQuery] = useState('');
   const [topic, setTopic] = useState<string>('All');
@@ -69,17 +72,25 @@ export default function ExploreScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
-      <View style={styles.container}>
-        <View style={styles.header}>
-          <Text style={styles.title}>Explore Library</Text>
-          <Text style={styles.subtitle}>
+    <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]} edges={['top']}>
+      <View style={[styles.container, { backgroundColor: colors.background }]}>
+        <View style={[styles.header, { borderBottomColor: colors.surfaceBorder }]}>
+          <View style={styles.headerTopRow}>
+            <Text style={[styles.title, { color: colors.textPrimary }]}>Explore Library</Text>
+            <ThemeToggleButton compact />
+          </View>
+          <Text style={[styles.subtitle, { color: colors.textMuted }]}>
             Browse 70,000+ free full-text public-domain books (Project Gutenberg) or search modern
             titles (Open Library) to animate your own chapter notes.
           </Text>
 
           {/* Search input */}
-          <View style={styles.searchBox}>
+          <View
+            style={[
+              styles.searchBox,
+              { backgroundColor: colors.surface, borderColor: colors.surfaceBorder },
+            ]}
+          >
             <Feather name="search" size={18} color={colors.textMuted} />
             <TextInput
               value={query}
@@ -88,7 +99,7 @@ export default function ExploreScreen() {
               placeholder="Search Marcus Aurelius, The Prince, 48 Laws..."
               placeholderTextColor={colors.textMuted}
               returnKeyType="search"
-              style={styles.searchInput}
+              style={[styles.searchInput, { color: colors.textPrimary }]}
             />
             {query.length > 0 ? (
               <Pressable
@@ -115,9 +126,22 @@ export default function ExploreScreen() {
                 <Pressable
                   key={cat}
                   onPress={() => setTopic(cat)}
-                  style={[styles.chip, active && styles.chipActive]}
+                  style={[
+                    styles.chip,
+                    {
+                      backgroundColor: active ? colors.accent : colors.surface,
+                      borderColor: active ? colors.accent : colors.surfaceBorder,
+                    },
+                  ]}
                 >
-                  <Text style={[styles.chipText, active && styles.chipTextActive]}>{cat}</Text>
+                  <Text
+                    style={[
+                      styles.chipText,
+                      { color: active ? '#FFFFFF' : colors.textPrimary },
+                    ]}
+                  >
+                    {cat}
+                  </Text>
                 </Pressable>
               );
             })}
@@ -129,12 +153,12 @@ export default function ExploreScreen() {
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.resultBar}>
-            <Text style={styles.resultCount}>
+            <Text style={[styles.resultCount, { color: colors.textPrimary }]}>
               {loading
                 ? 'Searching catalog...'
                 : `Showing ${books.length.toLocaleString()} of ${Math.max(books.length, totalCount).toLocaleString()} books`}
             </Text>
-            <Text style={styles.sourcePill}>
+            <Text style={[styles.sourcePill, { color: colors.accent }]}>
               {source.includes('open-library')
                 ? 'Open Library (Modern)'
                 : source.includes('gutendex')
@@ -144,9 +168,14 @@ export default function ExploreScreen() {
           </View>
 
           {source.includes('open-library') ? (
-            <View style={styles.infoBanner}>
-              <Feather name="info" size={16} color={colors.blue} />
-              <Text style={styles.infoBannerText}>
+            <View
+              style={[
+                styles.infoBanner,
+                { backgroundColor: colors.accentSoft, borderColor: colors.surfaceBorder },
+              ]}
+            >
+              <Feather name="info" size={16} color={colors.accent} />
+              <Text style={[styles.infoBannerText, { color: colors.textPrimary }]}>
                 Modern copyrighted titles aren&apos;t in the public domain, so full book text
                 can&apos;t be legally bundled. Tap any title below to paste your own chapter notes
                 and generate a 60–90s animated play.
@@ -156,13 +185,15 @@ export default function ExploreScreen() {
 
           {loading ? (
             <View style={styles.centerState}>
-              <ActivityIndicator size="small" color={colors.blue} />
-              <Text style={styles.stateText}>Fetching live public library...</Text>
+              <ActivityIndicator size="small" color={colors.accent} />
+              <Text style={[styles.stateText, { color: colors.textMuted }]}>
+                Fetching live public library...
+              </Text>
             </View>
           ) : books.length === 0 ? (
             <View style={styles.centerState}>
               <Feather name="book-open" size={28} color={colors.textMuted} />
-              <Text style={styles.stateText}>
+              <Text style={[styles.stateText, { color: colors.textMuted }]}>
                 No books matched &ldquo;{submittedQuery}&rdquo;. Try another title or author.
               </Text>
             </View>
@@ -202,7 +233,6 @@ export default function ExploreScreen() {
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
-    backgroundColor: colors.white,
   },
   container: {
     flex: 1,
@@ -211,26 +241,27 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xl,
     paddingTop: 12,
     borderBottomWidth: 1,
-    borderBottomColor: colors.surfaceBorder,
+  },
+  headerTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 4,
   },
   title: {
     ...typography.hero,
-    marginBottom: 4,
   },
   subtitle: {
     ...typography.body,
     fontSize: 13.5,
-    color: colors.textMuted,
     marginBottom: 14,
   },
   searchBox: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: colors.surface,
     borderRadius: radii.sm,
     borderWidth: 1,
-    borderColor: colors.surfaceBorder,
     paddingHorizontal: 14,
     height: 46,
     marginBottom: 12,
@@ -238,7 +269,6 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontSize: 14.5,
-    color: colors.textPrimary,
   },
   chipsRow: {
     gap: 8,
@@ -248,18 +278,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 7,
     borderRadius: radii.full,
-    backgroundColor: colors.surface,
-  },
-  chipActive: {
-    backgroundColor: colors.navy,
+    borderWidth: 1,
   },
   chipText: {
     fontSize: 12.5,
     fontWeight: '600',
-    color: colors.textPrimary,
-  },
-  chipTextActive: {
-    color: colors.white,
   },
   listContent: {
     paddingHorizontal: spacing.xl,
@@ -276,28 +299,25 @@ const styles = StyleSheet.create({
   resultCount: {
     fontSize: 12.5,
     fontWeight: '700',
-    color: colors.textPrimary,
     flex: 1,
   },
   sourcePill: {
     fontSize: 11,
     fontWeight: '700',
-    color: colors.blue,
   },
   infoBanner: {
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 10,
-    backgroundColor: colors.blueSoft,
     borderRadius: radii.md,
     padding: 12,
     marginBottom: 12,
+    borderWidth: 1,
   },
   infoBannerText: {
     flex: 1,
     fontSize: 12.5,
     lineHeight: 18,
-    color: colors.navy,
   },
   centerState: {
     paddingVertical: 48,
@@ -308,7 +328,6 @@ const styles = StyleSheet.create({
     ...typography.body,
     fontSize: 14,
     textAlign: 'center',
-    color: colors.textMuted,
   },
   stack: {
     gap: 10,

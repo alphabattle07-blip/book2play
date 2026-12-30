@@ -1,7 +1,8 @@
 import React from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { colors, radii } from '../constants/theme';
+import { radii } from '../constants/theme';
+import { useTheme } from '../context/ThemeContext';
 import { LibraryBook } from '../data/publicLibraryData';
 import { DropletLogo } from './DropletLogo';
 
@@ -45,30 +46,36 @@ export function BookCoverThumb({
 }
 
 export function BookCard({ book, onPress, variant = 'vertical' }: BookCardProps) {
+  const { colors } = useTheme();
+
   if (variant === 'row') {
     return (
       <Pressable
         onPress={onPress}
-        style={({ pressed }) => [styles.rowCard, pressed && styles.pressed]}
+        style={({ pressed }) => [
+          styles.rowCard,
+          { backgroundColor: colors.surfaceCard, borderColor: colors.surfaceBorder },
+          pressed && styles.pressed,
+        ]}
       >
         <BookCoverThumb book={book} width={68} height={94} />
         <View style={styles.rowBody}>
-          <View style={styles.categoryBadge}>
-            <Text style={styles.categoryText}>{book.category}</Text>
+          <View style={[styles.categoryBadge, { backgroundColor: colors.accentSoft }]}>
+            <Text style={[styles.categoryText, { color: colors.accent }]}>{book.category}</Text>
           </View>
-          <Text style={styles.rowTitle} numberOfLines={2}>
+          <Text style={[styles.rowTitle, { color: colors.textPrimary }]} numberOfLines={2}>
             {book.title}
           </Text>
-          <Text style={styles.rowAuthor} numberOfLines={1}>
+          <Text style={[styles.rowAuthor, { color: colors.textMuted }]} numberOfLines={1}>
             {book.author}
           </Text>
           <View style={styles.metaRow}>
             <Feather
               name={book.hasFullText ? 'book-open' : 'edit-3'}
               size={13}
-              color={book.hasFullText ? colors.blue : '#B45309'}
+              color={book.hasFullText ? colors.accent : '#D97706'}
             />
-            <Text style={styles.metaText} numberOfLines={1}>
+            <Text style={[styles.metaText, { color: colors.textSecondary }]} numberOfLines={1}>
               {book.hasFullText
                 ? book.chapterCount
                   ? `${book.chapterCount} ${book.chapterCount === 1 ? 'chapter' : 'chapters'} • Read & Play`
@@ -85,18 +92,22 @@ export function BookCard({ book, onPress, variant = 'vertical' }: BookCardProps)
   return (
     <Pressable
       onPress={onPress}
-      style={({ pressed }) => [styles.verticalCard, pressed && styles.pressed]}
+      style={({ pressed }) => [
+        styles.verticalCard,
+        { backgroundColor: colors.surfaceCard, borderColor: colors.surfaceBorder },
+        pressed && styles.pressed,
+      ]}
     >
       <View style={styles.verticalCoverWrap}>
         <BookCoverThumb book={book} width={126} height={168} />
       </View>
-      <Text style={styles.verticalTitle} numberOfLines={2}>
+      <Text style={[styles.verticalTitle, { color: colors.textPrimary }]} numberOfLines={2}>
         {book.title}
       </Text>
-      <Text style={styles.verticalAuthor} numberOfLines={1}>
+      <Text style={[styles.verticalAuthor, { color: colors.textMuted }]} numberOfLines={1}>
         {book.author}
       </Text>
-      <Text style={styles.verticalMeta}>{book.category}</Text>
+      <Text style={[styles.verticalMeta, { color: colors.accent }]}>{book.category}</Text>
     </Pressable>
   );
 }
@@ -109,7 +120,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.sm,
     overflow: 'hidden',
     shadowColor: '#032330',
-    shadowOpacity: 0.1,
+    shadowOpacity: 0.12,
     shadowRadius: 6,
     shadowOffset: { width: 0, height: 3 },
     elevation: 2,
@@ -144,11 +155,9 @@ const styles = StyleSheet.create({
   },
   verticalCard: {
     width: 142,
-    backgroundColor: colors.surfaceCard,
     borderRadius: radii.md,
     padding: 8,
     borderWidth: 1,
-    borderColor: colors.surfaceBorder,
   },
   verticalCoverWrap: {
     alignItems: 'center',
@@ -158,28 +167,23 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 18,
     fontWeight: '700',
-    color: colors.textPrimary,
   },
   verticalAuthor: {
     fontSize: 12,
-    color: colors.textMuted,
     marginTop: 2,
   },
   verticalMeta: {
     fontSize: 11,
     fontWeight: '600',
-    color: colors.blue,
     marginTop: 4,
   },
   rowCard: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: colors.surfaceCard,
     borderRadius: radii.md,
     padding: 10,
     borderWidth: 1,
-    borderColor: colors.surfaceBorder,
   },
   rowBody: {
     flex: 1,
@@ -187,7 +191,6 @@ const styles = StyleSheet.create({
   },
   categoryBadge: {
     alignSelf: 'flex-start',
-    backgroundColor: colors.blueSoft,
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: radii.full,
@@ -195,17 +198,14 @@ const styles = StyleSheet.create({
   categoryText: {
     fontSize: 10.5,
     fontWeight: '700',
-    color: colors.blue,
   },
   rowTitle: {
     fontSize: 15,
     lineHeight: 20,
     fontWeight: '700',
-    color: colors.textPrimary,
   },
   rowAuthor: {
     fontSize: 13,
-    color: colors.textMuted,
   },
   metaRow: {
     flexDirection: 'row',
@@ -215,7 +215,6 @@ const styles = StyleSheet.create({
   },
   metaText: {
     fontSize: 11.5,
-    color: colors.textSecondary,
     fontWeight: '500',
   },
 });

@@ -78,6 +78,59 @@ def make_chapter_obj(number: int, title: str, body: str) -> Dict:
     }
 
 
+ROMAN_MAP = {
+    "i": 1, "ii": 2, "iii": 3, "iv": 4, "v": 5, "vi": 6, "vii": 7, "viii": 8,
+    "ix": 9, "x": 10, "xi": 11, "xii": 12, "xiii": 13, "xiv": 14, "xv": 15,
+    "xvi": 16, "xvii": 17, "xviii": 18, "xix": 19, "xx": 20, "xxi": 21,
+    "xxii": 22, "xxiii": 23, "xxiv": 24, "xxv": 25, "xxvi": 26, "xxvii": 27,
+    "xxviii": 28, "xxix": 29, "xxx": 30,
+}
+
+WORD_NUM_MAP = {
+    "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6,
+    "seven": 7, "eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12,
+    "thirteen": 13, "fourteen": 14, "fifteen": 15, "sixteen": 16,
+    "seventeen": 17, "eighteen": 18, "nineteen": 19, "twenty": 20,
+}
+
+
+def parse_chapter_number(heading: str) -> Optional[int]:
+    m = re.match(
+        r"(?i)^\s*(?:CHAPTER|PART|BOOK|SECTION|LESSON|UNIT|MODULE)\s+([IVXLCDM]+|\d+|ONE|TWO|THREE|FOUR|FIVE|SIX|SEVEN|EIGHT|NINE|TEN|ELEVEN|TWELVE|THIRTEEN|FOURTEEN|FIFTEEN|SIXTEEN|SEVENTEEN|EIGHTEEN|NINETEEN|TWENTY)\b",
+        heading.strip(),
+    )
+    if not m:
+        return None
+    token = m.group(1).strip().lower()
+    if token.isdigit():
+        return int(token)
+    if token in WORD_NUM_MAP:
+        return WORD_NUM_MAP[token]
+    if token in ROMAN_MAP:
+        return ROMAN_MAP[token]
+    return None
+
+
+def looks_like_toc_heading(heading: str) -> bool:
+    """Detects Table-of-Contents chapter lines like 'Chapter 11: How to ... 92' or 'Chapter 3 ..... 45'."""
+    h = heading.strip()
+    # Dotted leaders (e.g. "Chapter 1 ..... 12")
+    if re.search(r"\.{3,}\s*\d{1,4}\s*$", h):
+        return True
+    # Remove the leading "Chapter N" prefix first so bare "Chapter 1" is NEVER flagged as a page number!
+    rest = re.sub(
+        r"(?i)^\s*(?:CHAPTER|PART|BOOK|SECTION|LESSON|UNIT|MODULE)\s+(?:[IVXLCDM]+|\d+|ONE|TWO|THREE|FOUR|FIVE|SIX|SEVEN|EIGHT|NINE|TEN|ELEVEN|TWELVE|THIRTEEN|FOURTEEN|FIFTEEN|SIXTEEN|SEVENTEEN|EIGHTEEN|NINETEEN|TWENTY)\b",
+        "",
+        h,
+    ).strip()
+    if not rest:
+        return False
+    # Remaining subtitle text ending in a standalone trailing page number (e.g. ": How to ... 92")
+    if re.search(r"[A-Za-z][^\n]{2,}\s+\d{1,4}\s*$", rest):
+        return True
+    return False
+
+
 def extract_chapters_from_outline(reader: PdfReader, page_texts: List[str], max_chapters: int = 50) -> List[Dict]:
     try:
         raw_outline = reader.outline
@@ -97,14 +150,19 @@ def extract_chapters_from_outline(reader: PdfReader, page_texts: List[str], max_
     if len(deduped) < 2:
         return []
 
-    chapters: List[Dict] = []
+    raw_chapters: List[Tuple[Optional[int], str, str]] = []
     total_pages = len(page_texts)
-    skip_titles = {"cover", "title page", "copyright", "contents", "table of contents", "index", "acknowledgments", "dedication"}
+    skip_titles = {
+        "cover", "title page", "copyright", "contents", "table of contents",
+        "index", "acknowledgments", "acknowledgements", "dedication",
+        "about the author", "praise", "bibliography", "references",
+    }
 
     for idx, (title, start_p) in enumerate(deduped):
-        if len(chapters) >= max_chapters:
+        if len(raw_chapters) >= max_chapters:
             break
-        if title.lower().strip() in skip_titles:
+        lower_t = title.lower().strip()
+        if lower_t in skip_titles or looks_like_toc_heading(title):
             continue
         end_p = deduped[idx + 1][1] if idx + 1 < len(deduped) else total_pages
         end_p = max(start_p + 1, min(end_p, total_pages))
@@ -112,29 +170,117 @@ def extract_chapters_from_outline(reader: PdfReader, page_texts: List[str], max_
         body = clean_text(raw_slice)
         if len(body.split()) < 65:
             continue
-        chapters.append(make_chapter_obj(len(chapters) + 1, title, body))
+        raw_chapters.append((parse_chapter_number(title), title, body))
 
-    return chapters
+    # If a numbered Chapter 1 exists, ensure no out-of-order higher chapter number precedes Chapter 1
+    first_ch1_idx = next((i for i, (num, _, _) in enumerate(raw_chapters) if num == 1), None)
+    if first_ch1_idx is not None and first_ch1_idx > 0:
+        cleaned_prefix = [
+            item for item in raw_chapters[:first_ch1_idx]
+            if item[0] is None  # Keep unnumbered Introduction/Prologue only; drop bogus TOC 'Chapter 11'
+        ]
+        raw_chapters = cleaned_prefix + raw_chapters[first_ch1_idx:]
+
+    return [
+        make_chapter_obj(i + 1, title, body)
+        for i, (_, title, body) in enumerate(raw_chapters[:max_chapters])
+    ]
 
 
 def extract_chapters_from_text(full_raw: str, max_chapters: int = 50) -> List[Dict]:
     heading_re = re.compile(
-        r"(?im)^(?:(?:CHAPTER|PART|BOOK|SECTION|LESSON|UNIT|MODULE)\s+(?:[IVXLCDM]+|\d+|ONE|TWO|THREE|FOUR|FIVE|SIX|SEVEN|EIGHT|NINE|TEN|ELEVEN|TWELVE)(?:[.:—\-\s][^\n]{0,80})?)$"
+        r"(?im)^(?:(?:CHAPTER|PART|BOOK|SECTION|LESSON|UNIT|MODULE)\s+(?:[IVXLCDM]+|\d+|ONE|TWO|THREE|FOUR|FIVE|SIX|SEVEN|EIGHT|NINE|TEN|ELEVEN|TWELVE|THIRTEEN|FOURTEEN|FIFTEEN|SIXTEEN|SEVENTEEN|EIGHTEEN|NINETEEN|TWENTY)(?:[.:—\-\s][^\n]{0,80})?)$"
     )
     matches = list(heading_re.finditer(full_raw))
     chapters: List[Dict] = []
 
     if len(matches) >= 2:
+        # Build candidate metadata so we accurately strip Table-of-Contents blocks and start cleanly at Chapter 1
+        candidates: List[Dict] = []
         for i, m in enumerate(matches):
-            if len(chapters) >= max_chapters:
-                break
             start = m.end()
             end = matches[i + 1].start() if i + 1 < len(matches) else len(full_raw)
             heading = re.sub(r"\s+", " ", m.group(0)).strip()
             body = clean_text(full_raw[start:end])
-            if len(body.split()) < 65:
+            wc = len(body.split())
+            prev_gap_words = (
+                len(clean_text(full_raw[matches[i - 1].end():m.start()]).split())
+                if i > 0
+                else 9999
+            )
+            candidates.append({
+                "index": i,
+                "heading": heading,
+                "chap_num": parse_chapter_number(heading),
+                "body": body,
+                "wc": wc,
+                "prev_gap_words": prev_gap_words,
+                "is_toc_like": looks_like_toc_heading(heading),
+            })
+
+        # Step 1: Filter out obvious Table of Contents entries
+        # - Any match with < 65 words before the next heading
+        # - Any match that looks like a TOC line with trailing page number (e.g. "Chapter 11: ... 92")
+        #   especially when preceded closely by another TOC match or when followed by a lower chapter number
+        body_candidates: List[Dict] = []
+        for idx, c in enumerate(candidates):
+            if c["wc"] < 65:
                 continue
-            chapters.append(make_chapter_obj(len(chapters) + 1, heading, body))
+            # Check if a later substantive match has a smaller chapter number (e.g. TOC 'Chapter 11' before real 'Chapter 1')
+            has_later_lower_chapter = (
+                c["chap_num"] is not None
+                and any(
+                    later["wc"] >= 65
+                    and later["chap_num"] is not None
+                    and later["chap_num"] < c["chap_num"]
+                    for later in candidates[idx + 1:]
+                )
+            )
+            if c["is_toc_like"] and (c["prev_gap_words"] < 65 or has_later_lower_chapter):
+                continue
+            # Even without a trailing page number, a high chapter number (e.g. Ch 11/12/13) immediately after a TOC cluster
+            # and BEFORE real Chapter 1 is a TOC spillover entry, not the first chapter!
+            if c["chap_num"] is not None and c["chap_num"] > 1 and has_later_lower_chapter:
+                # Only skip if a real Chapter 1 exists later in the document
+                has_later_ch1 = any(
+                    later["wc"] >= 65 and later["chap_num"] == 1
+                    for later in candidates[idx + 1:]
+                )
+                if has_later_ch1:
+                    continue
+            body_candidates.append(c)
+
+        # Step 2: If a real Chapter 1 exists, start cleanly at Chapter 1 (never start at Chapter 11!)
+        first_ch1_pos = next(
+            (i for i, c in enumerate(body_candidates) if c["chap_num"] == 1),
+            None,
+        )
+        if first_ch1_pos is not None and first_ch1_pos > 0:
+            body_candidates = body_candidates[first_ch1_pos:]
+
+        # Step 3: Deduplicate repeated chapter numbers (keeping the richest body text, preserving 1..N order)
+        deduped_by_num: List[Dict] = []
+        seen_nums: Dict[int, int] = {}
+        for c in body_candidates:
+            num = c["chap_num"]
+            if num is not None and num in seen_nums:
+                prev_idx = seen_nums[num]
+                if c["wc"] > deduped_by_num[prev_idx]["wc"]:
+                    deduped_by_num[prev_idx] = c
+                continue
+            if num is not None:
+                seen_nums[num] = len(deduped_by_num)
+            deduped_by_num.append(c)
+
+        # Ensure numbered chapters are strictly in ascending chapter order (1, 2, 3, ...)
+        numbered_count = sum(1 for c in deduped_by_num if c["chap_num"] is not None)
+        if numbered_count >= 2 and numbered_count == len(deduped_by_num):
+            deduped_by_num.sort(key=lambda c: c["chap_num"])
+
+        for c in deduped_by_num[:max_chapters]:
+            # Clean any trailing page number if a real heading happened to carry one
+            clean_heading = re.sub(r"\s+\d{1,4}\s*$", "", c["heading"]).strip() if c["is_toc_like"] else c["heading"]
+            chapters.append(make_chapter_obj(len(chapters) + 1, clean_heading, c["body"]))
 
     if chapters:
         return chapters
