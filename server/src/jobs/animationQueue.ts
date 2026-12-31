@@ -800,10 +800,24 @@ export async function runAnimationPipeline(
       reuse,
     });
     const renderStart = Date.now();
+    let lastMappedProgress = 64;
     const animationResult = await generateWhiteboardAnimation(
       storyboard,
       audioOut.audioResult,
       workDir,
+      (renderPct) => {
+        // Smoothly advance job progress from 64% -> 81% as scenes render
+        const mapped = 64 + Math.round((renderPct / 100) * 17);
+        if (mapped > lastMappedProgress && mapped <= 81) {
+          lastMappedProgress = mapped;
+          updateJob(jobId, {
+            status: 'generating_animation',
+            lifecycleStatus: 'RENDERING_CHAPTER',
+            progress: mapped,
+            reuse,
+          });
+        }
+      },
     );
 
     updateJob(jobId, {

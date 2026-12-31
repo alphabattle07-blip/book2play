@@ -110,38 +110,83 @@ export async function processAndCombineVideo(
     const targetW = env.videoAspectRatio === '9:16' ? 720 : 1280;
     const targetH = env.videoAspectRatio === '9:16' ? 1280 : 720;
 
-    // Ensure exact target video dimensions (720x1280 for 9:16 mobile vertical, 1280x720 for 16:9)
-    await execFileAsync(
-      env.ffmpegBin,
-      [
-        '-y',
-        '-i',
-        sceneVideo.videoPath,
-        '-i',
-        sceneAudio.audioPath,
-        '-vf',
-        `scale=${targetW}:${targetH}:force_original_aspect_ratio=decrease,pad=${targetW}:${targetH}:(ow-iw)/2:(oh-ih)/2:color=#FAF8F3,fps=24,format=yuv420p`,
-        '-c:v',
-        'libx264',
-        '-preset',
-        'veryfast',
-        '-crf',
-        '22',
-        '-c:a',
-        'aac',
-        '-b:a',
-        '128k',
-        '-ar',
-        '44100',
-        '-ac',
-        '2',
-        '-shortest',
-        '-movflags',
-        '+faststart',
-        mergedPath,
-      ],
-      { maxBuffer: 20 * 1024 * 1024 },
-    );
+    // Whiteboard renderer already emits exact target resolution, 24fps, yuv420p H.264 —
+    // stream-copy video (`-c:v copy`) when dimensions match so we avoid a redundant re-encode!
+    const dimensionsMatch = sceneVideo.width === targetW && sceneVideo.height === targetH;
+    let muxedViaCopy = false;
+
+    if (dimensionsMatch) {
+      try {
+        await execFileAsync(
+          env.ffmpegBin,
+          [
+            '-y',
+            '-loglevel',
+            'error',
+            '-i',
+            sceneVideo.videoPath,
+            '-i',
+            sceneAudio.audioPath,
+            '-c:v',
+            'copy',
+            '-c:a',
+            'aac',
+            '-b:a',
+            '128k',
+            '-ar',
+            '44100',
+            '-ac',
+            '2',
+            '-shortest',
+            '-movflags',
+            '+faststart',
+            mergedPath,
+          ],
+          { maxBuffer: 20 * 1024 * 1024 },
+        );
+        muxedViaCopy = true;
+      } catch {
+        muxedViaCopy = false;
+      }
+    }
+
+    if (!muxedViaCopy) {
+      await execFileAsync(
+        env.ffmpegBin,
+        [
+          '-y',
+          '-loglevel',
+          'error',
+          '-i',
+          sceneVideo.videoPath,
+          '-i',
+          sceneAudio.audioPath,
+          '-vf',
+          `scale=${targetW}:${targetH}:force_original_aspect_ratio=decrease,pad=${targetW}:${targetH}:(ow-iw)/2:(oh-ih)/2:color=#FAF8F3,fps=24,format=yuv420p`,
+          '-c:v',
+          'libx264',
+          '-preset',
+          'ultrafast',
+          '-crf',
+          '23',
+          '-threads',
+          '2',
+          '-c:a',
+          'aac',
+          '-b:a',
+          '128k',
+          '-ar',
+          '44100',
+          '-ac',
+          '2',
+          '-shortest',
+          '-movflags',
+          '+faststart',
+          mergedPath,
+        ],
+        { maxBuffer: 20 * 1024 * 1024 },
+      );
+    }
 
     mergedScenePaths.push(mergedPath);
   }
@@ -152,40 +197,74 @@ export async function processAndCombineVideo(
 
   const finalOutputPath = path.join(workDir, 'animation.mp4');
 
-  await execFileAsync(
-    env.ffmpegBin,
-    [
-      '-y',
-      '-f',
-      'concat',
-      '-safe',
-      '0',
-      '-i',
-      concatListPath,
-      '-c:v',
-      'libx264',
-      '-preset',
-      'veryfast',
-      '-crf',
-      '22',
-      '-pix_fmt',
-      'yuv420p',
-      '-c:a',
-      'aac',
-      '-b:a',
-      '128k',
-      '-ar',
-      '44100',
-      '-ac',
-      '2',
-      '-movflags',
-      '+faststart',
-      finalOutputPath,
-    ],
-    { maxBuffer: 20 * 1024 * 1024 },
-  );
+  // Stream-copy concat first (all scenes share identical H.264/AAC specs from this pipeline);
+  // falls back to bounded ultrafast re-encode only if stream-copy fails validation.
+  let probe: VideoProbeInfo | null = null;
+  try {
+    await execFileAsync(
+      env.ffmpegBin,
+      [
+        '-y',
+        '-loglevel',
+        'error',
+        '-f',
+        'concat',
+        '-safe',
+        '0',
+        '-i',
+        concatListPath,
+        '-c',
+        'copy',
+        '-movflags',
+        '+faststart',
+        finalOutputPath,
+      ],
+      { maxBuffer: 20 * 1024 * 1024 },
+    );
+    probe = await probeVideoFile(finalOutputPath);
+  } catch {
+    probe = null;
+  }
 
-  const probe = await probeVideoFile(finalOutputPath);
+  if (!probe) {
+    await execFileAsync(
+      env.ffmpegBin,
+      [
+        '-y',
+        '-loglevel',
+        'error',
+        '-f',
+        'concat',
+        '-safe',
+        '0',
+        '-i',
+        concatListPath,
+        '-c:v',
+        'libx264',
+        '-preset',
+        'ultrafast',
+        '-crf',
+        '23',
+        '-threads',
+        '2',
+        '-pix_fmt',
+        'yuv420p',
+        '-c:a',
+        'aac',
+        '-b:a',
+        '128k',
+        '-ar',
+        '44100',
+        '-ac',
+        '2',
+        '-movflags',
+        '+faststart',
+        finalOutputPath,
+      ],
+      { maxBuffer: 20 * 1024 * 1024 },
+    );
+    probe = await probeVideoFile(finalOutputPath);
+  }
 
   return {
     outputPath: finalOutputPath,
@@ -368,6 +447,8 @@ export async function concatenateChapterVideos(params: {
       env.ffmpegBin,
       [
         '-y',
+        '-loglevel',
+        'error',
         '-i',
         params.orderedChapterVideoPaths[i],
         '-vf',
@@ -375,9 +456,11 @@ export async function concatenateChapterVideos(params: {
         '-c:v',
         'libx264',
         '-preset',
-        'veryfast',
+        'ultrafast',
         '-crf',
-        '22',
+        '23',
+        '-threads',
+        '2',
         '-c:a',
         'aac',
         '-b:a',

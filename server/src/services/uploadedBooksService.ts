@@ -4,6 +4,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { env, WORKER_DIR } from '../config/env.js';
+import { buildCleanChapterPreview } from './bookTextNormalizer.js';
 import {
   ChapterDetectionMethod,
   ClassificationConfidence,
@@ -219,7 +220,7 @@ export async function ingestUploadedPdf(params: {
 
   const books = await readStore();
   const palette = COVER_PALETTES[books.length % COVER_PALETTES.length];
-  const synopsisFromFirst = finalChapters[0].content.slice(0, 260).replace(/\n/g, ' ').trim();
+  const synopsisFromFirst = buildCleanChapterPreview(finalChapters[0].content, 260);
 
   const record: UploadedBookRecord = {
     id: bookId,
@@ -227,8 +228,9 @@ export async function ingestUploadedPdf(params: {
     author: finalAuthor.slice(0, 80),
     category: finalCategory,
     synopsis:
+      synopsisFromFirst ||
       extracted.synopsis ||
-      (synopsisFromFirst ? `${synopsisFromFirst}...` : `Uploaded book (${extracted.pageCount || 1} pages, ${finalChapters.length} chapters).`),
+      `Uploaded book (${extracted.pageCount || 1} pages, ${finalChapters.length} chapters).`,
     coverBg: palette.bg,
     coverAccent: palette.accent,
     textColor: palette.text,

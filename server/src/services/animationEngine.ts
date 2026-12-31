@@ -1,8 +1,7 @@
 import { Resvg } from '@resvg/resvg-js';
-import { execFile } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { promisify } from 'node:util';
 import { env, WORKER_DIR } from '../config/env.js';
 import { composeModularCharacterSvg } from '../illustrations/characterComposer.js';
 import { MODULAR_CHARACTER_PROFILES } from '../illustrations/characterProfiles.js';
@@ -13,8 +12,6 @@ import {
   VisualBeatPlan,
 } from '../illustrations/scenePlanner.js';
 import { AudioGenerationResult } from './ttsService.js';
-
-const execFileAsync = promisify(execFile);
 
 export interface RenderedSceneVideo {
   sceneNumber: number;
@@ -76,6 +73,7 @@ export async function generateWhiteboardAnimation(
   storyboard: PlannedChapterStoryboard,
   audioResult: AudioGenerationResult,
   workDir: string,
+  onRenderProgress?: (renderPercent: number) => void,
 ): Promise<AnimationGenerationResult> {
   const scenesDir = path.join(workDir, 'scenes');
   const rasterDir = path.join(workDir, 'raster_assets');
@@ -213,8 +211,8 @@ export async function generateWhiteboardAnimation(
 
   const scriptPath = path.join(WORKER_DIR, 'whiteboard_renderer.py');
 
-  try {
-    const { stderr } = await execFileAsync(
+  await new Promise<void>((resolve, reject) => {
+    const child = spawn(
       env.pythonBin,
       [
         scriptPath,
@@ -227,16 +225,69 @@ export async function generateWhiteboardAnimation(
         '--ffmpeg',
         env.ffmpegBin,
       ],
-      { maxBuffer: 25 * 1024 * 1024 },
+      { stdio: ['ignore', 'pipe', 'pipe'] },
     );
-    if (stderr && stderr.trim()) {
-      console.log('[animationEngine] whiteboard worker:', stderr.trim());
-    }
-  } catch (err: any) {
-    throw new Error(
-      `Whiteboard animation render failed: ${err?.stderr || err?.message || String(err)}`,
-    );
-  }
+
+    let stdoutBuf = '';
+    const stderrChunks: string[] = [];
+    let settled = false;
+
+    const timeoutMs = 6 * 60 * 1000; // 6-minute safety watchdog prevents infinite 64% hangs
+    const timer = setTimeout(() => {
+      if (!settled) {
+        settled = true;
+        child.kill('SIGKILL');
+        reject(new Error('Whiteboard animation render timed out after 6 minutes. Please retry.'));
+      }
+    }, timeoutMs);
+
+    child.stdout?.on('data', (chunk: Buffer) => {
+      stdoutBuf += chunk.toString('utf-8');
+      const lines = stdoutBuf.split('\n');
+      stdoutBuf = lines.pop() || '';
+      for (const line of lines) {
+        const m = line.trim().match(/^PROGRESS:\d+\/\d+:(\d+)$/);
+        if (m && onRenderProgress) {
+          const pct = Math.max(0, Math.min(100, Number(m[1])));
+          onRenderProgress(pct);
+        }
+      }
+    });
+
+    child.stderr?.on('data', (chunk: Buffer) => {
+      stderrChunks.push(chunk.toString('utf-8'));
+      if (stderrChunks.length > 50) {
+        stderrChunks.shift();
+      }
+    });
+
+    child.on('error', (err) => {
+      if (!settled) {
+        settled = true;
+        clearTimeout(timer);
+        reject(new Error(`Whiteboard animation render failed to start: ${err.message}`));
+      }
+    });
+
+    child.on('close', (code, signal) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      const stderrText = stderrChunks.join('').trim();
+      if (stderrText) {
+        console.log('[animationEngine] whiteboard worker:', stderrText);
+      }
+      if (code === 0) {
+        resolve();
+      } else {
+        reject(
+          new Error(
+            `Whiteboard animation render failed (${signal ? `signal ${signal}` : `exit ${code}`}): ${stderrText || 'Unknown error'}`,
+          ),
+        );
+      }
+    });
+  });
 
   const raw = await fs.readFile(renderResultPath, 'utf-8');
   const parsed = JSON.parse(raw) as AnimationGenerationResult;

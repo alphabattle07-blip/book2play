@@ -1,4 +1,9 @@
 import {
+  buildCleanChapterPreview,
+  normalizeBookSourceText,
+  repairOcrSpacedLine,
+} from './bookTextNormalizer.js';
+import {
   ChapterDetectionMethod,
   ClassificationConfidence,
   SectionContentClass,
@@ -141,7 +146,8 @@ function normalizeForCompare(str: string): string {
 
 function cleanDisplayTitle(title: string, fallback: string): string {
   return (
-    title
+    repairOcrSpacedLine(title)
+      .replace(/[\u00AD\u200B-\u200D\uFEFF\uFFFD]/g, '')
       .replace(/\s+/g, ' ')
       .replace(/,\s*$/, '') // Trim trailing commas from HTML TOC links like "II.,"
       .trim()
@@ -166,8 +172,7 @@ function buildChapterObject(params: {
   const cleanTitle = cleanDisplayTitle(params.title, fallbackTitle);
   const body = params.content.trim();
   const wordCount = countWords(body);
-  const flatPreview = body.slice(0, 165).replace(/\n/g, ' ').trim();
-  const preview = body.length > 165 ? `${flatPreview}...` : flatPreview;
+  const preview = buildCleanChapterPreview(body, 165);
 
   return {
     id: `${params.idPrefix}-${params.number}`,
@@ -462,6 +467,18 @@ function detectNonEssentialPublication(
         kind: isGutenberg ? 'gutenberg_license' : 'copyright',
         reason: `Excluded publication/copyright block detected in body text (${pubSignals} publisher/copyright markers).`,
       };
+    }
+
+    // Back-of-book alphabetical Index detector (e.g., "Winn, Gerald H., 140 Winter, William, 46 Wolf, Mary Catherine, 183")
+    const isNearEnd = !positionContext || positionContext.index >= positionContext.total - 2;
+    if (isNearEnd && wc < 1600) {
+      const indexEntryHits = (body.match(/[A-Z][a-z]+,\s+[A-Z][a-z]+(?:\s+[A-Z]\.?)?,\s*\d{1,3}/g) || []).length;
+      if (indexEntryHits >= 4) {
+        return {
+          kind: 'back_matter_meta',
+          reason: `Excluded back-of-book alphabetical index (${indexEntryHits} index page-reference entries detected).`,
+        };
+      }
     }
   }
 
@@ -1523,6 +1540,177 @@ interface HeadingCandidate {
   charStart: number;
   bodyStartChar: number;
   isTocLike: boolean;
+  /** Optional body text salvaged when an OCR line fused chapter title + opening sentence */
+  leadingBodyPrefix?: string;
+  /** Optional detected parent part heading when numbering resets inside a multi-part slice */
+  detectedPartTitle?: string | null;
+}
+
+/**
+ * Extracts a clean chapter title from the line following a standalone chapter number (`1`, `2`, `3`, ...)
+ * even when OCR/PDF extraction fused the title with the opening sentence on the same line, e.g.:
+ *  - `“If You Want to Gather Honey, Don’t Kick Over the Beehive” On May 7, 1931...`
+ *  - `Do This and You’ll Be Welcome Anywhere Why read this book to find out...`
+ *  - `The Big Secret of Dealing with People There`
+ * Preserves 100% of any salvaged body words in `leadingBodyPrefix` so zero original text is ever lost!
+ */
+function stripLeadingOcrTitleNoise(line: string): string {
+  // Strips stray 1-3 char OCR ornament tokens that precede chapter titles on the same line
+  // e.g. `i i “If You Want...` | `® •& w i The Big Secret...` | `at I* The Secret...` | `i a The Safety Valve...` | `i •“ An Appeal...` | `.1 if Making People...`
+  let s = line.trim();
+  for (let pass = 0; pass < 6; pass++) {
+    const next = s.replace(
+      /^(?:[■□▪▫•·«»§®©=*"'?!~_.,;:\-–—&]+|[iI]\*|\.\d+|\d{1,2}|(?:i|a|u|j|w|m|s|k|n|r|if|at|it)(?=\s))\s+/i,
+      '',
+    );
+    if (next === s || !/[A-Za-z]{3,}/.test(next)) break;
+    // Never strip a legitimate starting word ("A Simple Way", "A Drop of Honey", "A Formula", "If You Don't", "If You Must", "An Appeal")
+    const removed = s.slice(0, s.length - next.length).trim();
+    if (
+      /^(?:A|I|If|An|In|At|It)$/.test(removed) &&
+      /^[A-Z][a-z]{2,}/.test(next) &&
+      !/^(?:I\*|A\s+FRIEND|I\s+WAS)/.test(s)
+    ) {
+      break;
+    }
+    s = next.trim();
+  }
+  return s;
+}
+
+function extractChapterTitleFromFollowingLine(
+  lines: IndexedLine[],
+  headingIdx: number,
+  chapNum: number,
+  bookTitle?: string,
+  author?: string,
+): { heading: string; endLineIndex: number; leadingBodyPrefix?: string } {
+  const baseHeading = `Chapter ${chapNum}`;
+  // Skip up to 4 short pure-ornament/junk lines right after the chapter number to reach the real title line
+  let nextIdx = -1;
+  for (let k = headingIdx + 1; k <= Math.min(lines.length - 1, headingIdx + 6); k++) {
+    const cand = lines[k].trimmed;
+    if (!cand) continue;
+    const strippedCand = stripLeadingOcrTitleNoise(cand);
+    if (strippedCand.replace(/[^A-Za-z]/g, '').length <= 3 && cand.length <= 14) {
+      continue;
+    }
+    nextIdx = k;
+    break;
+  }
+  if (nextIdx === -1) return { heading: baseHeading, endLineIndex: headingIdx };
+
+  const sub = lines[nextIdx];
+  const s = stripLeadingOcrTitleNoise(sub.trimmed);
+
+  if (
+    isExplicitChapterHeading(s) ||
+    parseRomanNumeral(s.replace(/\.$/, '')) !== null ||
+    /^\d{1,3}\.?$/.test(s) ||
+    isBoilerplateTitle(s, bookTitle, author)
+  ) {
+    return { heading: baseHeading, endLineIndex: headingIdx };
+  }
+
+  // Case 1: Quoted proverb/title fused with opening body sentence on same line:
+  // e.g. `“If You Want to Gather Honey, Don’t Kick Over the Beehive” On May 7, 1931...`
+  const quotedFused = s.match(/^([“"][^“”"\n]{8,105}[”"])\s+(.+)$/);
+  if (quotedFused && !/\b(?:said|asked|replied|whispered|shouted)\b/i.test(quotedFused[1])) {
+    return {
+      heading: `${chapNum}. ${quotedFused[1].trim()}`,
+      endLineIndex: nextIdx,
+      leadingBodyPrefix: quotedFused[2].trim(),
+    };
+  }
+
+  // Case 2: Title-Case chapter title fused with an ALL-CAPS opening drop-sentence on same line:
+  // e.g. `How to Make People Like You Instantly I WAS WAITING IN LINE...`
+  const allCapsDropMatch = s.match(/^([A-Z][^\n]{8,95}?)\s+((?:[A-Z]{1,12}\s+){2,}[A-Z]{2,}.*)$/);
+  if (allCapsDropMatch && /[a-z]{2,}/.test(allCapsDropMatch[1])) {
+    const titlePart = allCapsDropMatch[1].trim();
+    if (countWords(titlePart) >= 2 && countWords(titlePart) <= 15) {
+      return {
+        heading: `${chapNum}. ${titlePart}`,
+        endLineIndex: nextIdx,
+        leadingBodyPrefix: allCapsDropMatch[2].trim(),
+      };
+    }
+  }
+
+  // Case 3: Title-Case heading with a trailing opening sentence fragment glued on the same line
+  // e.g. `A Simple Way to Make a Good First Impression At a dinner` (next line starts lowercase `party in New York`)
+  // e.g. `If You Don't Do This, You Are Headed for Trouble Back` (next line starts lowercase `in 1898`)
+  // e.g. `How to Criticize—and Not Be Hated for It Charles` (next line continues `Schwab was passing...`)
+  const nextNonBlank =
+    lines[nextIdx + 1]?.trimmed || lines[nextIdx + 2]?.trimmed || '';
+  const trailingStartPhrase = s.match(
+    /^(.{12,88}?)\s+((?:At a [a-z]+|Back|There|When|While|Once|Some|Many|Years|Most|Remember|During|Within|What|Everyone|My [a-z]+,\s+[A-Z][a-z]+|Charles))$/,
+  );
+  if (trailingStartPhrase && (/^[a-z]/.test(nextNonBlank) || /^[A-Z][a-z]+\s+(?:was|had|is|were)\b/.test(nextNonBlank))) {
+    return {
+      heading: `${chapNum}. ${trailingStartPhrase[1].trim()}`,
+      endLineIndex: nextIdx,
+      leadingBodyPrefix: trailingStartPhrase[2].trim(),
+    };
+  }
+
+  if (!isDialogueOrProseSentence(s, true) && s.length <= 105 && countWords(s) <= 16) {
+    if (sub.blankAfter || !isWrappedProseParagraphStart(lines, nextIdx)) {
+      return {
+        heading: `${chapNum}. ${s}`,
+        endLineIndex: nextIdx,
+      };
+    }
+    const words = s.replace(/^["“]|["”]$/g, '').split(/\s+/).filter(Boolean);
+    const contentWords = words.filter((w) => w.replace(/[^A-Za-z]/g, '').length >= 4);
+    const capRatio =
+      contentWords.length > 0
+        ? contentWords.filter((w) => /^[A-Z]/.test(w.replace(/^["“'(]+/, ''))).length /
+          contentWords.length
+        : 0;
+    if (capRatio >= 0.72 && words.length <= 14) {
+      return {
+        heading: `${chapNum}. ${s}`,
+        endLineIndex: nextIdx,
+      };
+    }
+  }
+
+  // Case 4: Unquoted Title-Case chapter title fused with mixed-case opening sentence on same line:
+  // e.g. `Do This and You’ll Be Welcome Anywhere Why read this book to find out how...`
+  // e.g. `The Secret of Socrates In talking with people, don't begin by discussing...`
+  // e.g. `Making People Glad to Do What You Want Back in 1915, America was aghast...`
+  const smallTitleWords = new Set([
+    'a', 'an', 'and', 'as', 'at', 'be', 'by', 'for', 'from', 'in', 'into', 'is', 'it', 'of', 'on', 'or', 'the', 'to', 'up', 'with', 'your',
+  ]);
+  const tokens = s.split(/\s+/).filter(Boolean);
+  if (tokens.length >= 6 && /^[A-Z“"]/.test(tokens[0])) {
+    for (let k = 3; k <= Math.min(14, tokens.length - 3); k++) {
+      const tk = tokens[k];
+      const tNext1 = tokens[k + 1] || '';
+      const tNext2 = tokens[k + 2] || '';
+      const startsSentence =
+        /^[A-Z]/.test(tk) &&
+        ((/^[a-z]/.test(tNext1) && /^[a-z]/.test(tNext2) && (!smallTitleWords.has(tNext1.toLowerCase()) || !smallTitleWords.has(tNext2.toLowerCase()))) ||
+          (/^(?:In|Back|When|While|Many|Most|Years|Remember|Charles|There|Why|Some|Within)$/i.test(tk) &&
+            /^(?:[a-z]+|\d{4},?)$/.test(tNext1)));
+      if (startsSentence) {
+        const titleSlice = tokens.slice(0, k).join(' ').trim();
+        const bodySlice = tokens.slice(k).join(' ').trim();
+        const titleContent = tokens.slice(0, k).filter((w) => w.replace(/[^A-Za-z]/g, '').length >= 4);
+        const capCount = titleContent.filter((w) => /^[A-Z“"]/.test(w)).length;
+        if (titleContent.length >= 2 && capCount / titleContent.length >= 0.7 && titleSlice.length <= 100) {
+          return {
+            heading: `${chapNum}. ${titleSlice}`,
+            endLineIndex: nextIdx,
+            leadingBodyPrefix: bodySlice,
+          };
+        }
+      }
+    }
+  }
+
+  return { heading: baseHeading, endLineIndex: headingIdx };
 }
 
 function isWrappedProseParagraphStart(lines: IndexedLine[], lineIndex: number): boolean {
@@ -1637,7 +1825,7 @@ function finalizeCandidatesIntoRawSections(
   cleanText: string,
   totalWords: number,
   maxChapters: number,
-  options?: { allowRestartingNumbers?: boolean },
+  options?: { allowRestartingNumbers?: boolean; lines?: IndexedLine[] },
 ): RawExtractedSection[] {
   if (candidates.length < 2) return [];
 
@@ -1645,7 +1833,8 @@ function finalizeCandidatesIntoRawSections(
 
   const enriched = candidates.map((c, idx) => {
     const end = idx + 1 < candidates.length ? candidates[idx + 1].charStart : cleanText.length;
-    const rawSlice = cleanText.slice(c.bodyStartChar, end);
+    const rawCore = cleanText.slice(c.bodyStartChar, end);
+    const rawSlice = c.leadingBodyPrefix ? `${c.leadingBodyPrefix}\n\n${rawCore}` : rawCore;
     const body = cleanParagraphText(rawSlice);
     const wc = countWords(body);
     const prevGapWords =
@@ -1691,12 +1880,30 @@ function finalizeCandidatesIntoRawSections(
         ]
       : bodyCandidates;
 
+  // Deduplicate repeated identical front-matter headings (e.g., running header "Nine Suggestions..." repeating once)
+  const dedupedRaw: typeof bodyCandidates = [];
+  for (const c of orderedCandidates) {
+    const prev = dedupedRaw[dedupedRaw.length - 1];
+    if (
+      prev &&
+      c.chapNum === null &&
+      prev.chapNum === null &&
+      normalizeForCompare(prev.heading) === normalizeForCompare(c.heading)
+    ) {
+      prev.rawSlice = `${prev.rawSlice}\n\n${c.rawSlice}`;
+      prev.body = cleanParagraphText(prev.rawSlice);
+      prev.wc = countWords(prev.body);
+      continue;
+    }
+    dedupedRaw.push(c);
+  }
+
   // Deduplicate repeated numbered chapters ONLY when numbers do not legitimately restart across Parts
-  let finalCandidates = orderedCandidates;
+  let finalCandidates = dedupedRaw;
   if (!options?.allowRestartingNumbers) {
-    const deduped: typeof orderedCandidates = [];
+    const deduped: typeof dedupedRaw = [];
     const seenNumIdx = new Map<number, number>();
-    for (const c of orderedCandidates) {
+    for (const c of dedupedRaw) {
       if (c.chapNum !== null && seenNumIdx.has(c.chapNum)) {
         const prevIdx = seenNumIdx.get(c.chapNum)!;
         if (c.wc > deduped[prevIdx].wc) {
@@ -1715,6 +1922,42 @@ function finalizeCandidatesIntoRawSections(
       deduped.sort((a, b) => (a.chapNum ?? 0) - (b.chapNum ?? 0));
     }
     finalCandidates = deduped;
+  } else if (options.lines && options.lines.length > 0) {
+    // Detect unlabeled Part transitions when chapter numbering resets back to 1 (e.g., Ch 1..12 -> Part Four title -> Ch 1..9!)
+    const allLines = options.lines;
+    let activeResetPartTitle: string | null = null;
+    for (let i = 0; i < finalCandidates.length; i++) {
+      const cur = finalCandidates[i];
+      const prev = i > 0 ? finalCandidates[i - 1] : null;
+      if (prev && prev.chapNum !== null && prev.chapNum >= 3 && cur.chapNum === 1) {
+        // Look up to 4 non-blank lines immediately BEFORE `cur.lineIndex` for a standalone Part title!
+        for (let k = cur.lineIndex - 1; k >= Math.max(0, cur.lineIndex - 6); k--) {
+          const candLine = allLines[k]?.trimmed || '';
+          if (!candLine) continue;
+          if (
+            candLine.length >= 8 &&
+            candLine.length <= 120 &&
+            countWords(candLine) >= 2 &&
+            countWords(candLine) <= 18 &&
+            !isDialogueOrProseSentence(candLine, true) &&
+            !/^Principle\s+\d+/i.test(candLine)
+          ) {
+            activeResetPartTitle = candLine;
+            // Trim this Part header cleanly off the tail of the previous chapter's content
+            const cutIdx = prev.rawSlice.lastIndexOf(candLine);
+            if (cutIdx > prev.rawSlice.length * 0.5) {
+              prev.rawSlice = prev.rawSlice.slice(0, cutIdx).trim();
+              prev.body = cleanParagraphText(prev.rawSlice);
+              prev.wc = countWords(prev.body);
+            }
+            break;
+          }
+        }
+      }
+      if (activeResetPartTitle) {
+        cur.detectedPartTitle = activeResetPartTitle;
+      }
+    }
   }
 
   return finalCandidates.slice(0, maxChapters).map((c) => {
@@ -1724,6 +1967,7 @@ function finalizeCandidatesIntoRawSections(
       content: c.body,
       rawSlice: c.rawSlice,
       detectionMethod: 'heading_pattern',
+      parentPartTitle: c.detectedPartTitle ?? null,
     };
   });
 }
@@ -1734,12 +1978,13 @@ function detectExplicitPrefixedCandidates(
   author?: string,
 ): HeadingCandidate[] {
   const candidates: HeadingCandidate[] = [];
+  // NOTE: Deliberately excludes `PRINCIPLE` / `RULE` / `TIP` callout boxes which appear at the END of chapters!
   const numberedExplicitRe =
-    /^(?:(?:CHAPTER|CHAP\.?|BOOK|PART|SUB[\s-]?PART|SECTION|LETTER|ESSAY|CANTO|ACT|LESSON|UNIT|MODULE|STAVE|DISCOURSE|MEDITATION|SERMON|LECTURE|TALE|ADVENTURE|PRINCIPLE|RULE|LAW)\s+(?:THE\s+)?(?:[IVXLCDM]{1,7}|\d{1,3}|[A-Z]\b|ONE|TWO|THREE|FOUR|FIVE|SIX|SEVEN|EIGHT|NINE|TEN|ELEVEN|TWELVE|THIRTEEN|FOURTEEN|FIFTEEN|SIXTEEN|SEVENTEEN|EIGHTEEN|NINETEEN|TWENTY|THIRTY|FORTY|FIFTY|(?:TWENTY|THIRTY|FORTY|FIFTY)[\s-](?:ONE|TWO|THREE|FOUR|FIVE|SIX|SEVEN|EIGHT|NINE|FIRST|SECOND|THIRD|FOURTH|FIFTH|SIXTH|SEVENTH|EIGHTH|NINTH)|FIRST|SECOND|THIRD|FOURTH|FIFTH|SIXTH|SEVENTH|EIGHTH|NINTH|TENTH|ELEVENTH|TWELFTH|THIRTEENTH|FOURTEENTH|FIFTEENTH|SIXTEENTH|SEVENTEENTH|EIGHTEENTH|NINETEENTH|TWENTIETH)(?:[.:—\-–\s][^\n]{0,95})?|(?:THE\s+)?(?:FIRST|SECOND|THIRD|FOURTH|FIFTH|SIXTH|SEVENTH|EIGHTH|NINTH|TENTH|ELEVENTH|TWELFTH|THIRTEENTH|FOURTEENTH|FIFTEENTH|SIXTEENTH|SEVENTEENTH|EIGHTEENTH|NINETEENTH|TWENTIETH)\s+(?:BOOK|CHAPTER|PART|SUB[\s-]?PART|SECTION|LETTER|DISCOURSE|CANTO)(?:[.:—\-–\s][^\n]{0,85})?)$/i;
+    /^(?:(?:CHAPTER|CHAP\.?|BOOK|PART|SUB[\s-]?PART|SECTION|LETTER|ESSAY|CANTO|ACT|LESSON|UNIT|MODULE|STAVE|DISCOURSE|MEDITATION|SERMON|LECTURE|TALE|ADVENTURE)\s+(?:THE\s+)?(?:[IVXLCDM]{1,7}|\d{1,3}|[A-Z]\b|ONE|TWO|THREE|FOUR|FIVE|SIX|SEVEN|EIGHT|NINE|TEN|ELEVEN|TWELVE|THIRTEEN|FOURTEEN|FIFTEEN|SIXTEEN|SEVENTEEN|EIGHTEEN|NINETEEN|TWENTY|THIRTY|FORTY|FIFTY|(?:TWENTY|THIRTY|FORTY|FIFTY)[\s-](?:ONE|TWO|THREE|FOUR|FIVE|SIX|SEVEN|EIGHT|NINE|FIRST|SECOND|THIRD|FOURTH|FIFTH|SIXTH|SEVENTH|EIGHTH|NINTH)|FIRST|SECOND|THIRD|FOURTH|FIFTH|SIXTH|SEVENTH|EIGHTH|NINTH|TENTH|ELEVENTH|TWELFTH|THIRTEENTH|FOURTEENTH|FIFTEENTH|SIXTEENTH|SEVENTEENTH|EIGHTEENTH|NINETEENTH|TWENTIETH)(?:[.:—\-–\s][^\n]{0,95})?|(?:THE\s+)?(?:FIRST|SECOND|THIRD|FOURTH|FIFTH|SIXTH|SEVENTH|EIGHTH|NINTH|TENTH|ELEVENTH|TWELFTH|THIRTEENTH|FOURTEENTH|FIFTEENTH|SIXTEENTH|SEVENTEENTH|EIGHTEENTH|NINETEENTH|TWENTIETH)\s+(?:BOOK|CHAPTER|PART|SUB[\s-]?PART|SECTION|LETTER|DISCOURSE|CANTO)(?:[.:—\-–\s][^\n]{0,85})?)$/i;
 
   // Standalone structural front/back headings (kept so classifier separates them cleanly into supplementarySections!)
   const standaloneFrontBackRe =
-    /^(?:PREFACE(?:\s+TO\s+[^\n]{2,50}|\s+BY\s+[^\n]{2,45})?|FOREWORD(?:\s+BY\s+[^\n]{2,45})?|PROLOGUE|EPILOGUE|INTRODUCTION|CONCLUSION|AFTERWORD|APPENDIX(?:\s+[A-Z0-9]+)?|AUTHOR'?S NOTE|HOW THIS BOOK WAS WRITTEN[^\n]{0,40}|(?:[A-Z]+\s+)?SUGGESTIONS\s+TO\s+GET\s+THE\s+MOST\s+OUT\s+OF\s+THIS\s+BOOK|HOW TO (?:READ|USE|GET THE MOST OUT OF) THIS BOOK)(?:\.|(?:\s*[:—\-–]\s*[A-Z][^\n]{1,55}))?$/i;
+    /^(?:PREFACE(?:\s+TO\s+[^\n]{2,50}|\s+BY\s+[^\n]{2,45})?|FOREWORD(?:\s+BY\s+[^\n]{2,45})?|PROLOGUE|EPILOGUE|INTRODUCTION|CONCLUSION|AFTERWORD|APPENDIX(?:\s+[A-Z0-9]+)?|AUTHOR'?S NOTE|HOW THIS BOOK WAS WRITTEN[^\n]{0,55}|(?:[A-Z]+\s+)?SUGGESTIONS\s+TO\s+GET\s+THE\s+MOST\s+OUT\s+OF\s+THIS\s+BOOK|HOW TO (?:READ|USE|GET THE MOST OUT OF) THIS BOOK)(?:\.|(?:\s*[:—\-–]\s*[A-Z][^\n]{1,55}))?$/i;
 
   for (let i = 0; i < lines.length; i++) {
     const ln = lines[i];
@@ -1853,6 +2098,7 @@ function detectNumberedCandidates(
   bookTitle?: string,
   author?: string,
   minMatches = 3,
+  options?: { scopedInsidePart?: boolean },
 ): HeadingCandidate[] {
   const candidates: HeadingCandidate[] = [];
 
@@ -1860,9 +2106,9 @@ function detectNumberedCandidates(
     const ln = lines[i];
     if (!ln.trimmed || !ln.blankBefore) continue;
 
-    // Pattern A: `1. The Big Secret...` or `1. "If You Want to Gather Honey..."`
-    const titled = ln.trimmed.match(/^(\d{1,3})\s*[.:—\-–]\s+(["“]?[A-Z][^\n]{2,98})$/);
-    if (titled) {
+    // Pattern A1: `1. The Big Secret...` or `1. "If You Want to Gather Honey..."` (must have >= 4 alphabetic chars in title!)
+    const titled = ln.trimmed.match(/^(\d{1,3})\s*[.:—\-–]\s+(["“]?[A-Z][^\n]{3,98})$/);
+    if (titled && titled[2].replace(/[^A-Za-z]/g, '').length >= 4) {
       const num = Number(titled[1]);
       if (
         num >= 1 &&
@@ -1884,37 +2130,97 @@ function detectNumberedCandidates(
       }
     }
 
-    // Pattern B: Standalone sequential number ("1", "2", "3") isolated by blank lines (optionally followed by subtitle!)
+    // Pattern A2 (inside a scoped Part/oversized section): space-separated `3 If You’re Wrong, Admit It` / `7 Give a Dog a Good Name`
+    if (options?.scopedInsidePart) {
+      const spaceTitled = ln.trimmed.match(/^(\d{1,2})\s+(["“]?[A-Z][^\n]{4,95})$/);
+      if (spaceTitled && spaceTitled[2].replace(/[^A-Za-z]/g, '').length >= 4) {
+        const num = Number(spaceTitled[1]);
+        if (
+          num >= 1 &&
+          num <= 40 &&
+          !isWrappedProseParagraphStart(lines, i) &&
+          !isDialogueOrProseSentence(spaceTitled[2], true) &&
+          !isBoilerplateTitle(spaceTitled[2], bookTitle, author)
+        ) {
+          candidates.push({
+            lineIndex: i,
+            endLineIndex: i,
+            heading: `${num}. ${spaceTitled[2].trim()}`,
+            chapNum: num,
+            charStart: ln.charStart,
+            bodyStartChar: ln.charEnd,
+            isTocLike: looksLikeTocLineWithPageNum(ln.trimmed),
+          });
+          continue;
+        }
+      }
+    }
+
+    // Pattern B: Standalone sequential number ("1", "2", "3") OR number with residual OCR junk ("2 ® •& w", "6 u", "5 at", "11 j", "9..1")
     const bare = ln.trimmed.match(/^(\d{1,3})\.?$/);
-    if (bare && ln.blankBefore && ln.blankAfter) {
-      const num = Number(bare[1]);
+    const junkNum =
+      !bare && options?.scopedInsidePart
+        ? ln.trimmed.match(/^(\d{1,2})(?:\.{1,2}\d)?\s+([^\n]{1,12})$/)
+        : null;
+    const isJunkNumLine = Boolean(
+      junkNum && junkNum[2].replace(/[^A-Za-z]/g, '').length <= 3,
+    );
+    const matchedNum = bare ? Number(bare[1]) : isJunkNumLine ? Number(junkNum![1]) : null;
+    if (matchedNum !== null && ln.blankBefore && (ln.blankAfter || options?.scopedInsidePart)) {
+      const num = matchedNum;
       if (num >= 1 && num <= 150) {
-        const { heading, endLineIndex } = attachOptionalSubtitle(
+        const extracted = extractChapterTitleFromFollowingLine(
           lines,
           i,
-          `Chapter ${num}`,
+          num,
           bookTitle,
           author,
         );
         candidates.push({
           lineIndex: i,
-          endLineIndex,
-          heading,
+          endLineIndex: extracted.endLineIndex,
+          heading: extracted.heading,
           chapNum: num,
           charStart: ln.charStart,
-          bodyStartChar: lines[endLineIndex].charEnd,
+          bodyStartChar: lines[extracted.endLineIndex].charEnd,
           isTocLike: false,
+          leadingBodyPrefix: extracted.leadingBodyPrefix,
         });
-        i = endLineIndex;
+        i = extracted.endLineIndex;
       }
     }
   }
 
-  const nums = candidates.map((c) => c.chapNum).filter((n): n is number => n !== null);
-  if (!nums.includes(1) || !nums.includes(2) || candidates.length < minMatches) {
+  // Also handle Pattern B when an OCR chapter number is glued to a short title line with 1-2 junk tokens in between
+  // e.g. `9 If You Must Find Fault...` or `8 Make the Fault Seem Easy to Correct`!
+  // Filter out stray isolated page numbers that break sequential order (e.g. "16", "70", "80", "7" between Ch 4 and Ch 5!)
+  const filtered: HeadingCandidate[] = [];
+  for (let i = 0; i < candidates.length; i++) {
+    const cur = candidates[i];
+    const num = cur.chapNum;
+    if (num === null) continue;
+    const prevNum = filtered.length > 0 ? filtered[filtered.length - 1].chapNum! : 0;
+
+    // Accept Chapter 1 at start OR a clean reset back to Chapter 1 after >= 3 chapters (new Part!)
+    if (num === 1 && (filtered.length === 0 || (options?.scopedInsidePart && prevNum >= 3))) {
+      filtered.push(cur);
+      continue;
+    }
+    // Accept normal monotonic progression (allow skipping 1 missing OCR-mangled number, e.g. 1 -> 3 or 5 -> 7)
+    if (filtered.length > 0 && num > prevNum && num <= prevNum + 2) {
+      filtered.push(cur);
+      continue;
+    }
+  }
+
+  const nums = filtered.map((c) => c.chapNum).filter((n): n is number => n !== null);
+  const hasStartSequence = options?.scopedInsidePart
+    ? nums.includes(1) && (nums.includes(2) || nums.includes(3))
+    : nums.includes(1) && nums.includes(2);
+  if (!hasStartSequence || filtered.length < minMatches) {
     return [];
   }
-  return candidates;
+  return filtered;
 }
 
 function detectDescriptiveAllCapsCandidates(
@@ -2020,8 +2326,10 @@ function extractRawSectionsByHeadingPatterns(
     },
     {
       name: 'numbered',
-      priority: 2,
-      candidates: detectNumberedCandidates(lines, bookTitle, author, minSeq),
+      priority: options?.scopedInsidePart ? 4 : 2,
+      candidates: detectNumberedCandidates(lines, bookTitle, author, minSeq, {
+        scopedInsidePart: options?.scopedInsidePart,
+      }),
     },
     {
       name: 'descriptive_all_caps',
@@ -2047,7 +2355,7 @@ function extractRawSectionsByHeadingPatterns(
       cleanText,
       totalWords,
       maxChapters,
-      { allowRestartingNumbers: Boolean(options?.scopedInsidePart) },
+      { allowRestartingNumbers: Boolean(options?.scopedInsidePart), lines },
     );
     if (sections.length < 2) continue;
 
@@ -2071,20 +2379,36 @@ function extractRawSectionsByHeadingPatterns(
 }
 
 // ---------------------------------------------------------------------------
-// Recursive Part / Subpart Container Inspection (Requirements 3 & 4!)
+// Recursive Part / Subpart & Oversized-Section Inspection (Requirements 2, 4, 6!)
 // ---------------------------------------------------------------------------
+
+const OVERSIZED_SECTION_WORD_THRESHOLD = 9500;
+
+function extractTocContextSnippet(cleanText: string): string {
+  const lines = cleanText.split('\n');
+  const limit = Math.min(lines.length, Math.max(220, Math.floor(lines.length * 0.16)));
+  for (let i = 0; i < limit; i++) {
+    const norm = normalizeForCompare(lines[i]);
+    if (norm === 'contents' || norm === 'table of contents') {
+      const slice = lines.slice(i, Math.min(lines.length, i + 120)).join('\n').trim();
+      return slice.slice(0, 4000);
+    }
+  }
+  return '';
+}
 
 async function extractInnerChaptersFromPartSection(params: {
   part: RawExtractedSection;
   bookTitle?: string;
   author?: string;
+  tocContext?: string;
   allowAiBoundaryDetection: boolean;
   maxChapters: number;
 }): Promise<{
   innerSections: RawExtractedSection[];
   partOverviewText: string | null;
 }> {
-  const { part, bookTitle, author, allowAiBoundaryDetection, maxChapters } = params;
+  const { part, bookTitle, author, tocContext, allowAiBoundaryDetection, maxChapters } = params;
   const partWords = countWords(part.content);
 
   // 1. Try deeper HTML structure inside this Part's HTML slice (e.g. <h3> / <h4> / nested div.chapter)
@@ -2105,14 +2429,16 @@ async function extractInnerChaptersFromPartSection(params: {
     }
   }
 
-  // 2. Inspect scoped plain text (preserving original line breaks from rawSlice when available!)
-  const sourceText = part.rawSlice && part.rawSlice.trim().length > 50 ? part.rawSlice : part.content;
+  // 2. Inspect normalized scoped plain text (preserving original line breaks from rawSlice when available!)
+  const rawSource = part.rawSlice && part.rawSlice.trim().length > 50 ? part.rawSlice : part.content;
+  const sourceText = normalizeBookSourceText(rawSource, { bookTitle });
+  const sourceWords = countWords(sourceText);
   const lines = buildIndexedLines(sourceText);
 
   const innerPatterns = extractRawSectionsByHeadingPatterns(
     sourceText,
     lines,
-    partWords,
+    sourceWords,
     bookTitle,
     author,
     maxChapters,
@@ -2120,7 +2446,6 @@ async function extractInnerChaptersFromPartSection(params: {
   );
 
   if (innerPatterns.length >= 2) {
-    // Capture any substantive introductory text that appeared BEFORE the first inner chapter
     const firstChapterTitleNorm = normalizeForCompare(innerPatterns[0].title);
     const firstLine = lines.find((l) => {
       const n = normalizeForCompare(l.trimmed);
@@ -2133,18 +2458,20 @@ async function extractInnerChaptersFromPartSection(params: {
     return { innerSections: innerPatterns, partOverviewText };
   }
 
-  // 3. Scoped AI boundary proposal ONLY for genuinely large strict Part/Subpart containers
-  // (e.g. "Part One" with > 2,200 words where chapters had unusual/inconsistent formatting!)
+  // 3. Scoped AI boundary proposal for Part containers (>=2,200w) OR excessively large sections (>=9,500w)
+  //    where deterministic rules could not identify the internal chapters!
   if (
     allowAiBoundaryDetection &&
-    isStrictPartOrSubpartTitle(part.title) &&
-    partWords >= 2200
+    ((isStrictPartOrSubpartTitle(part.title) && sourceWords >= 2200) ||
+      sourceWords >= OVERSIZED_SECTION_WORD_THRESHOLD)
   ) {
     const aiInner = await proposeChaptersWithAI({
       cleanText: sourceText,
-      bookTitle: `${bookTitle || 'Book'} (${part.title})`,
+      bookTitle: `${bookTitle || 'Book'} — ${part.title}`,
       author,
+      tocContext,
       maxChapters,
+      isScopedOversizedCheck: true,
     });
     if (aiInner.length >= 2) {
       return { innerSections: aiInner, partOverviewText: null };
@@ -2155,14 +2482,15 @@ async function extractInnerChaptersFromPartSection(params: {
 }
 
 /**
- * Recursively expands Book Parts & Subparts (up to depth 3) into their real inner chapters,
- * and converts flat sibling Part divider stubs (e.g. short "PART ONE" cover pages before sibling
- * chapters) into `parentPartTitle` metadata so Parts are NEVER counted as individual chapters!
+ * Recursively expands Book Parts, Subparts, and excessively large sections (>= 9,500 words)
+ * into their real inner chapters (up to depth 3), attaching `parentPartTitle` so major parts
+ * are NEVER displayed as individual chapters while preserving genuine unchaptered works intact.
  */
 async function expandContainerPartsRecursively(params: {
   sections: RawExtractedSection[];
   bookTitle?: string;
   author?: string;
+  tocContext?: string;
   allowAiBoundaryDetection: boolean;
   maxChapters: number;
   depth?: number;
@@ -2178,9 +2506,14 @@ async function expandContainerPartsRecursively(params: {
   for (let i = 0; i < params.sections.length; i++) {
     const sec = params.sections[i];
     const wc = countWords(sec.content);
+    const isPartHeading = isPartContainerTitle(sec.title);
+    // Oversized structural validation check (Requirement 6): inspect >= 9,500w sections unless already an explicit numbered chapter!
+    const isOversizedUnverified =
+      wc >= OVERSIZED_SECTION_WORD_THRESHOLD &&
+      !sec.parentPartTitle &&
+      !/^(?:CHAPTER|CHAP\.?)\s+(?:[IVXLCDM]{1,7}|\d{1,3}|ONE|TWO|THREE)\b/i.test(sec.title);
 
-    // Check if this section is a Part / Subpart / Book container
-    if (isPartContainerTitle(sec.title)) {
+    if (isPartHeading || isOversizedUnverified) {
       // Case A: Flat sibling Part divider stub (short title/epigraph page followed by sibling chapters)
       const nextSec = params.sections[i + 1];
       const nextIsChapterLike =
@@ -2190,7 +2523,6 @@ async function expandContainerPartsRecursively(params: {
         activeSiblingPartTitle = sec.parentPartTitle
           ? `${sec.parentPartTitle} › ${sec.title}`
           : sec.title;
-        // Preserve substantial Part overview prose (>180 words) as supplementary overview instead of deleting it
         if (wc >= 180) {
           expanded.push({
             title: `${sec.title} — Overview`,
@@ -2203,11 +2535,12 @@ async function expandContainerPartsRecursively(params: {
         continue;
       }
 
-      // Case B: Recursive inspection INSIDE this Part container to discover nested chapters/subparts!
+      // Case B: Recursive inspection INSIDE this Part or oversized section to discover nested chapters/subparts!
       const { innerSections, partOverviewText } = await extractInnerChaptersFromPartSection({
         part: sec,
         bookTitle: params.bookTitle,
         author: params.author,
+        tocContext: params.tocContext,
         allowAiBoundaryDetection: params.allowAiBoundaryDetection,
         maxChapters: params.maxChapters,
       });
@@ -2226,16 +2559,73 @@ async function expandContainerPartsRecursively(params: {
           });
         }
 
-        const taggedChildren: RawExtractedSection[] = innerSections.map((child) => ({
+        // Preserve any inner part transition detected inside this slice (e.g., Part Four starting inside Part Three!)
+        let taggedChildren: RawExtractedSection[] = innerSections.map((child) => ({
           ...child,
-          parentPartTitle: scopedPartLabel,
+          parentPartTitle: child.parentPartTitle || scopedPartLabel,
         }));
 
-        // Recurse one more level in case this Part contained Subparts (e.g. Part I -> Section A -> Chapters)
+        // Gap & Oversized-Child Recovery inside a Part:
+        // If OCR mangled one chapter number inside a Part (causing a numbered gap like 1 -> 3 or 4 -> 6,
+        // so one chapter swallowed its neighbor and became >= 5,000 words!), inspect that merged chapter with AI
+        // so NO real chapter is silently omitted!
+        if (params.allowAiBoundaryDetection && taggedChildren.length >= 2) {
+          const wordCounts = taggedChildren.map((c) => countWords(c.content)).sort((a, b) => a - b);
+          const medianWords = wordCounts[Math.floor(wordCounts.length / 2)] || 2500;
+          const refinedChildren: RawExtractedSection[] = [];
+
+          for (let ci = 0; ci < taggedChildren.length; ci++) {
+            const child = taggedChildren[ci];
+            const childWords = countWords(child.content);
+            const curNum = parseExplicitChapterNumber(child.title);
+            const nextNum =
+              ci + 1 < taggedChildren.length
+                ? parseExplicitChapterNumber(taggedChildren[ci + 1].title)
+                : null;
+            const hasNumberGap =
+              curNum !== null && nextNum !== null && nextNum > curNum + 1 && nextNum <= curNum + 4;
+            const isWayBiggerThanSiblings =
+              childWords >= Math.max(5200, medianWords * 2.15) ||
+              (hasNumberGap && childWords >= 1800);
+
+            if (isWayBiggerThanSiblings) {
+              const splitSource = child.rawSlice && child.rawSlice.trim().length > 50 ? child.rawSlice : child.content;
+              const aiSplit = await proposeChaptersWithAI({
+                cleanText: `${child.title}\n\n${splitSource}`,
+                bookTitle: `${params.bookTitle || 'Book'} — ${child.parentPartTitle || sec.title} (recovering merged chapters around "${child.title}")`,
+                author: params.author,
+                tocContext: params.tocContext,
+                maxChapters: 12,
+                isScopedOversizedCheck: true,
+              });
+              if (aiSplit.length >= 2) {
+                refinedChildren.push(
+                  ...aiSplit.map((sub) => {
+                    // Preserve the fuller canonical parentPartTitle ("Part Three — ...") unless AI detected a genuinely different Part!
+                    const existingParent = child.parentPartTitle || scopedPartLabel;
+                    const aiParent = sub.parentPartTitle;
+                    const keepExisting =
+                      !aiParent ||
+                      normalizeForCompare(existingParent).includes(normalizeForCompare(aiParent));
+                    return {
+                      ...sub,
+                      parentPartTitle: keepExisting ? existingParent : aiParent,
+                    };
+                  }),
+                );
+                continue;
+              }
+            }
+            refinedChildren.push(child);
+          }
+          taggedChildren = refinedChildren;
+        }
+
         const deepChildren = await expandContainerPartsRecursively({
           sections: taggedChildren,
           bookTitle: params.bookTitle,
           author: params.author,
+          tocContext: params.tocContext,
           allowAiBoundaryDetection: params.allowAiBoundaryDetection,
           maxChapters: params.maxChapters,
           depth: depth + 1,
@@ -2246,8 +2636,8 @@ async function expandContainerPartsRecursively(params: {
         continue;
       }
 
-      // Case C: Part container had NO inner chapters found (e.g., Marcus Aurelius's "THE SECOND BOOK" in Meditations).
-      // Keep it cleanly intact — never discard real book content!
+      // Case C: No genuine inner chapters exist (e.g. Marcus Aurelius's "THE SECOND BOOK" or Plato's continuous "Phaedo").
+      // Keep intact without arbitrary word-count splitting!
       expanded.push({
         ...sec,
         parentPartTitle: sec.parentPartTitle ?? activeSiblingPartTitle,
@@ -2255,7 +2645,6 @@ async function expandContainerPartsRecursively(params: {
       continue;
     }
 
-    // Regular section (attach active sibling Part title if preceded by a flat Part cover page!)
     expanded.push({
       ...sec,
       parentPartTitle: sec.parentPartTitle ?? activeSiblingPartTitle,
@@ -2266,14 +2655,16 @@ async function expandContainerPartsRecursively(params: {
 }
 
 // ---------------------------------------------------------------------------
-// Stage 3: AI Boundary Proposal (Verbatim Slicing by Paragraph Index!)
+// Stage 3: AI Boundary Proposal (Full-Book 0%-100% Sampling + Verbatim Slicing!)
 // ---------------------------------------------------------------------------
 
 async function proposeChaptersWithAI(params: {
   cleanText: string;
   bookTitle?: string;
   author?: string;
+  tocContext?: string;
   maxChapters: number;
+  isScopedOversizedCheck?: boolean;
 }): Promise<RawExtractedSection[]> {
   const paragraphs = cleanParagraphText(params.cleanText)
     .split('\n\n')
@@ -2284,85 +2675,157 @@ async function proposeChaptersWithAI(params: {
   const totalWords = countWords(params.cleanText);
   if (totalWords < 1800) return [];
 
-  const mapEntries: string[] = [];
+  // Collect candidates across 0% to 100% of the ENTIRE book/section (NEVER break early halfway through!)
+  const allEntries: Array<{ idx: number; line: string; priority: number }> = [];
   let runningWords = 0;
   let lastSampledWord = -1000;
-  const sampleIntervalWords = Math.max(350, Math.floor(totalWords / 85));
+  const sampleIntervalWords = Math.max(400, Math.floor(totalWords / 110));
 
   for (let i = 0; i < paragraphs.length; i++) {
     const p = paragraphs[i];
     const wc = countWords(p);
     const isShortCandidate = wc <= 18 && p.length <= 130 && !/^["'“‘]/.test(p);
+    const isNumberOrPartStart = /^(?:\d{1,2}\b|CHAPTER\b|PART\b|BOOK\b|PREFACE\b|FOREWORD\b|INTRODUCTION\b|HOW THIS BOOK|NINE SUGGESTIONS)/i.test(p);
     const isIntervalSample = runningWords - lastSampledWord >= sampleIntervalWords || i === 0;
 
-    if (isShortCandidate || isIntervalSample) {
-      const snippet = p.length > 150 ? `${p.slice(0, 147)}...` : p;
-      const tag = isShortCandidate ? 'CANDIDATE' : 'TEXT';
-      mapEntries.push(`[P${i} | ~w${runningWords} | ${tag}] ${snippet}`);
+    if (isNumberOrPartStart || isShortCandidate || isIntervalSample) {
+      const snippet = p.length > 140 ? `${p.slice(0, 137)}...` : p;
+      const tag = isNumberOrPartStart ? 'HEADING' : isShortCandidate ? 'CANDIDATE' : 'TEXT';
+      const priority = isNumberOrPartStart ? 3 : isShortCandidate ? 2 : 1;
+      allEntries.push({
+        idx: i,
+        line: `[P${i} | ~w${runningWords} | ${tag}] ${snippet}`,
+        priority,
+      });
       if (isIntervalSample) lastSampledWord = runningWords;
     }
 
     runningWords += wc;
-    if (mapEntries.length >= 240) break;
   }
 
-  const systemPrompt = `You are a book structure analyst for Book2Play.
-Your job is to inspect an outline map of indexed paragraphs from a book (or book part) and identify genuine chapter boundaries (or, if no explicit chapter titles exist, major logical thematic divisions).
+  // If > 320 entries, keep high-priority headings + evenly strided entries across 0%..100%
+  const MAX_MAP_ENTRIES = 320;
+  let mapEntries: string[];
+  if (allEntries.length <= MAX_MAP_ENTRIES) {
+    mapEntries = allEntries.map((e) => e.line);
+  } else {
+    const highPri = allEntries.filter((e) => e.priority >= 3);
+    const rest = allEntries.filter((e) => e.priority < 3);
+    const remainingBudget = Math.max(60, MAX_MAP_ENTRIES - Math.min(highPri.length, 200));
+    const stride = Math.max(1, rest.length / remainingBudget);
+    const picked = new Map<number, string>();
+    for (const h of highPri.slice(0, 220)) picked.set(h.idx, h.line);
+    for (let s = 0; s < remainingBudget && Math.floor(s * stride) < rest.length; s++) {
+      const item = rest[Math.floor(s * stride)];
+      picked.set(item.idx, item.line);
+    }
+    mapEntries = Array.from(picked.entries())
+      .sort((a, b) => a[0] - b[0])
+      .map(([, line]) => line);
+  }
+
+  const systemPrompt = `You are a hierarchical book structure analyst for Book2Play.
+Inspect the indexed paragraph map (covering 0% to 100% of the text) and identify genuine INDIVIDUAL CHAPTER boundaries, NOT giant multi-chapter book Parts.
 
 STRICT RULES:
-1. Preserve original book order — startParagraphIndex values MUST be strictly ascending integers from the provided [P#] indices.
-2. NEVER split ordinary paragraphs, dialogue exchanges, or minor sub-headings into separate chapters.
-3. NEVER invent text or summarize. Return only exact starting paragraph indices and faithful titles.
-4. Distinguish actual chapters from Part headers, prefaces, or copyright pages — focus on real chapters.
-5. If the work is genuinely a short single-topic essay that should stay intact as 1 piece, return "hasLogicalChapters": false.
+1. Understand the hierarchy: Book -> Part -> Chapter -> Content.
+   - NEVER return a major Part ("Part One", "Part Two", "Part Three") as a single giant chapter when multiple individual chapters exist inside it!
+   - Instead, return EVERY individual chapter with its "parentPartTitle" field set to the Part it belongs to (or null if the book has no Parts).
+2. Preserve original book order — startParagraphIndex values MUST be strictly ascending integers from the provided [P#] indices.
+3. NEVER invent text, rewrite, or summarize. Return only exact starting [P#] indices and faithful original titles.
+4. NEVER split ordinary paragraphs, dialogue, or minor sub-section callouts (such as "Principle 1" summary boxes at the end of a chapter) into separate chapters.
+5. ${
+    params.isScopedOversizedCheck
+      ? 'This is a single large section being checked for internal chapter boundaries. If it genuinely contains multiple individual chapters, list all of them; if it is truly ONE continuous unchaptered work (e.g., a continuous dialogue or essay with no chapters), return "hasLogicalChapters": false.'
+      : 'If the work is genuinely one continuous essay/dialogue with no real chapter boundaries, return "hasLogicalChapters": false.'
+  }
 6. Return ONLY valid JSON matching:
 {
   "hasLogicalChapters": boolean,
   "chapters": [
-    { "startParagraphIndex": number, "title": string }
+    { "startParagraphIndex": number, "title": string, "parentPartTitle": string | null }
   ]
 }`;
 
-  const userPrompt = `Book Title: ${params.bookTitle || 'Unknown'}
+  const tocSection = params.tocContext
+    ? `\nOriginal Table of Contents (for reference):\n${params.tocContext}\n`
+    : '';
+
+  const userPrompt = `Book/Section: ${params.bookTitle || 'Unknown'}
 Author: ${params.author || 'Unknown'}
 Total Paragraphs: ${paragraphs.length}
-Total Words: ${totalWords}
-
-Indexed Book Structure Map:
+Total Words: ${totalWords}${tocSection}
+Indexed Structure Map (0% to 100%):
 ${mapEntries.join('\n')}`;
 
   try {
     const rawJson = await generateGeminiJsonContent({
       systemPrompt,
       userPrompt,
-      temperature: 0.15,
-      maxOutputTokens: 2048,
+      temperature: 0.12,
+      maxOutputTokens: 3072,
       callerLabel: 'chapterExtractionAI',
     });
 
     const parsed = JSON.parse(rawJson) as {
       hasLogicalChapters?: boolean;
-      chapters?: Array<{ startParagraphIndex?: number; title?: string }>;
+      chapters?: Array<{
+        startParagraphIndex?: number;
+        title?: string;
+        parentPartTitle?: string | null;
+      }>;
     };
 
     if (!parsed.hasLogicalChapters || !Array.isArray(parsed.chapters) || parsed.chapters.length < 2) {
       return [];
     }
 
-    const validBoundaries: Array<{ idx: number; title: string }> = [];
+    const validBoundaries: Array<{ idx: number; title: string; parentPartTitle: string | null }> = [];
     for (const item of parsed.chapters) {
       const idx = Number(item.startParagraphIndex);
       const title = String(item.title || '').trim();
+      const parentPartTitle =
+        typeof item.parentPartTitle === 'string' && item.parentPartTitle.trim()
+          ? item.parentPartTitle.trim()
+          : null;
       if (!Number.isInteger(idx) || idx < 0 || idx >= paragraphs.length || !title) continue;
       if (validBoundaries.length > 0 && idx <= validBoundaries[validBoundaries.length - 1].idx) {
         continue;
       }
-      validBoundaries.push({ idx, title });
+      validBoundaries.push({ idx, title, parentPartTitle });
     }
 
     if (validBoundaries.length < 2) return [];
 
     const sections: RawExtractedSection[] = [];
+
+    // Preserve substantive front matter appearing BEFORE AI's first proposed chapter so
+    // Prefaces / Author's Notes / Preliminary Reading Guides are preserved in supplementarySections!
+    if (!params.isScopedOversizedCheck && validBoundaries[0].idx > 0) {
+      const frontRaw = paragraphs.slice(0, validBoundaries[0].idx).join('\n\n');
+      if (countWords(frontRaw) >= 200) {
+        const frontLines = buildIndexedLines(frontRaw);
+        const frontDetected = extractRawSectionsByHeadingPatterns(
+          frontRaw,
+          frontLines,
+          countWords(frontRaw),
+          params.bookTitle,
+          params.author,
+          12,
+        );
+        if (frontDetected.length >= 1) {
+          sections.push(...frontDetected);
+        } else {
+          sections.push({
+            title: 'Introduction',
+            content: cleanParagraphText(frontRaw),
+            rawSlice: frontRaw,
+            detectionMethod: 'ai_boundary',
+          });
+        }
+      }
+    }
+
     for (let i = 0; i < validBoundaries.length && sections.length < params.maxChapters; i++) {
       const start = validBoundaries[i].idx;
       const end = i + 1 < validBoundaries.length ? validBoundaries[i + 1].idx : paragraphs.length;
@@ -2372,7 +2835,9 @@ ${mapEntries.join('\n')}`;
       sections.push({
         title: validBoundaries[i].title,
         content: body,
+        rawSlice,
         detectionMethod: 'ai_boundary',
+        parentPartTitle: validBoundaries[i].parentPartTitle,
       });
     }
 
@@ -2747,13 +3212,20 @@ async function classifyRawSections(params: {
   const excludedPublicationSections: ExcludedPublicationSection[] = [];
 
   for (const it of items) {
+    const wc = countWords(it.section.content);
+
     if (it.contentClass === 'non_essential_publication') {
       excludedPublicationSections.push({
         title: it.section.title,
         sectionKind: it.sectionKind,
-        wordCount: countWords(it.section.content),
+        wordCount: wc,
         reason: it.reason,
       });
+      continue;
+    }
+
+    // Drop empty/zero-word divider stubs (e.g. a bare Part header line with 0 body words!)
+    if (wc < 25) {
       continue;
     }
 
@@ -2981,17 +3453,22 @@ export async function extractBookChaptersIntelligently(
     }
   }
 
-  // Stage 1C: Hierarchical PDF Outline extraction
+  // Stage 1C: Hierarchical PDF Outline extraction (with OCR/artifact normalization on pages)
+  const normalizedPdfPages =
+    input.pdfPages && input.pdfPages.length > 0
+      ? input.pdfPages.map((p) => normalizeBookSourceText(p, { bookTitle: input.bookTitle }))
+      : null;
+
   if (
     state.confidence !== 'high' &&
     input.pdfOutline &&
     input.pdfOutline.length >= 2 &&
-    input.pdfPages &&
-    input.pdfPages.length > 0
+    normalizedPdfPages &&
+    normalizedPdfPages.length > 0
   ) {
     const pdfRaw = extractRawSectionsFromPdfOutline(
       input.pdfOutline,
-      input.pdfPages,
+      normalizedPdfPages,
       input.bookTitle,
       input.author,
       maxChapters,
@@ -3001,12 +3478,16 @@ export async function extractBookChaptersIntelligently(
     }
   }
 
-  const cleanText = input.rawText
+  const rawJoinedText = input.rawText
     ? stripGutenbergBoilerplate(input.rawText)
     : plainTextFromHtml ||
-      (input.pdfPages ? input.pdfPages.join('\n\n') : '') ||
+      (normalizedPdfPages ? normalizedPdfPages.join('\n\n') : '') ||
       (input.epubSections || []).map((s) => s.content).join('\n\n');
 
+  // Normalize OCR / PDF extraction artifacts (soft hyphens, broken letter kerning, ornament bars, running headers)
+  // while preserving legitimate author wording and structure!
+  const cleanText = normalizeBookSourceText(rawJoinedText, { bookTitle: input.bookTitle });
+  const tocContext = extractTocContextSnippet(cleanText);
   const effectiveTotalWords = Math.max(inspection.totalWords, countWords(cleanText));
 
   // Stage 2A & 2B: TOC-Anchored & Multi-Pattern Heading Detection
@@ -3076,12 +3557,13 @@ export async function extractBookChaptersIntelligently(
     }
   }
 
-  // Stage 2C: Recursively expand Book Parts & Subparts BEFORE checking if whole-book AI is needed!
+  // Stage 2C: Recursively expand Book Parts, Subparts, and oversized sections BEFORE whole-book AI
   if (state.raw.length >= 2) {
     state.raw = await expandContainerPartsRecursively({
       sections: state.raw,
       bookTitle: input.bookTitle,
       author: input.author,
+      tocContext,
       allowAiBoundaryDetection: allowAI,
       maxChapters,
     });
@@ -3096,11 +3578,21 @@ export async function extractBookChaptersIntelligently(
       cleanText,
       bookTitle: input.bookTitle,
       author: input.author,
+      tocContext,
       maxChapters,
     });
     if (aiSections.length >= 2) {
-      state.raw = aiSections;
-      const evalRes = evaluateRawSectionsConfidence(aiSections, effectiveTotalWords);
+      // ALWAYS run recursive Part & oversized-section validation on AI output too (Requirement 6)!
+      // Prevents giant 16k/19k/47k book Parts returned by whole-book AI from ever masquerading as chapters!
+      state.raw = await expandContainerPartsRecursively({
+        sections: aiSections,
+        bookTitle: input.bookTitle,
+        author: input.author,
+        tocContext,
+        allowAiBoundaryDetection: allowAI,
+        maxChapters,
+      });
+      const evalRes = evaluateRawSectionsConfidence(state.raw, effectiveTotalWords);
       state.confidence = evalRes.confidence === 'low' ? 'medium' : evalRes.confidence;
       state.warnings = evalRes.warnings;
     }

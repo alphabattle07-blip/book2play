@@ -709,6 +709,118 @@ async function testLiveProjectGutenbergBooks(): Promise<void> {
   }
 }
 
+async function testOcrCorruptedMultiPartBookNormalization(): Promise<void> {
+  const ocrText = `
+Preface to 1981 Edition
+
+How to Win Friends and Influence People was first published in 1937. ${repeatProse('Preface background on edition history', 12)}
+
+How This Book Was Written—and Why
+
+During the first thirty-five years of the twentieth cen-
+
+tury, the publishing houses of America printed thousands of books. ${repeatProse('Author origin story', 12)}
+
+Nine Suggestions to Get the Most Out of This Book
+
+${repeatProse('Practical reading instructions to study each principle daily', 12)}
+
+Part O ne tt
+
+m
+§'
+m
+
+Fundamental Techniques in Handling People
+
+1 "
+
+s
+m
+i
+
+“If You Want to Gather Honey, Don’t Kick Over the Beehive” O n M ay 7 , 1 9 3 1 , t h e m o s t s e n s a t i o n a l m a n h u n t N e w Y o r k C i t y had ever known rever\u00AD berated across the city. ${repeatProse('First chapter honey beehive', 16)}
+
+How t o W i n F r i e n d s a nd I n f l u e n c e P e o p l e
+
+P r in c iple 1
+Don’t criticize, condemn or complain.
+
+2 ® •& w
+
+i
+The Big Secret of Dealing with People There is only one way under high heaven to get anybody to do anything. ${repeatProse('Second chapter appreciation secret', 16)}
+
+How t o W i n F r i e n d s a n d I n f l u e n c e P e o p l e
+
+P r in c iple 2
+Give honest and sincere appreciation.
+
+3 m
+
+“He Who Can Do This Has the Whole World with Him” ${repeatProse('Third chapter eager want', 16)}
+
+How t o W i n F r i e n d s a n d I n f l u e n c e P e o p l e
+
+P art T w o si!
+
+m
+.m
+
+Six Ways to Make People Like You
+
+1 m
+
+i
+Do This and You’ll Be Welcome Anywhere W h y r e a d t h is b o o k t o f i n d o u t h o w t o w in f r ie n d s ? ${repeatProse('Part two chapter one genuine interest', 16)}
+
+How t o W i n F r i e n d s a n d I n f l u e n c e P e o p l e
+
+2 m
+
+A Simple Way to Make a Good First Impression ${repeatProse('Part two chapter two smile impression', 16)}
+
+How t o W i n F r i e n d s a n d I n f l u e n c e P e o p l e
+
+3 m
+
+If You Don’t Do This, You Are Headed for Trouble ${repeatProse('Part two chapter three remember names', 16)}
+
+How t o W i n F r i e n d s a n d I n f l u e n c e P e o p l e
+
+1
+Winn, Gerald H., 140 Winter, William, 46 Wolf, Mary Catherine, 183 Woodcock, Dean, 199 Adams, John, 12 Baker, James, 88
+`;
+
+  const res = await extractBookChaptersIntelligently({
+    bookTitle: 'How to Win Friends and Influence People',
+    author: 'Dale Carnegie',
+    rawText: ocrText,
+    allowAiBoundaryDetection: false,
+  });
+
+  assert.equal(
+    res.chapters.length,
+    6,
+    `Expected 6 clean chapters (3 in Part One + 3 in Part Two), got ${res.chapters.length}: [${res.chapters.map((c) => c.title).join(' | ')}]`,
+  );
+  assert.equal(res.supplementarySections.length, 3, 'Preface, How This Book Was Written, and Nine Suggestions must be preserved');
+  assert.ok(res.chapters[0].title.includes('Gather Honey'), `Expected Gather Honey title, got "${res.chapters[0].title}"`);
+  assert.ok(res.chapters[0].parentPartTitle?.includes('Part One'), 'Ch 1 must map to Part One');
+  assert.ok(res.chapters[0].content.includes('On May 7, 1931'), `OCR kerning should be repaired, got: "${res.chapters[0].preview}"`);
+  assert.ok(res.chapters[0].content.includes('reverberated'), 'Soft-hyphen word break must be rejoined');
+  assert.ok(!res.chapters[0].content.includes('How t o W i n'), 'Repeating OCR running headers must be stripped');
+  assert.ok(res.chapters[1].title.includes('Big Secret'), `Expected Big Secret title, got "${res.chapters[1].title}"`);
+  assert.ok(res.chapters[3].title.includes('Welcome Anywhere'), `Expected Welcome Anywhere title, got "${res.chapters[3].title}"`);
+  assert.ok(res.chapters[3].parentPartTitle?.includes('Part Two'), 'Ch 4 must map to Part Two');
+  assert.ok(res.chapters[3].content.includes('Why read this book to find out how to win friends?'), `OCR kerning should be repaired, got: "${res.chapters[3].preview}"`);
+  assert.ok(
+    res.chapters.every((c) => !/^Principle \d/i.test(c.title)),
+    'End-of-chapter Principle summary callouts must NEVER become chapters',
+  );
+  console.log('  [PASS] Test 9: OCR-corrupted multi-part PDF normalization (spaced kerning, soft hyphens, ornaments, running headers, Part->Chapter hierarchy, Index exclusion)');
+}
+
 async function main() {
   console.log('=== Book2Play Intelligent Extraction & Content Classification Test Suite ===\n');
   await testHtmlStructureAndFlatPartDividers();
@@ -719,6 +831,7 @@ async function main() {
   await testTocSpilloverAndOrderPreservation();
   await testNoArbitraryWordCountSlicingAndNonDeletionGuard();
   await testEpubExtractorEndToEnd();
+  await testOcrCorruptedMultiPartBookNormalization();
 
   if (process.argv.includes('--live')) {
     await testLiveProjectGutenbergBooks();
