@@ -15,6 +15,7 @@ import { useVideoPlayer, VideoView } from 'expo-video';
 import { PrimaryButton } from '../../../components/PrimaryButton';
 import { radii, spacing, ThemeColors, typography } from '../../../constants/theme';
 import { useOnboarding } from '../../../context/OnboardingContext';
+import { usePodcastAudio } from '../../../context/PodcastAudioContext';
 import { useTheme } from '../../../context/ThemeContext';
 import { BookChapter, LibraryBook } from '../../../data/publicLibraryData';
 import {
@@ -64,6 +65,7 @@ export default function ChapterPlayScreen() {
     recordGeneratedPlay,
   } = useOnboarding();
   const { colors, isDark } = useTheme();
+  const { pause: pausePodcast } = usePodcastAudio();
   const styles = useMemo(() => createStyles(colors, isDark), [colors, isDark]);
 
   const [book, setBook] = useState<LibraryBook | null>(null);
@@ -100,6 +102,12 @@ export default function ChapterPlayScreen() {
 
   const player = useVideoPlayer(videoSource, (instance) => {
     instance.loop = false;
+    instance.bufferOptions = {
+      preferredForwardBufferDuration: 30,
+      minBufferForPlayback: 1.5,
+      waitsToMinimizeStalling: true,
+      prioritizeTimeOverSizeThreshold: true,
+    };
   });
 
   // Load user's saved resume position for this chapter (no writes during playback)
@@ -185,7 +193,9 @@ export default function ChapterPlayScreen() {
     });
 
     const playingSub = player.addListener('playingChange', ({ isPlaying }) => {
-      if (!isPlaying) {
+      if (isPlaying) {
+        pausePodcast();
+      } else {
         persistPlaybackPosition(false);
       }
     });
@@ -200,7 +210,7 @@ export default function ChapterPlayScreen() {
       playingSub.remove();
       endSub.remove();
     };
-  }, [player, videoUri, job?.result?.videoAssetId, authToken, book?.id, chapter?.id]);
+  }, [player, videoUri, job?.result?.videoAssetId, authToken, book?.id, chapter?.id, pausePodcast]);
 
   const handleManualReloadVideo = async () => {
     setPlaybackError(null);

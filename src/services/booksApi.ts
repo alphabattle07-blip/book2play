@@ -697,50 +697,59 @@ export async function uploadPdfBook(params: {
   // Wake cloud server cleanly before streaming a multi-MB PDF (prevents cold-start socket resets)
   await wakeBackendBeforeUpload(apiBase);
 
-  const attemptUpload = async (): Promise<{
+  // Use React Native's native XMLHttpRequest for multipart file uploads:
+  // Expo SDK 58's WinterCG fetch() rejects RN's `{ uri, name, type }` FormData file part
+  // with "Unsupported FormDataPart implementation", whereas XMLHttpRequest streams file://
+  // and content:// URIs natively via OkHttp/NSURLSession.
+  const attemptUpload = (): Promise<{
     book?: LibraryBook;
     importResult?: CentralImportResult | null;
     error?: string;
-  }> => {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 120000);
-    try {
-      const headers: Record<string, string> = { Accept: 'application/json' };
+  }> =>
+    new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', url);
+      xhr.timeout = 120000;
+      xhr.setRequestHeader('Accept', 'application/json');
       if (params.authToken) {
-        headers.Authorization = `Bearer ${params.authToken}`;
-      }
-      const res = await fetch(url, {
-        method: 'POST',
-        headers,
-        body: buildForm(),
-        signal: controller.signal,
-      });
-
-      const rawText = await res.text();
-      let parsed: {
-        book?: LibraryBook;
-        importResult?: CentralImportResult | null;
-        error?: string;
-      } = {};
-      try {
-        parsed = JSON.parse(rawText || '{}');
-      } catch {
-        throw new Error(`Upload could not complete right now (HTTP ${res.status}). Please try again.`);
+        xhr.setRequestHeader('Authorization', `Bearer ${params.authToken}`);
       }
 
-      if (res.ok && parsed.book) {
-        return parsed;
-      }
-      throw new Error(parsed?.error || `PDF upload failed (HTTP ${res.status})`);
-    } catch (err: any) {
-      if (err?.name === 'AbortError') {
-        throw new Error('Upload timed out. Large PDFs can take a moment — please try again.');
-      }
-      throw err;
-    } finally {
-      clearTimeout(timer);
-    }
-  };
+      xhr.onload = () => {
+        const rawText = xhr.responseText || '';
+        let parsed: {
+          book?: LibraryBook;
+          importResult?: CentralImportResult | null;
+          error?: string;
+        } = {};
+        try {
+          parsed = JSON.parse(rawText || '{}');
+        } catch {
+          reject(
+            new Error(
+              `Upload could not complete right now (HTTP ${xhr.status}). Please try again.`,
+            ),
+          );
+          return;
+        }
+
+        if (xhr.status >= 200 && xhr.status < 300 && parsed.book) {
+          resolve(parsed);
+          return;
+        }
+        reject(new Error(parsed?.error || `PDF upload failed (HTTP ${xhr.status})`));
+      };
+
+      xhr.onerror = () => {
+        reject(new Error('Network request failed while uploading PDF. Please try again.'));
+      };
+
+      xhr.ontimeout = () => {
+        reject(new Error('Upload timed out. Large PDFs can take a moment — please try again.'));
+      };
+
+      xhr.send(buildForm() as any);
+    });
 
   let data: {
     book?: LibraryBook;

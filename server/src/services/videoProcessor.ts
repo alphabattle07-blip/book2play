@@ -74,15 +74,19 @@ export async function probeVideoFile(filePath: string): Promise<VideoProbeInfo> 
     videoCodec: videoStream.codec_name || 'unknown',
     audioCodec: audioStream.codec_name || 'unknown',
     fileSizeBytes,
-    withinTargetWindow: durationSeconds >= 60 && durationSeconds <= 90,
-    targetRangeSeconds: [60, 90],
+    withinTargetWindow: durationSeconds >= 25 && durationSeconds <= 95,
+    targetRangeSeconds: [25, 95],
   };
 }
 
 /**
- * Combines generated B&W hand-drawn scene videos with synchronized multi-voice scene audio,
- * normalizes dimensions (1280x720, 24fps, H.264/AAC), stitches scenes in order,
- * and validates the finished MP4 via ffprobe.
+ * Combines generated hand-drawn scene videos with synchronized narration audio into one
+ * seamless chapter MP4:
+ * - Joins raw PCM scene WAV tracks FIRST into a single sample-accurate chapter audio track,
+ *   eliminating per-scene AAC encoder priming seams and boundary pops.
+ * - Stream-copies matching H.264 scene tracks (24fps, yuv420p) into a continuous video stream
+ *   and muxes once with AAC audio (`+faststart`) so consecutive scenes flow without pauses or drift.
+ * - Falls back automatically to normalized re-encoding if any scene dimensions differ.
  */
 export async function processAndCombineVideo(
   animation: AnimationGenerationResult,
@@ -94,29 +98,67 @@ export async function processAndCombineVideo(
     const muxedDir = path.join(workDir, 'muxed_scenes');
     await fs.mkdir(muxedDir, { recursive: true });
 
-  const audioByScene = new Map(audio.scenes.map((s) => [s.sceneNumber, s]));
-  const sortedScenes = [...animation.scenes].sort((a, b) => a.sceneNumber - b.sceneNumber);
-
-  const mergedScenePaths: string[] = [];
-
-  for (const sceneVideo of sortedScenes) {
-    const sceneAudio = audioByScene.get(sceneVideo.sceneNumber);
-    if (!sceneAudio) {
-      throw new Error(`Missing audio track for scene ${sceneVideo.sceneNumber}`);
-    }
-
-    const mergedPath = path.join(muxedDir, `scene_${sceneVideo.sceneNumber}_muxed.mp4`);
+    const audioByScene = new Map(audio.scenes.map((s) => [s.sceneNumber, s]));
+    const sortedScenes = [...animation.scenes].sort((a, b) => a.sceneNumber - b.sceneNumber);
 
     const targetW = env.videoAspectRatio === '9:16' ? 720 : 1280;
     const targetH = env.videoAspectRatio === '9:16' ? 1280 : 720;
 
-    // Whiteboard renderer already emits exact target resolution, 24fps, yuv420p H.264 —
-    // stream-copy video (`-c:v copy`) when dimensions match so we avoid a redundant re-encode!
-    const dimensionsMatch = sceneVideo.width === targetW && sceneVideo.height === targetH;
-    let muxedViaCopy = false;
+    const orderedAudioPaths: string[] = [];
+    const orderedVideoPaths: string[] = [];
+    let allDimensionsMatch = true;
 
-    if (dimensionsMatch) {
-      try {
+    for (const sceneVideo of sortedScenes) {
+      const sceneAudio = audioByScene.get(sceneVideo.sceneNumber);
+      if (!sceneAudio) {
+        throw new Error(`Missing audio track for scene ${sceneVideo.sceneNumber}`);
+      }
+      orderedAudioPaths.push(path.resolve(sceneAudio.audioPath));
+      if (sceneVideo.width !== targetW || sceneVideo.height !== targetH) {
+        allDimensionsMatch = false;
+      }
+      orderedVideoPaths.push(path.resolve(sceneVideo.videoPath));
+    }
+
+    // 1. Build one seamless PCM WAV across all scenes (zero AAC priming gaps at scene cuts)
+    const audioConcatListPath = path.join(muxedDir, 'audio_concat_list.txt');
+    await fs.writeFile(
+      audioConcatListPath,
+      orderedAudioPaths.map((p) => `file '${p.replace(/'/g, "'\\''")}'`).join('\n') + '\n',
+      'utf-8',
+    );
+    const continuousAudioPath = path.join(muxedDir, 'chapter_audio.wav');
+    await execFileAsync(
+      env.ffmpegBin,
+      [
+        '-y',
+        '-loglevel',
+        'error',
+        '-f',
+        'concat',
+        '-safe',
+        '0',
+        '-i',
+        audioConcatListPath,
+        '-ar',
+        '44100',
+        '-ac',
+        '2',
+        '-c:a',
+        'pcm_s16le',
+        continuousAudioPath,
+      ],
+      { maxBuffer: 20 * 1024 * 1024 },
+    );
+
+    // 2. Prepare video scene list (normalize only any scene whose dimensions differ)
+    const readyVideoPaths: string[] = [];
+    if (allDimensionsMatch) {
+      readyVideoPaths.push(...orderedVideoPaths);
+    } else {
+      for (let i = 0; i < sortedScenes.length; i++) {
+        const sc = sortedScenes[i];
+        const normPath = path.join(muxedDir, `scene_${sc.sceneNumber}_norm.mp4`);
         await execFileAsync(
           env.ffmpegBin,
           [
@@ -124,53 +166,58 @@ export async function processAndCombineVideo(
             '-loglevel',
             'error',
             '-i',
-            sceneVideo.videoPath,
-            '-i',
-            sceneAudio.audioPath,
+            orderedVideoPaths[i],
+            '-vf',
+            `scale=${targetW}:${targetH}:force_original_aspect_ratio=decrease,pad=${targetW}:${targetH}:(ow-iw)/2:(oh-ih)/2:color=#FAF8F3,fps=24,format=yuv420p`,
+            '-an',
             '-c:v',
-            'copy',
-            '-c:a',
-            'aac',
-            '-b:a',
-            '128k',
-            '-ar',
-            '44100',
-            '-ac',
+            'libx264',
+            '-preset',
+            'ultrafast',
+            '-crf',
+            '23',
+            '-threads',
             '2',
-            '-shortest',
-            '-movflags',
-            '+faststart',
-            mergedPath,
+            normPath,
           ],
           { maxBuffer: 20 * 1024 * 1024 },
         );
-        muxedViaCopy = true;
-      } catch {
-        muxedViaCopy = false;
+        readyVideoPaths.push(path.resolve(normPath));
       }
     }
 
-    if (!muxedViaCopy) {
+    const videoConcatListPath = path.join(muxedDir, 'video_concat_list.txt');
+    await fs.writeFile(
+      videoConcatListPath,
+      readyVideoPaths.map((p) => `file '${p.replace(/'/g, "'\\''")}'`).join('\n') + '\n',
+      'utf-8',
+    );
+
+    const finalOutputPath = path.join(workDir, 'animation.mp4');
+
+    // 3. Single-pass lossless video stream-copy + single continuous AAC encode (fallback to re-encode if needed)
+    let probe: VideoProbeInfo | null = null;
+    try {
       await execFileAsync(
         env.ffmpegBin,
         [
           '-y',
           '-loglevel',
           'error',
+          '-f',
+          'concat',
+          '-safe',
+          '0',
           '-i',
-          sceneVideo.videoPath,
+          videoConcatListPath,
           '-i',
-          sceneAudio.audioPath,
-          '-vf',
-          `scale=${targetW}:${targetH}:force_original_aspect_ratio=decrease,pad=${targetW}:${targetH}:(ow-iw)/2:(oh-ih)/2:color=#FAF8F3,fps=24,format=yuv420p`,
+          continuousAudioPath,
+          '-map',
+          '0:v:0',
+          '-map',
+          '1:a:0',
           '-c:v',
-          'libx264',
-          '-preset',
-          'ultrafast',
-          '-crf',
-          '23',
-          '-threads',
-          '2',
+          'copy',
           '-c:a',
           'aac',
           '-b:a',
@@ -179,98 +226,68 @@ export async function processAndCombineVideo(
           '44100',
           '-ac',
           '2',
-          '-shortest',
           '-movflags',
           '+faststart',
-          mergedPath,
+          finalOutputPath,
         ],
         { maxBuffer: 20 * 1024 * 1024 },
       );
+      probe = await probeVideoFile(finalOutputPath);
+    } catch {
+      probe = null;
     }
 
-    mergedScenePaths.push(mergedPath);
-  }
+    if (!probe) {
+      await execFileAsync(
+        env.ffmpegBin,
+        [
+          '-y',
+          '-loglevel',
+          'error',
+          '-f',
+          'concat',
+          '-safe',
+          '0',
+          '-i',
+          videoConcatListPath,
+          '-i',
+          continuousAudioPath,
+          '-map',
+          '0:v:0',
+          '-map',
+          '1:a:0',
+          '-c:v',
+          'libx264',
+          '-preset',
+          'ultrafast',
+          '-crf',
+          '23',
+          '-threads',
+          '2',
+          '-pix_fmt',
+          'yuv420p',
+          '-c:a',
+          'aac',
+          '-b:a',
+          '128k',
+          '-ar',
+          '44100',
+          '-ac',
+          '2',
+          '-movflags',
+          '+faststart',
+          finalOutputPath,
+        ],
+        { maxBuffer: 20 * 1024 * 1024 },
+      );
+      probe = await probeVideoFile(finalOutputPath);
+    }
 
-  const concatListPath = path.join(muxedDir, 'concat_list.txt');
-  const concatLines = mergedScenePaths.map((p) => `file '${p.replace(/'/g, "'\\''")}'`);
-  await fs.writeFile(concatListPath, concatLines.join('\n') + '\n', 'utf-8');
-
-  const finalOutputPath = path.join(workDir, 'animation.mp4');
-
-  // Stream-copy concat first (all scenes share identical H.264/AAC specs from this pipeline);
-  // falls back to bounded ultrafast re-encode only if stream-copy fails validation.
-  let probe: VideoProbeInfo | null = null;
-  try {
-    await execFileAsync(
-      env.ffmpegBin,
-      [
-        '-y',
-        '-loglevel',
-        'error',
-        '-f',
-        'concat',
-        '-safe',
-        '0',
-        '-i',
-        concatListPath,
-        '-c',
-        'copy',
-        '-movflags',
-        '+faststart',
-        finalOutputPath,
-      ],
-      { maxBuffer: 20 * 1024 * 1024 },
-    );
-    probe = await probeVideoFile(finalOutputPath);
-  } catch {
-    probe = null;
-  }
-
-  if (!probe) {
-    await execFileAsync(
-      env.ffmpegBin,
-      [
-        '-y',
-        '-loglevel',
-        'error',
-        '-f',
-        'concat',
-        '-safe',
-        '0',
-        '-i',
-        concatListPath,
-        '-c:v',
-        'libx264',
-        '-preset',
-        'ultrafast',
-        '-crf',
-        '23',
-        '-threads',
-        '2',
-        '-pix_fmt',
-        'yuv420p',
-        '-c:a',
-        'aac',
-        '-b:a',
-        '128k',
-        '-ar',
-        '44100',
-        '-ac',
-        '2',
-        '-movflags',
-        '+faststart',
-        finalOutputPath,
-      ],
-      { maxBuffer: 20 * 1024 * 1024 },
-    );
-    probe = await probeVideoFile(finalOutputPath);
-  }
-
-  return {
-    outputPath: finalOutputPath,
-    mergedScenePaths,
-    probe,
-  };
+    return {
+      outputPath: finalOutputPath,
+      mergedScenePaths: readyVideoPaths,
+      probe,
+    };
   }, priority);
 }
 

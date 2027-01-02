@@ -27,6 +27,12 @@ export function ChapterAnimationPlayer({ job }: ChapterAnimationPlayerProps) {
   const videoUri = job?.result?.videoUrl ? resolveVideoUrl(job.result.videoUrl) : null;
   const player = useVideoPlayer(videoUri, (instance) => {
     instance.loop = false;
+    instance.bufferOptions = {
+      preferredForwardBufferDuration: 30,
+      minBufferForPlayback: 1.5,
+      waitsToMinimizeStalling: true,
+      prioritizeTimeOverSizeThreshold: true,
+    };
   });
 
   if (!job) {

@@ -15,6 +15,7 @@ import { useVideoPlayer, VideoView } from 'expo-video';
 import { PrimaryButton } from '../../components/PrimaryButton';
 import { radii, spacing, ThemeColors, typography } from '../../constants/theme';
 import { useOnboarding } from '../../context/OnboardingContext';
+import { usePodcastAudio } from '../../context/PodcastAudioContext';
 import { useTheme } from '../../context/ThemeContext';
 import {
   BookAssetStatusResponse,
@@ -66,6 +67,7 @@ export default function FullBookVideoScreen() {
   }>();
   const { authToken } = useOnboarding();
   const { colors, isDark } = useTheme();
+  const { pause: pausePodcast } = usePodcastAudio();
   const styles = useMemo(() => createStyles(colors, isDark), [colors, isDark]);
 
   const [assetStatus, setAssetStatus] = useState<BookAssetStatusResponse | null>(null);
@@ -98,6 +100,12 @@ export default function FullBookVideoScreen() {
 
   const player = useVideoPlayer(videoSource, (instance) => {
     instance.loop = false;
+    instance.bufferOptions = {
+      preferredForwardBufferDuration: 30,
+      minBufferForPlayback: 1.5,
+      waitsToMinimizeStalling: true,
+      prioritizeTimeOverSizeThreshold: true,
+    };
   });
 
   useEffect(() => {
@@ -181,7 +189,9 @@ export default function FullBookVideoScreen() {
     });
 
     const playingSub = player.addListener('playingChange', ({ isPlaying }) => {
-      if (!isPlaying) {
+      if (isPlaying) {
+        pausePodcast();
+      } else {
         persistPlaybackPosition(false);
       }
     });
@@ -196,7 +206,7 @@ export default function FullBookVideoScreen() {
       playingSub.remove();
       endSub.remove();
     };
-  }, [player, videoUri, job?.result?.videoAssetId, authToken, bookId]);
+  }, [player, videoUri, job?.result?.videoAssetId, authToken, bookId, pausePodcast]);
 
   const handleManualReloadVideo = async () => {
     setPlaybackError(null);

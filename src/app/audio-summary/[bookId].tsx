@@ -12,12 +12,12 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
-import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { router, useLocalSearchParams } from 'expo-router';
 import { BookCoverThumb } from '../../components/BookCard';
 import { PrimaryButton } from '../../components/PrimaryButton';
 import { radii, spacing, ThemeColors, typography } from '../../constants/theme';
 import { useOnboarding } from '../../context/OnboardingContext';
+import { PodcastTrack, usePodcastAudio } from '../../context/PodcastAudioContext';
 import { useTheme } from '../../context/ThemeContext';
 import { LibraryBook } from '../../data/publicLibraryData';
 import {
@@ -31,7 +31,6 @@ import {
 import { fetchBookDetail } from '../../services/booksApi';
 
 type PodcastTab = 'chapters' | 'takeaways' | 'script' | 'quality';
-const PLAYBACK_SPEEDS = [0.85, 1.0, 1.15, 1.25, 1.5] as const;
 
 const STAGE_LABELS: Record<string, string> = {
   pending: 'Processing...',
@@ -73,8 +72,23 @@ export default function AudioSummaryScreen() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [reconnecting, setReconnecting] = useState(false);
 
+  const {
+    currentTime: globalCurrentTime,
+    duration: globalDuration,
+    isPlaying: globalPlaying,
+    isBuffering: globalBuffering,
+    playbackSpeed,
+    isTrackActive,
+    playTrack,
+    togglePlay,
+    stopAndClear,
+    seekTo,
+    skipBy,
+    cycleSpeed,
+    syncTrackMetadata,
+  } = usePodcastAudio();
+
   const [activeTab, setActiveTab] = useState<PodcastTab>('chapters');
-  const [speedIdx, setSpeedIdx] = useState<number>(1); // 1.0x
   const [barWidth, setBarWidth] = useState<number>(1);
 
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -82,20 +96,10 @@ export default function AudioSummaryScreen() {
   const pollErrorsRef = useRef<number>(0);
   const appStateRef = useRef<string>(AppState.currentState || 'active');
 
-  // Enable audio playback even when iOS mute switch is on
-  useEffect(() => {
-    void setAudioModeAsync({ playsInSilentMode: true }).catch(() => {
-      // Ignore on web/unsupported environments
-    });
-  }, []);
-
   const audioUri =
     job?.status === 'completed' && job.result?.audioUrl
       ? resolveAudioUrl(job.result.audioUrl)
       : null;
-
-  const player = useAudioPlayer(audioUri, { updateInterval: 250 });
-  const status = useAudioPlayerStatus(player);
 
   const stopPolling = () => {
     if (pollRef.current) {
@@ -186,8 +190,8 @@ export default function AudioSummaryScreen() {
     stopPolling();
 
     try {
-      if (status.playing) {
-        player.pause();
+      if (isTrackActive(bookId)) {
+        stopAndClear();
       }
       const { job: createdJob } = await startAudioSummaryGeneration(
         {
@@ -213,10 +217,56 @@ export default function AudioSummaryScreen() {
     }
   };
 
-  const duration = status.duration || job?.result?.durationSeconds || 0;
-  const currentTime = status.currentTime || 0;
-  const progressRatio = duration > 0 ? Math.min(1, Math.max(0, currentTime / duration)) : 0;
   const summary = job?.status === 'completed' ? job.result?.summary : null;
+  const isThisBookActive = Boolean(audioUri && isTrackActive(bookId, audioUri));
+  const isPlaying = isThisBookActive && globalPlaying;
+  const isBuffering = isThisBookActive && globalBuffering;
+
+  const duration =
+    isThisBookActive && globalDuration > 0
+      ? globalDuration
+      : job?.result?.durationSeconds || 0;
+  const currentTime = isThisBookActive ? globalCurrentTime : 0;
+  const progressRatio = duration > 0 ? Math.min(1, Math.max(0, currentTime / duration)) : 0;
+
+  const displayTitle = summary?.metadata.bookTitle || book?.title || bookTitle || 'Book2Play Audio';
+  const displayAuthor = summary?.metadata.author || book?.author || author || '';
+
+  const podcastTrack = useMemo<PodcastTrack | null>(() => {
+    if (!bookId || !audioUri || !summary) return null;
+    const voiceLabel =
+      DEFAULT_PODCAST_VOICES.find((v) => v.id === job?.result?.voice)?.label || 'Host';
+    return {
+      bookId,
+      audioUrl: audioUri,
+      bookTitle: displayTitle,
+      episodeTitle: summary.metadata.summaryTitle || displayTitle,
+      author: displayAuthor,
+      artworkUrl: book?.coverUrl,
+      coverBg: book?.coverBg,
+      coverAccent: book?.coverAccent,
+      durationSeconds: job?.result?.durationSeconds,
+      voiceLabel,
+      sections: summary.sections,
+    };
+  }, [
+    bookId,
+    audioUri,
+    summary,
+    job?.result?.voice,
+    job?.result?.durationSeconds,
+    displayTitle,
+    displayAuthor,
+    book?.coverUrl,
+    book?.coverBg,
+    book?.coverAccent,
+  ]);
+
+  useEffect(() => {
+    if (podcastTrack) {
+      syncTrackMetadata(podcastTrack);
+    }
+  }, [podcastTrack, syncTrackMetadata]);
 
   const currentSection = useMemo(() => {
     if (!summary) return null;
@@ -230,40 +280,27 @@ export default function AudioSummaryScreen() {
   }, [summary, currentTime]);
 
   const handleTogglePlay = () => {
-    if (!audioUri) return;
-    if (status.playing) {
-      player.pause();
-    } else {
-      if (duration > 0 && currentTime >= duration - 0.5) {
-        void player.seekTo(0);
-      }
-      player.play();
-    }
+    if (!podcastTrack) return;
+    void togglePlay(podcastTrack);
   };
 
   const handleSkip = (deltaSeconds: number) => {
-    if (!audioUri || duration <= 0) return;
-    const next = Math.min(duration, Math.max(0, currentTime + deltaSeconds));
-    void player.seekTo(next);
+    if (!podcastTrack || duration <= 0) return;
+    if (isThisBookActive) {
+      skipBy(deltaSeconds);
+    } else {
+      const next = Math.min(duration, Math.max(0, deltaSeconds));
+      void playTrack(podcastTrack, { startAtSeconds: next });
+    }
   };
 
   const handleJumpToSection = (startSeconds?: number) => {
-    if (!audioUri || typeof startSeconds !== 'number') return;
-    void player.seekTo(startSeconds);
-    if (!status.playing) {
-      player.play();
-    }
+    if (!podcastTrack || typeof startSeconds !== 'number') return;
+    void playTrack(podcastTrack, { startAtSeconds: startSeconds });
   };
 
   const handleCycleSpeed = () => {
-    const nextIdx = (speedIdx + 1) % PLAYBACK_SPEEDS.length;
-    setSpeedIdx(nextIdx);
-    const rate = PLAYBACK_SPEEDS[nextIdx];
-    try {
-      player.setPlaybackRate(rate, 'high');
-    } catch {
-      player.playbackRate = rate;
-    }
+    cycleSpeed();
   };
 
   const handleBarLayout = (e: LayoutChangeEvent) => {
@@ -271,17 +308,15 @@ export default function AudioSummaryScreen() {
   };
 
   const handleScrub = (e: GestureResponderEvent) => {
-    if (!audioUri || duration <= 0) return;
+    if (!podcastTrack || duration <= 0) return;
     const x = e.nativeEvent.locationX;
     const ratio = Math.min(1, Math.max(0, x / barWidth));
-    void player.seekTo(ratio * duration);
+    void seekTo(ratio * duration, podcastTrack);
   };
 
   const isGenerating =
     starting || (job !== null && job.status !== 'completed' && job.status !== 'failed');
 
-  const displayTitle = summary?.metadata.bookTitle || book?.title || bookTitle || 'Book2Play Audio';
-  const displayAuthor = summary?.metadata.author || book?.author || author || '';
   const challengeKey = `podcast-challenge:${bookId}`;
   const challengeDone = Boolean(completedActions[challengeKey]);
 
@@ -392,7 +427,7 @@ export default function AudioSummaryScreen() {
             {/* Main Podcast Transport Controls */}
             <View style={styles.controlsRow}>
               <Pressable onPress={handleCycleSpeed} style={styles.speedBtn} hitSlop={8}>
-                <Text style={styles.speedBtnText}>{`${PLAYBACK_SPEEDS[speedIdx]}×`}</Text>
+                <Text style={styles.speedBtnText}>{`${playbackSpeed}×`}</Text>
               </Pressable>
 
               <Pressable
@@ -408,14 +443,14 @@ export default function AudioSummaryScreen() {
                 onPress={handleTogglePlay}
                 style={({ pressed }) => [styles.playMainBtn, pressed && { opacity: 0.9 }]}
               >
-                {status.isBuffering ? (
+                {isBuffering ? (
                   <ActivityIndicator size="small" color="#FFFFFF" />
                 ) : (
                   <Feather
-                    name={status.playing ? 'pause' : 'play'}
+                    name={isPlaying ? 'pause' : 'play'}
                     size={26}
                     color="#FFFFFF"
-                    style={!status.playing ? { marginLeft: 3 } : undefined}
+                    style={!isPlaying ? { marginLeft: 3 } : undefined}
                   />
                 )}
               </Pressable>
@@ -616,7 +651,7 @@ export default function AudioSummaryScreen() {
                       </View>
                       <View style={styles.timestampBadge}>
                         <Feather
-                          name={isCurrent && status.playing ? 'volume-2' : 'play'}
+                          name={isCurrent && isPlaying ? 'volume-2' : 'play'}
                           size={12}
                           color={colors.accent}
                         />

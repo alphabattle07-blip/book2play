@@ -109,11 +109,47 @@ def ease_out_cubic(u: float) -> float:
     return 1.0 - (1.0 - u) ** 3
 
 
+def ease_in_out_cubic(u: float) -> float:
+    u = max(0.0, min(1.0, u))
+    return 4.0 * u * u * u if u < 0.5 else 1.0 - ((-2.0 * u + 2.0) ** 3) / 2.0
+
+
 def ease_out_back(u: float) -> float:
     u = max(0.0, min(1.0, u))
     c1 = 1.70158
     c3 = c1 + 1.0
     return 1.0 + c3 * ((u - 1.0) ** 3) + c1 * ((u - 1.0) ** 2)
+
+
+def blend_scene_transition(
+    prev_frame: Image.Image,
+    next_frame: Image.Image,
+    progress: float,
+    transition_type: str = "fade",
+) -> Image.Image:
+    """
+    Smooth continuous visual bridge between Scene N's last frame and Scene N+1's opening frame.
+    Avoids jarring blank-paper flashes while keeping transitions subtle and natural (~0.30s).
+    """
+    e = ease_in_out_cubic(progress)
+    if e <= 0.001:
+        return prev_frame
+    if e >= 0.999:
+        return next_frame
+
+    if transition_type in ("wipe_left", "wipe_right"):
+        w, h = next_frame.size
+        sign = -1 if transition_type == "wipe_left" else 1
+        # Gentle subtle storybook paper glide + smooth cross-dissolve
+        prev_dx = int(sign * e * w * 0.045)
+        next_dx = int(-sign * (1.0 - e) * w * 0.065)
+        shifted_prev = Image.new("RGB", (w, h), PAPER_BG)
+        shifted_prev.paste(prev_frame, (prev_dx, 0))
+        shifted_next = Image.new("RGB", (w, h), PAPER_BG)
+        shifted_next.paste(next_frame, (next_dx, 0))
+        return Image.blend(shifted_prev, shifted_next, e)
+
+    return Image.blend(prev_frame, next_frame, e)
 
 
 def build_paper_background(width: int, height: int, seed: int = 42) -> Image.Image:
@@ -362,9 +398,9 @@ def draw_story_frame_beat(
     accent_main = ACCENTS.get(beat.get("accentColor", "amber"), ACCENTS["amber"])[0]
 
     hero_term = (beat.get("heroTerm") or "Story Scene").strip()
-    card_u = ease_out_back(min(1.0, t / 0.65))
+    card_u = ease_out_back(min(1.0, (t + 0.14) / 0.45))
     lines = textwrap.wrap(hero_term, width=24)[:2]
-    box_w = int(min(width - 88, max(300, max(len(l) for l in lines) * 21 + 56)) * (0.88 + 0.12 * card_u))
+    box_w = int(min(width - 88, max(300, max(len(l) for l in lines) * 21 + 56)) * (0.90 + 0.10 * card_u))
     box_h = 68 if len(lines) == 1 else 104
     x0 = cx - box_w // 2
     y0 = int(height * 0.082)
@@ -387,6 +423,9 @@ def draw_story_frame_beat(
 
     if len(obj_sprites) >= 1:
         hero_scale = 1.0 + 0.055 * frac
+        # Start illustration already recognizable during the cross-scene transition and finish sketching briskly
+        entry_opacity = 0.50 + 0.50 * ease_out_cubic(t / 0.30)
+        draw_on_progress = 0.38 + 0.62 * ease_out_cubic(t / 0.72)
         paste_centered(
             canvas,
             obj_sprites[0],
@@ -395,8 +434,8 @@ def draw_story_frame_beat(
             width - pad_x * 2 - 28,
             (pad_bot - pad_top) - 28,
             scale=hero_scale,
-            opacity=ease_out_cubic(t / 0.6),
-            draw_on_p=min(1.0, t / 1.35),
+            opacity=entry_opacity,
+            draw_on_p=min(1.0, draw_on_progress),
         )
 
 
@@ -427,6 +466,7 @@ def draw_editorial_sketch_beat(
     has_bespoke = bool(beat.get("hasBespokeHero"))
     if len(obj_sprites) >= 1:
         hero_scale = 1.0 + 0.06 * frac
+        entry_opacity = 0.50 + 0.50 * ease_out_cubic(t / 0.34)
         if has_bespoke:
             paste_centered(
                 canvas,
@@ -436,8 +476,8 @@ def draw_editorial_sketch_beat(
                 int(width * 0.78),
                 int(height * 0.48),
                 scale=hero_scale,
-                opacity=ease_out_cubic(t / 0.75),
-                draw_on_p=min(1.0, t / 1.5),
+                opacity=entry_opacity,
+                draw_on_p=min(1.0, 0.38 + 0.62 * ease_out_cubic(t / 0.78)),
             )
         else:
             paste_centered(
@@ -448,12 +488,12 @@ def draw_editorial_sketch_beat(
                 int(width * 0.56),
                 int(height * 0.34),
                 scale=hero_scale,
-                opacity=ease_out_cubic(t / 0.8),
-                draw_on_p=min(1.0, t / 1.8),
+                opacity=entry_opacity,
+                draw_on_p=min(1.0, 0.35 + 0.65 * ease_out_cubic(t / 0.90)),
             )
 
     if len(obj_sprites) >= 2 and not has_bespoke:
-        u2 = ease_out_cubic((t - 1.1) / 0.9)
+        u2 = ease_out_cubic((t - 0.55) / 0.65)
         bob = int(math.sin(t * 2.2) * 7)
         paste_centered(
             canvas,
@@ -467,7 +507,7 @@ def draw_editorial_sketch_beat(
         )
 
     if char_sprite is not None and not has_bespoke:
-        uc = ease_out_cubic((t - 0.5) / 0.8)
+        uc = ease_out_cubic((t - 0.25) / 0.55)
         paste_centered(
             canvas,
             char_sprite,
@@ -480,7 +520,7 @@ def draw_editorial_sketch_beat(
         )
 
     hero_term = beat.get("heroTerm") or "Core Insight"
-    card_u = ease_out_back(min(1.0, t / 0.75))
+    card_u = ease_out_back(min(1.0, (t + 0.14) / 0.45))
     lines = textwrap.wrap(hero_term, width=22)[:2]
     box_w = int(min(width - 96, max(320, max(len(l) for l in lines) * 23 + 64)) * (0.85 + 0.15 * card_u))
     box_h = 74 if len(lines) == 1 else 112
@@ -615,8 +655,8 @@ def draw_split_compare_beat(
     card_w = width - card_x * 2
     card_h = 250
 
-    u1 = ease_out_cubic(t / 0.7)
-    y1 = int(height * 0.19) + int((1.0 - u1) * 30)
+    u1 = ease_out_cubic((t + 0.18) / 0.48)
+    y1 = int(height * 0.19) + int((1.0 - u1) * 20)
     draw.rounded_rectangle([card_x, y1, card_x + card_w, y1 + card_h], radius=20, fill=WHITE, outline=crimson_main, width=3)
     draw.rounded_rectangle([card_x + 22, y1 + 20, card_x + 210, y1 + 54], radius=10, fill=crimson_wash)
     draw.text((card_x + 36, y1 + 27), left_c["label"], fill=crimson_main, font=FONT_LABEL)
@@ -780,11 +820,14 @@ def render_scene(
     height: int,
     scene_index: int,
     total_scenes: int,
-) -> dict:
+    total_frames_override: Optional[int] = None,
+    prev_scene_last_frame: Optional[Image.Image] = None,
+) -> Tuple[dict, Optional[Image.Image]]:
     duration = float(scene_audio["totalDurationSeconds"])
-    total_frames = max(1, int(round(duration * RENDER_FPS)))
+    total_frames = max(1, total_frames_override if total_frames_override is not None else int(round(duration * RENDER_FPS)))
     segments = scene_audio.get("segments", [])
     camera_dir = scene.get("cameraDirection", "static")
+    scene_transition = str(scene.get("sceneTransition", "fade") or "fade")
     visual_beat = scene.get("visualBeat") or {
         "layout": "editorial_sketch",
         "accentColor": "amber",
@@ -865,6 +908,9 @@ def render_scene(
 
     # Story/editorial layouts already apply smooth hero zoom internally — skip redundant double full-frame resize!
     apply_full_frame_cam = layout not in ("story_frame", "editorial_sketch") and camera_dir != "static"
+    first_scene_fade_sec = 0.24
+    cross_scene_transition_sec = 0.30
+    last_rgb_frame: Optional[Image.Image] = None
 
     with tempfile.TemporaryFile() as stderr_tmp:
         proc = subprocess.Popen(
@@ -918,9 +964,20 @@ def render_scene(
             if apply_full_frame_cam:
                 rgb_frame = apply_subtle_camera(rgb_frame, camera_dir, frac)
 
-            if t < 0.35:
-                u = ease_out_cubic(t / 0.35)
+            if prev_scene_last_frame is not None and t < cross_scene_transition_sec:
+                # Smoothly bridge directly from Scene N's last frame into Scene N+1 (no blank paper cut!)
+                rgb_frame = blend_scene_transition(
+                    prev_scene_last_frame,
+                    rgb_frame,
+                    t / cross_scene_transition_sec,
+                    scene_transition,
+                )
+            elif prev_scene_last_frame is None and t < first_scene_fade_sec:
+                u = ease_out_cubic(t / first_scene_fade_sec)
                 rgb_frame = Image.blend(paper_rgb, rgb_frame, u)
+
+            if f_idx == total_frames - 1:
+                last_rgb_frame = rgb_frame
 
             proc.stdin.write(rgb_frame.tobytes())
 
@@ -939,13 +996,16 @@ def render_scene(
                 f"FFmpeg whiteboard scene {scene['sceneNumber']} failed (exit {ret}): {stderr_bytes.decode('utf-8', 'ignore')}"
             )
 
-    return {
-        "sceneNumber": scene["sceneNumber"],
-        "videoPath": out_mp4,
-        "durationSeconds": round(duration, 2),
-        "width": width,
-        "height": height,
-    }
+    return (
+        {
+            "sceneNumber": scene["sceneNumber"],
+            "videoPath": out_mp4,
+            "durationSeconds": round(total_frames / float(RENDER_FPS), 3),
+            "width": width,
+            "height": height,
+        },
+        last_rgb_frame,
+    )
 
 
 def main() -> None:
@@ -970,6 +1030,9 @@ def main() -> None:
     scenes_list = plan.get("scenes", [])
     total_scenes = max(1, len(scenes_list))
     rendered_scenes = []
+    prev_last_frame: Optional[Image.Image] = None
+    cumulative_audio_sec = 0.0
+    cumulative_render_frames = 0
 
     for idx, scene in enumerate(scenes_list):
         s_num = int(scene["sceneNumber"])
@@ -977,8 +1040,17 @@ def main() -> None:
         if not s_audio:
             raise RuntimeError(f"Missing audio manifest entry for scene {s_num}")
 
+        # Cumulative frame rounding prevents multi-scene A/V drift when concatenating continuous tracks
+        cumulative_audio_sec += float(s_audio["totalDurationSeconds"])
+        target_cum_frames = max(
+            cumulative_render_frames + 1,
+            int(round(cumulative_audio_sec * RENDER_FPS)),
+        )
+        scene_frames = target_cum_frames - cumulative_render_frames
+        cumulative_render_frames = target_cum_frames
+
         out_mp4 = str(out_dir / f"scene_{s_num}.mp4")
-        info = render_scene(
+        info, prev_last_frame = render_scene(
             scene=scene,
             scene_audio=s_audio,
             book_title=plan.get("bookTitle", "Book2Play"),
@@ -991,6 +1063,8 @@ def main() -> None:
             height=height,
             scene_index=idx,
             total_scenes=total_scenes,
+            total_frames_override=scene_frames,
+            prev_scene_last_frame=prev_last_frame,
         )
         rendered_scenes.append(info)
 

@@ -97,7 +97,48 @@ def create_silence_wav(ffmpeg_bin: str, out_path: str, duration_sec: float) -> N
     )
 
 
-def convert_to_wav(ffmpeg_bin: str, src_path: str, dst_wav: str) -> None:
+def convert_to_wav(ffmpeg_bin: str, src_path: str, dst_wav: str, ffprobe_bin: str = "ffprobe") -> None:
+    """
+    Converts synthesized TTS clips to 44.1kHz stereo PCM WAV while trimming excess
+    synthetic leading/trailing silence (common in edge-tts/say) and keeping a 40ms
+    natural acoustic cushion on each end so no consonant or breath is ever clipped.
+    """
+    trim_filter = (
+        "silenceremove="
+        "start_periods=1:start_duration=0:start_threshold=-45dB:start_silence=0.04:detection=peak,"
+        "areverse,"
+        "silenceremove="
+        "start_periods=1:start_duration=0:start_threshold=-45dB:start_silence=0.04:detection=peak,"
+        "areverse"
+    )
+    try:
+        subprocess.run(
+            [
+                ffmpeg_bin,
+                "-y",
+                "-i",
+                src_path,
+                "-af",
+                trim_filter,
+                "-ar",
+                "44100",
+                "-ac",
+                "2",
+                "-c:a",
+                "pcm_s16le",
+                dst_wav,
+            ],
+            check=True,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        # Safety check: if silence trimming ever stripped an unusually quiet clip too aggressively,
+        # fall back cleanly to the unmodified audio conversion.
+        if probe_duration(ffprobe_bin, dst_wav) >= 0.25:
+            return
+    except Exception:
+        pass
+
     subprocess.run(
         [
             ffmpeg_bin,
@@ -187,6 +228,7 @@ async def synthesize_segment(
     temp_dir: Path,
     seg_id: str,
     ffmpeg_bin: str,
+    ffprobe_bin: str = "ffprobe",
 ) -> Tuple[str, str]:
     wav_path = str(temp_dir / f"{seg_id}.wav")
 
@@ -195,7 +237,7 @@ async def synthesize_segment(
         for attempt in range(1, 3):
             try:
                 await synth_edge_tts(text, voice, mp3_path)
-                convert_to_wav(ffmpeg_bin, mp3_path, wav_path)
+                convert_to_wav(ffmpeg_bin, mp3_path, wav_path, ffprobe_bin)
                 return wav_path, "edge-tts"
             except Exception as exc:
                 if attempt < 2:
@@ -210,13 +252,13 @@ async def synthesize_segment(
         aiff_path = str(temp_dir / f"{seg_id}.aiff")
         fallback_voice = MACOS_VOICE_BY_PROFILE.get("female_bright", "Samantha") if "Aria" in voice or "Sonia" in voice else "Daniel"
         synth_macos_say(text, fallback_voice, aiff_path)
-        convert_to_wav(ffmpeg_bin, aiff_path, wav_path)
+        convert_to_wav(ffmpeg_bin, aiff_path, wav_path, ffprobe_bin)
         return wav_path, "macos-say"
 
     if shutil.which("espeak-ng") or shutil.which("espeak"):
         raw_wav = str(temp_dir / f"{seg_id}_espeak.wav")
         synth_linux_espeak(text, voice, raw_wav)
-        convert_to_wav(ffmpeg_bin, raw_wav, wav_path)
+        convert_to_wav(ffmpeg_bin, raw_wav, wav_path, ffprobe_bin)
         return wav_path, "espeak-ng"
 
     raise RuntimeError("No working TTS provider available (edge-tts, macOS say, and espeak-ng unavailable).")
@@ -274,6 +316,7 @@ async def run(args: argparse.Namespace) -> None:
                 temp_dir=clips_dir,
                 seg_id=seg_id,
                 ffmpeg_bin=args.ffmpeg,
+                ffprobe_bin=args.ffprobe,
             )
             return seg_id, wav_path, actual_provider
 
@@ -301,27 +344,49 @@ async def run(args: argparse.Namespace) -> None:
     scene_results = []
     grand_total = 0.0
 
-    for scene in bundle.get("scenes", []):
+    # Continuous story pacing constants: eliminate multi-second dead air between scenes
+    # while keeping a brief, natural breath (~0.38s-0.45s total between consecutive scenes)
+    # so transitions feel smooth and intentional rather than abrupt.
+    FIRST_SCENE_LEAD_IN = 0.22
+    NEXT_SCENE_LEAD_IN = 0.16
+    BETWEEN_SCENE_TAIL_PAD = 0.22
+    FINAL_SCENE_TAIL_PAD = 0.50
+    INTRA_SCENE_MIN_PAUSE = 0.14
+    INTRA_SCENE_MAX_PAUSE = 0.26
+
+    scenes_list = bundle.get("scenes", [])
+    total_scenes = len(scenes_list)
+
+    for scene_idx, scene in enumerate(scenes_list):
         scene_num = int(scene["sceneNumber"])
-        target_dur = float(scene.get("targetDurationSeconds", 16.0))
+        is_first_scene = scene_idx == 0
+        is_last_scene = scene_idx == total_scenes - 1
         segments = scene.get("speechSegments", [])
 
         scene_wav_parts: List[str] = []
         segment_timings = []
 
-        # Brief lead-in pause so the whiteboard sketch begins before speech starts
-        lead_in = 0.65
+        # Short lead-in so Scene 1 opens crisply and subsequent scenes resume right as the visual transition lands
+        lead_in = FIRST_SCENE_LEAD_IN if is_first_scene else NEXT_SCENE_LEAD_IN
         lead_wav = str(clips_dir / f"s{scene_num}_lead.wav")
         create_silence_wav(args.ffmpeg, lead_wav, lead_in)
         scene_wav_parts.append(lead_wav)
         cursor = lead_in
 
-        for seg in segments:
+        for seg_idx, seg in enumerate(segments):
             seg_id = seg["id"]
             speaker = seg["speaker"]
             role = seg["role"]
             text = seg["text"]
-            pause_after = float(seg.get("pauseAfterSeconds", 0.4))
+            is_last_seg = seg_idx == len(segments) - 1
+            raw_pause = float(seg.get("pauseAfterSeconds", 0.22))
+            # Only apply intra-scene pause between consecutive lines within the same scene;
+            # the last line uses the controlled inter-scene tail breath instead of double-stacking silence.
+            pause_after = (
+                0.0
+                if is_last_seg
+                else min(INTRA_SCENE_MAX_PAUSE, max(INTRA_SCENE_MIN_PAUSE, raw_pause))
+            )
 
             voice = voice_by_seg_id[seg_id]
             wav_path = wav_by_seg_id[seg_id]
@@ -343,7 +408,7 @@ async def run(args: argparse.Namespace) -> None:
                     "startSeconds": start_sec,
                     "endSeconds": end_sec,
                     "durationSeconds": round(dur, 3),
-                    "pauseAfterSeconds": pause_after,
+                    "pauseAfterSeconds": round(pause_after, 3),
                 }
             )
 
@@ -353,8 +418,13 @@ async def run(args: argparse.Namespace) -> None:
                 scene_wav_parts.append(pause_wav)
                 cursor += pause_after
 
-        # Pad gently if speech finished earlier than targetDurationSeconds so final video stays in 60-90s window
-        tail_pad = max(0.7, target_dur - cursor)
+        # Short natural scene-ending breath instead of artificially padding 5-11s of dead silence
+        # to match an arbitrary targetDurationSeconds. Guard silent scenes with a 2.0s minimum.
+        if not segments:
+            tail_pad = max(1.8, 2.0 - cursor)
+        else:
+            tail_pad = FINAL_SCENE_TAIL_PAD if is_last_scene else BETWEEN_SCENE_TAIL_PAD
+
         tail_wav = str(clips_dir / f"s{scene_num}_tail.wav")
         create_silence_wav(args.ffmpeg, tail_wav, tail_pad)
         scene_wav_parts.append(tail_wav)
