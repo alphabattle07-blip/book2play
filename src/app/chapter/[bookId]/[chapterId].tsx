@@ -13,6 +13,7 @@ import { Feather } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { PrimaryButton } from '../../../components/PrimaryButton';
+import { VideoDownloadBar } from '../../../components/VideoDownloadBar';
 import { radii, spacing, ThemeColors, typography } from '../../../constants/theme';
 import { useOnboarding } from '../../../context/OnboardingContext';
 import { usePodcastAudio } from '../../../context/PodcastAudioContext';
@@ -32,6 +33,11 @@ import {
   fetchUserBookProgress,
   saveUserChapterProgress,
 } from '../../../services/booksApi';
+import {
+  DownloadedVideoRecord,
+  getDownloadedVideo,
+  getVideoDownloadId,
+} from '../../../services/videoDownloadService';
 
 type ViewMode = 'read' | 'play';
 type LearningTab = 'overview' | 'lessons' | 'actions' | 'plan';
@@ -82,6 +88,7 @@ export default function ChapterPlayScreen() {
   const [playbackError, setPlaybackError] = useState<string | null>(null);
   const [renewingUrl, setRenewingUrl] = useState(false);
   const [activeTab, setActiveTab] = useState<LearningTab>('overview');
+  const [downloadedVideo, setDownloadedVideo] = useState<DownloadedVideoRecord | null>(null);
 
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const activeJobIdRef = useRef<string | null>(null);
@@ -92,13 +99,30 @@ export default function ChapterPlayScreen() {
   const hasRestoredPositionRef = useRef<boolean>(false);
   const lastSavedSecondsRef = useRef<number>(-1);
 
+  // Check if this chapter video is already downloaded locally for instant offline playback
+  useEffect(() => {
+    if (!bookId || !chapterId) return;
+    let mounted = true;
+    const id = getVideoDownloadId({ kind: 'chapter', bookId, chapterId });
+    void getDownloadedVideo(id).then((rec) => {
+      if (mounted) setDownloadedVideo(rec);
+    });
+    return () => {
+      mounted = false;
+    };
+  }, [bookId, chapterId]);
+
   const videoUri = job?.result?.videoUrl ? resolveVideoUrl(job.result.videoUrl) : null;
+  const playbackUri = downloadedVideo?.localUri || videoUri;
   const videoSource = useMemo(() => {
-    if (!videoUri) return null;
+    if (!playbackUri) return null;
+    if (playbackUri.startsWith('file://') || playbackUri.startsWith('content://')) {
+      return { uri: playbackUri };
+    }
     return authToken
-      ? { uri: videoUri, headers: { Authorization: `Bearer ${authToken}` } }
-      : { uri: videoUri };
-  }, [videoUri, authToken]);
+      ? { uri: playbackUri, headers: { Authorization: `Bearer ${authToken}` } }
+      : { uri: playbackUri };
+  }, [playbackUri, authToken]);
 
   const player = useVideoPlayer(videoSource, (instance) => {
     instance.loop = false;
@@ -381,12 +405,13 @@ export default function ChapterPlayScreen() {
     return () => sub.remove();
   }, [book, chapter]);
 
-  const handleGeneratePlay = async () => {
+  const handleGeneratePlay = async (forceRegenerate = false) => {
     if (!book || !chapter) return;
     setViewMode('play');
     setErrorMsg(null);
     setReconnecting(false);
     setStarting(true);
+    setJob(null);
     stopPolling();
 
     const focusedContent = chapter.content.split(/\s+/).slice(0, 1200).join(' ');
@@ -400,6 +425,7 @@ export default function ChapterPlayScreen() {
           bookTitle: book.title,
           chapterTitle: chapter.title,
           chapterContent: focusedContent,
+          forceRegenerate,
         },
         getAnimationApiBase(),
         authToken,
@@ -542,7 +568,7 @@ export default function ChapterPlayScreen() {
             {`${chapter.wordCount.toLocaleString()} words • ${chapter.estimatedReadMinutes} min read`}
           </Text>
 
-          <Pressable onPress={handleGeneratePlay} style={styles.animateBanner}>
+          <Pressable onPress={() => void handleGeneratePlay()} style={styles.animateBanner}>
             <View style={styles.animateBannerIcon}>
               <Feather name="play" size={16} color="#FFFFFF" />
             </View>
@@ -607,12 +633,12 @@ export default function ChapterPlayScreen() {
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
         >
-          {job?.status === 'completed' && videoUri ? (
-            <View style={{ gap: 10 }}>
+          {(job?.status === 'completed' && videoUri) || downloadedVideo ? (
+            <View style={{ gap: 12 }}>
               <View
                 style={[
                   styles.videoFrame,
-                  (job.result?.probe?.height || 1280) > (job.result?.probe?.width || 720)
+                  (job?.result?.probe?.height || 1280) > (job?.result?.probe?.width || 720)
                     ? styles.videoFrameVertical
                     : styles.videoFrameLandscape,
                 ]}
@@ -624,6 +650,20 @@ export default function ChapterPlayScreen() {
                   contentFit="contain"
                 />
               </View>
+
+              <VideoDownloadBar
+                kind="chapter"
+                bookId={book.id}
+                chapterId={chapter.id}
+                bookTitle={book.title}
+                title={chapter.title}
+                videoUrl={videoUri || downloadedVideo?.remoteUrl || ''}
+                videoAssetId={job?.result?.videoAssetId || downloadedVideo?.videoAssetId}
+                durationSeconds={job?.result?.probe?.durationSeconds || downloadedVideo?.durationSeconds}
+                authToken={authToken}
+                onDownloadedChange={setDownloadedVideo}
+              />
+
               {renewingUrl ? (
                 <View style={styles.errorBox}>
                   <Text style={styles.errorText}>Loading...</Text>
@@ -677,7 +717,7 @@ export default function ChapterPlayScreen() {
                     label="Watch Animated Play"
                     variant="primary"
                     leftIcon={<Feather name="play" size={16} color="#FFFFFF" />}
-                    onPress={handleGeneratePlay}
+                    onPress={() => void handleGeneratePlay()}
                   />
                 </View>
               )}
@@ -707,7 +747,7 @@ export default function ChapterPlayScreen() {
                   <PrimaryButton
                     label="Try Again"
                     variant="secondary"
-                    onPress={handleGeneratePlay}
+                    onPress={() => void handleGeneratePlay()}
                   />
                 </View>
               ) : null}

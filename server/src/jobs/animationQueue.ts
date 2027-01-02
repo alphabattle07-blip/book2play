@@ -33,8 +33,10 @@ import {
   getAssetById,
   getChapterJobDb,
   getCurrentConfigVersion,
+  hasRoboticFallbackAudio,
   markAssetStatus,
   persistAndRegisterAsset,
+  pickConsistentVideoVoice,
   PIPELINE_PROMPT_VERSION,
   saveSceneManifest,
   upsertChapterJobDb,
@@ -71,6 +73,7 @@ export interface GenerateChapterJobInput {
   bookTitle: string;
   chapterTitle: string;
   chapterContent: string;
+  voice?: string;
   forceMock?: boolean;
   forceRegenerate?: boolean;
   configVersionOverride?: string;
@@ -386,6 +389,15 @@ export async function getSavedChapterVideoRecord(params: {
     return null;
   }
 
+  // Never serve legacy cached chapter videos that were poisoned by choppy espeak-ng/say fallback audio
+  if (hasRoboticFallbackAudio(lookup.asset)) {
+    console.warn(
+      `[animationQueue] Detected legacy robotic fallback audio in saved CHAPTER_VIDEO id=${lookup.asset.id}; marking INVALID for clean regeneration.`,
+    );
+    await markAssetStatus(lookup.asset.id, 'INVALID');
+    return null;
+  }
+
   const asset = lookup.asset;
   let manifest = await findSceneManifest({
     bookId: asset.bookId,
@@ -544,6 +556,15 @@ export async function runAnimationPipeline(
         }
       }
 
+      if (existingVideo.hit && hasRoboticFallbackAudio(existingVideo.asset)) {
+        console.warn(
+          `[animationQueue] Skipping legacy robotic fallback CHAPTER_VIDEO id=${existingVideo.asset.id}; regenerating audio & video cleanly while reusing scene images.`,
+        );
+        await markAssetStatus(existingVideo.asset.id, 'INVALID');
+        existingVideo = { hit: false, missingDetected: false };
+        reuse.repairedMissingVideoObject = true;
+      }
+
       if (existingVideo.hit) {
         const asset = existingVideo.asset;
         let manifest = await findSceneManifest({
@@ -660,6 +681,18 @@ export async function runAnimationPipeline(
         })
       : null;
 
+    // Cross-voice reuse: if the user switched narrator voice (e.g. Andrew -> Ava),
+    // reuse the existing AI script & illustrations from the default configVersion with 0 AI calls!
+    const baseConfigVersion = getCurrentConfigVersion();
+    if (!savedManifest && configVersion !== baseConfigVersion) {
+      savedManifest = await findSceneManifest({
+        bookId: input.bookId,
+        chapterId: input.chapterId,
+        contentHash,
+        configVersion: baseConfigVersion,
+      });
+    }
+
     if (!savedManifest && !input.forceRegenerate && allowCrossUserShared) {
       savedManifest = await findReusableSceneManifestByTextHash({
         chapterTextHash,
@@ -667,6 +700,14 @@ export async function runAnimationPipeline(
         requestingUserId,
         allowCrossUserShared: true,
       });
+      if (!savedManifest && configVersion !== baseConfigVersion) {
+        savedManifest = await findReusableSceneManifestByTextHash({
+          chapterTextHash,
+          configVersion: baseConfigVersion,
+          requestingUserId,
+          allowCrossUserShared: true,
+        });
+      }
     }
 
     if (savedManifest) {
@@ -764,6 +805,10 @@ export async function runAnimationPipeline(
       progress: 40,
       reuse,
     });
+    const effectiveVoice = pickConsistentVideoVoice(
+      input.bookTitle || input.bookId,
+      input.voice,
+    );
     const audioOut = await getOrGenerateChapterAudio({
       bookId: input.bookId,
       chapterId: input.chapterId,
@@ -771,6 +816,7 @@ export async function runAnimationPipeline(
       chapterTextHash,
       storyboard,
       workDir,
+      narratorVoice: effectiveVoice,
       configVersion,
       accessPolicy,
       requestingUserId,

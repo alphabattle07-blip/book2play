@@ -13,7 +13,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as DocumentPicker from 'expo-document-picker';
 import { Feather } from '@expo/vector-icons';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { BookCard } from '../../components/BookCard';
 import { PrimaryButton } from '../../components/PrimaryButton';
 import { ThemeToggleButton } from '../../components/ThemeToggleButton';
@@ -25,6 +25,15 @@ import {
   deleteUploadedBook,
   uploadPdfBook,
 } from '../../services/booksApi';
+import {
+  DownloadedVideoRecord,
+  downloadGeneratedVideo,
+  formatFileSize,
+  getVideoDownloadId,
+  loadDownloadedVideosIndex,
+  removeDownloadedVideo,
+  shareDownloadedVideo,
+} from '../../services/videoDownloadService';
 
 interface PickedPdf {
   uri: string;
@@ -58,6 +67,21 @@ export default function MyLibraryScreen() {
 
   const [segment, setSegment] = useState<'uploads' | 'saved' | 'plays'>('uploads');
   const loadingUploads = !isHydrated;
+  const [downloadedVideos, setDownloadedVideos] = useState<
+    Record<string, DownloadedVideoRecord>
+  >({});
+  const [downloadingPlayId, setDownloadingPlayId] = useState<string | null>(null);
+
+  const refreshDownloads = useCallback(async () => {
+    const idx = await loadDownloadedVideosIndex();
+    setDownloadedVideos(idx);
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      void refreshDownloads();
+    }, [refreshDownloads]),
+  );
 
   // Upload PDF modal state
   const [pickedPdf, setPickedPdf] = useState<PickedPdf | null>(null);
@@ -160,6 +184,70 @@ export default function MyLibraryScreen() {
   const playList = Object.values(generatedPlays).sort((a, b) =>
     b.completedAt.localeCompare(a.completedAt),
   );
+  const downloadedFullMovies = Object.values(downloadedVideos)
+    .filter((d) => d.kind === 'full_book')
+    .sort((a, b) => b.downloadedAt.localeCompare(a.downloadedAt));
+  const totalPlaysCount = playList.length + downloadedFullMovies.length;
+
+  const handleQuickDownloadPlay = async (play: (typeof playList)[number]) => {
+    const id = getVideoDownloadId({
+      kind: 'chapter',
+      bookId: play.bookId,
+      chapterId: play.chapterId,
+    });
+    if (downloadingPlayId) return;
+    setDownloadingPlayId(id);
+    try {
+      const outcome = await downloadGeneratedVideo({
+        kind: 'chapter',
+        bookId: play.bookId,
+        chapterId: play.chapterId,
+        bookTitle: play.bookTitle,
+        title: play.chapterTitle,
+        videoUrl: play.videoUrl,
+        durationSeconds: play.durationSeconds,
+        authToken,
+        saveToGallery: true,
+      });
+      await refreshDownloads();
+      Alert.alert(
+        outcome.savedToGallery ? 'Video Saved' : 'Downloaded Offline',
+        outcome.savedToGallery
+          ? `"${play.chapterTitle}" has been saved to your phone Gallery and is ready offline.`
+          : `"${play.chapterTitle}" is downloaded for offline playback in Book2Play.`,
+      );
+    } catch (err: any) {
+      Alert.alert('Download Failed', err?.message || 'Unable to download this video right now.');
+    } finally {
+      setDownloadingPlayId(null);
+    }
+  };
+
+  const handleShareLocalVideo = async (rec: DownloadedVideoRecord) => {
+    try {
+      await shareDownloadedVideo(rec);
+    } catch (err: any) {
+      Alert.alert('Unable to Share', err?.message || 'Please try again.');
+    }
+  };
+
+  const handleRemoveLocalVideo = (rec: DownloadedVideoRecord) => {
+    Alert.alert(
+      'Remove Downloaded Video',
+      `Remove "${rec.title}" from this device?`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Remove',
+          style: 'destructive',
+          onPress: async () => {
+            await removeDownloadedVideo(rec.id);
+            await refreshDownloads();
+          },
+        },
+      ],
+    );
+  };
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]} edges={['top']}>
@@ -246,7 +334,7 @@ export default function MyLibraryScreen() {
                   segment === 'plays' && styles.segmentTextActive,
                 ]}
               >
-                {`Plays (${playList.length})`}
+                {`Plays (${totalPlaysCount})`}
               </Text>
             </Pressable>
           </View>
@@ -367,7 +455,7 @@ export default function MyLibraryScreen() {
                 ))}
               </View>
             )
-          ) : playList.length === 0 ? (
+          ) : totalPlaysCount === 0 ? (
             <View
               style={[
                 styles.emptyCard,
@@ -380,7 +468,7 @@ export default function MyLibraryScreen() {
               </Text>
               <Text style={[styles.emptyBody, { color: colors.textMuted }]}>
                 Open any book chapter and tap &ldquo;Generate Animated Play&rdquo; to create your
-                first 60–90s hand-drawn educational video.
+                first hand-drawn educational video.
               </Text>
               <PrimaryButton
                 label="Try Sample Play Now"
@@ -389,37 +477,164 @@ export default function MyLibraryScreen() {
             </View>
           ) : (
             <View style={styles.stack}>
-              {playList.map((play) => (
+              {downloadedFullMovies.map((movie) => (
                 <Pressable
-                  key={play.key}
-                  onPress={() => router.push(`/chapter/${play.bookId}/${play.chapterId}`)}
+                  key={movie.id}
+                  onPress={() =>
+                    router.push({
+                      pathname: '/full-video/[bookId]',
+                      params: { bookId: movie.bookId, bookTitle: movie.bookTitle },
+                    })
+                  }
                   style={[
                     styles.playCard,
                     { backgroundColor: colors.accentSoft, borderColor: colors.surfaceBorder },
                   ]}
                 >
                   <View style={[styles.playIcon, { backgroundColor: '#F97316' }]}>
-                    <Feather name="play" size={18} color="#FFFFFF" />
+                    <Feather name="film" size={18} color="#FFFFFF" />
                   </View>
                   <View style={styles.playMeta}>
                     <Text style={[styles.playBook, { color: colors.accent }]}>
-                      {play.bookTitle}
+                      FULL-BOOK MOVIE
                     </Text>
                     <Text
                       style={[styles.playChapter, { color: colors.textPrimary }]}
                       numberOfLines={2}
                     >
-                      {play.chapterTitle}
+                      {movie.bookTitle}
                     </Text>
-                    {play.durationSeconds ? (
-                      <Text style={[styles.playDur, { color: colors.textMuted }]}>
-                        {`${Math.round(play.durationSeconds)}s animated play`}
+                    <View style={styles.downloadedBadgeRow}>
+                      <Feather name="check-circle" size={12} color="#22C55E" />
+                      <Text style={styles.downloadedBadgeText}>
+                        {`Offline Ready${movie.fileSizeBytes ? ` • ${formatFileSize(movie.fileSizeBytes)}` : ''}`}
                       </Text>
-                    ) : null}
+                    </View>
                   </View>
-                  <Feather name="chevron-right" size={18} color={colors.textMuted} />
+                  <View style={styles.playActionsCol}>
+                    <Pressable
+                      onPress={(e) => {
+                        e.stopPropagation();
+                        void handleShareLocalVideo(movie);
+                      }}
+                      style={[styles.playActionBtn, { backgroundColor: colors.surface }]}
+                      hitSlop={6}
+                    >
+                      <Feather name="share-2" size={15} color={colors.accent} />
+                    </Pressable>
+                    <Pressable
+                      onPress={(e) => {
+                        e.stopPropagation();
+                        handleRemoveLocalVideo(movie);
+                      }}
+                      style={[styles.playActionBtn, { backgroundColor: colors.surface }]}
+                      hitSlop={6}
+                    >
+                      <Feather name="trash-2" size={15} color={colors.textMuted} />
+                    </Pressable>
+                  </View>
                 </Pressable>
               ))}
+
+              {playList.map((play) => {
+                const dlId = getVideoDownloadId({
+                  kind: 'chapter',
+                  bookId: play.bookId,
+                  chapterId: play.chapterId,
+                });
+                const localRec = downloadedVideos[dlId];
+                const isDownloadingThis = downloadingPlayId === dlId;
+
+                return (
+                  <Pressable
+                    key={play.key}
+                    onPress={() =>
+                      router.push({
+                        pathname: '/chapter/[bookId]/[chapterId]',
+                        params: {
+                          bookId: play.bookId,
+                          chapterId: play.chapterId,
+                          mode: 'play',
+                        },
+                      })
+                    }
+                    style={[
+                      styles.playCard,
+                      { backgroundColor: colors.accentSoft, borderColor: colors.surfaceBorder },
+                    ]}
+                  >
+                    <View style={[styles.playIcon, { backgroundColor: '#F97316' }]}>
+                      <Feather name="play" size={18} color="#FFFFFF" />
+                    </View>
+                    <View style={styles.playMeta}>
+                      <Text style={[styles.playBook, { color: colors.accent }]}>
+                        {play.bookTitle}
+                      </Text>
+                      <Text
+                        style={[styles.playChapter, { color: colors.textPrimary }]}
+                        numberOfLines={2}
+                      >
+                        {play.chapterTitle}
+                      </Text>
+                      {localRec ? (
+                        <View style={styles.downloadedBadgeRow}>
+                          <Feather name="check-circle" size={12} color="#22C55E" />
+                          <Text style={styles.downloadedBadgeText}>
+                            {`Downloaded${localRec.fileSizeBytes ? ` • ${formatFileSize(localRec.fileSizeBytes)}` : ''}`}
+                          </Text>
+                        </View>
+                      ) : play.durationSeconds ? (
+                        <Text style={[styles.playDur, { color: colors.textMuted }]}>
+                          {`${Math.round(play.durationSeconds)}s animated play`}
+                        </Text>
+                      ) : null}
+                    </View>
+
+                    <View style={styles.playActionsCol}>
+                      {localRec ? (
+                        <>
+                          <Pressable
+                            onPress={(e) => {
+                              e.stopPropagation();
+                              void handleShareLocalVideo(localRec);
+                            }}
+                            style={[styles.playActionBtn, { backgroundColor: colors.surface }]}
+                            hitSlop={6}
+                          >
+                            <Feather name="share-2" size={15} color={colors.accent} />
+                          </Pressable>
+                          <Pressable
+                            onPress={(e) => {
+                              e.stopPropagation();
+                              handleRemoveLocalVideo(localRec);
+                            }}
+                            style={[styles.playActionBtn, { backgroundColor: colors.surface }]}
+                            hitSlop={6}
+                          >
+                            <Feather name="trash-2" size={15} color={colors.textMuted} />
+                          </Pressable>
+                        </>
+                      ) : (
+                        <Pressable
+                          onPress={(e) => {
+                            e.stopPropagation();
+                            void handleQuickDownloadPlay(play);
+                          }}
+                          disabled={Boolean(downloadingPlayId)}
+                          style={[styles.playActionBtn, { backgroundColor: colors.surface }]}
+                          hitSlop={6}
+                        >
+                          {isDownloadingThis ? (
+                            <ActivityIndicator size="small" color={colors.accent} />
+                          ) : (
+                            <Feather name="download" size={15} color={colors.accent} />
+                          )}
+                        </Pressable>
+                      )}
+                    </View>
+                  </Pressable>
+                );
+              })}
             </View>
           )}
         </ScrollView>
@@ -810,6 +1025,29 @@ const styles = StyleSheet.create({
   },
   playDur: {
     fontSize: 12,
+  },
+  downloadedBadgeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    marginTop: 2,
+  },
+  downloadedBadgeText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#22C55E',
+  },
+  playActionsCol: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  playActionBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   modalBackdrop: {
     flex: 1,

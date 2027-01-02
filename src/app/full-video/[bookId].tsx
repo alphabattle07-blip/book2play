@@ -13,6 +13,7 @@ import { Feather } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { PrimaryButton } from '../../components/PrimaryButton';
+import { VideoDownloadBar } from '../../components/VideoDownloadBar';
 import { radii, spacing, ThemeColors, typography } from '../../constants/theme';
 import { useOnboarding } from '../../context/OnboardingContext';
 import { usePodcastAudio } from '../../context/PodcastAudioContext';
@@ -34,6 +35,11 @@ import {
   fetchUserBookProgress,
   saveUserChapterProgress,
 } from '../../services/booksApi';
+import {
+  DownloadedVideoRecord,
+  getDownloadedVideo,
+  getVideoDownloadId,
+} from '../../services/videoDownloadService';
 
 const FULL_BOOK_STAGE_LABELS: Record<string, string> = {
   PENDING: 'Processing...',
@@ -77,6 +83,7 @@ export default function FullBookVideoScreen() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [playbackError, setPlaybackError] = useState<string | null>(null);
   const [renewingUrl, setRenewingUrl] = useState(false);
+  const [downloadedVideo, setDownloadedVideo] = useState<DownloadedVideoRecord | null>(null);
 
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const activeJobIdRef = useRef<string | null>(null);
@@ -86,17 +93,33 @@ export default function FullBookVideoScreen() {
   const hasRestoredPositionRef = useRef<boolean>(false);
   const lastSavedSecondsRef = useRef<number>(-1);
 
+  useEffect(() => {
+    if (!bookId) return;
+    let mounted = true;
+    const id = getVideoDownloadId({ kind: 'full_book', bookId });
+    void getDownloadedVideo(id).then((rec) => {
+      if (mounted) setDownloadedVideo(rec);
+    });
+    return () => {
+      mounted = false;
+    };
+  }, [bookId]);
+
   const videoUri =
     job?.status === 'READY' && job.result?.videoUrl
       ? resolveVideoUrl(job.result.videoUrl)
       : null;
 
+  const playbackUri = downloadedVideo?.localUri || videoUri;
   const videoSource = useMemo(() => {
-    if (!videoUri) return null;
+    if (!playbackUri) return null;
+    if (playbackUri.startsWith('file://') || playbackUri.startsWith('content://')) {
+      return { uri: playbackUri };
+    }
     return authToken
-      ? { uri: videoUri, headers: { Authorization: `Bearer ${authToken}` } }
-      : { uri: videoUri };
-  }, [videoUri, authToken]);
+      ? { uri: playbackUri, headers: { Authorization: `Bearer ${authToken}` } }
+      : { uri: playbackUri };
+  }, [playbackUri, authToken]);
 
   const player = useVideoPlayer(videoSource, (instance) => {
     instance.loop = false;
@@ -385,12 +408,12 @@ export default function FullBookVideoScreen() {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {job?.status === 'READY' && videoUri && job.result ? (
+        {(job?.status === 'READY' && videoUri && job.result) || downloadedVideo ? (
           <>
             <View
               style={[
                 styles.videoFrame,
-                (job.result.probe.height || 1280) > (job.result.probe.width || 720)
+                (job?.result?.probe.height || 1280) > (job?.result?.probe.width || 720)
                   ? styles.videoVertical
                   : styles.videoLandscape,
               ]}
@@ -402,6 +425,22 @@ export default function FullBookVideoScreen() {
                 contentFit="contain"
               />
             </View>
+
+            {bookId ? (
+              <VideoDownloadBar
+                kind="full_book"
+                bookId={bookId}
+                bookTitle={displayTitle}
+                title="Full-Book Movie"
+                videoUrl={videoUri || downloadedVideo?.remoteUrl || ''}
+                videoAssetId={job?.result?.videoAssetId || downloadedVideo?.videoAssetId}
+                durationSeconds={
+                  job?.result?.probe.durationSeconds || downloadedVideo?.durationSeconds
+                }
+                authToken={authToken}
+                onDownloadedChange={setDownloadedVideo}
+              />
+            ) : null}
 
             {renewingUrl ? (
               <View style={styles.errorBox}>
@@ -424,32 +463,40 @@ export default function FullBookVideoScreen() {
               <View style={styles.badgeRow}>
                 <View style={styles.reusePill}>
                   <Feather name="check-circle" size={13} color="#22C55E" />
-                  <Text style={styles.reusePillText}>Ready to Watch</Text>
+                  <Text style={styles.reusePillText}>
+                    {downloadedVideo ? 'Offline Ready' : 'Ready to Watch'}
+                  </Text>
                 </View>
               </View>
 
               <Text style={styles.summaryTitle}>{displayTitle}</Text>
               <Text style={styles.summaryMeta}>
-                {`${job.result.totalChapters} chapters • ${formatDuration(job.result.probe.durationSeconds)}`}
+                {job?.result
+                  ? `${job.result.totalChapters} chapters • ${formatDuration(job.result.probe.durationSeconds)}`
+                  : downloadedVideo?.durationSeconds
+                    ? `Complete Book Movie • ${formatDuration(downloadedVideo.durationSeconds)}`
+                    : 'Complete Book Movie'}
               </Text>
             </View>
 
-            <View style={styles.sectionCard}>
-              <Text style={styles.sectionLabel}>CHAPTERS</Text>
-              <View style={{ gap: 8 }}>
-                {job.result.orderedChapterManifest.map((item) => (
-                  <View key={item.chapterId} style={styles.chapterRow}>
-                    <View style={styles.chNumBadge}>
-                      <Text style={styles.chNumText}>{item.chapterOrder}</Text>
+            {job?.result?.orderedChapterManifest?.length ? (
+              <View style={styles.sectionCard}>
+                <Text style={styles.sectionLabel}>CHAPTERS</Text>
+                <View style={{ gap: 8 }}>
+                  {job.result.orderedChapterManifest.map((item) => (
+                    <View key={item.chapterId} style={styles.chapterRow}>
+                      <View style={styles.chNumBadge}>
+                        <Text style={styles.chNumText}>{item.chapterOrder}</Text>
+                      </View>
+                      <Text style={styles.chTitle} numberOfLines={1}>
+                        {item.chapterTitle}
+                      </Text>
+                      <Text style={styles.chDur}>{formatDuration(item.durationSeconds)}</Text>
                     </View>
-                    <Text style={styles.chTitle} numberOfLines={1}>
-                      {item.chapterTitle}
-                    </Text>
-                    <Text style={styles.chDur}>{formatDuration(item.durationSeconds)}</Text>
-                  </View>
-                ))}
+                  ))}
+                </View>
               </View>
-            </View>
+            ) : null}
           </>
         ) : (
           <View style={styles.stageCard}>

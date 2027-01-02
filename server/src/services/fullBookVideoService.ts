@@ -21,8 +21,10 @@ import {
   getAssetById,
   getCurrentConfigVersion,
   getFullBookJobDb,
+  hasRoboticFallbackAudio,
   markAssetStatus,
   persistAndRegisterAsset,
+  pickConsistentVideoVoice,
   PIPELINE_PROMPT_VERSION,
   upsertFullBookJobDb,
 } from './assetRegistryService.js';
@@ -47,6 +49,7 @@ export interface RequestFullBookVideoInput {
   bookId: string;
   bookTitle?: string;
   chapters?: FullBookChapterInput[];
+  voice?: string;
   forceMock?: boolean;
   forceReassemble?: boolean;
   configVersionOverride?: string;
@@ -216,6 +219,7 @@ async function resolveOrderedBookChapters(req: RequestFullBookVideoInput): Promi
 export async function getBookAnimationAssetStatus(params: {
   bookId: string;
   chapters?: FullBookChapterInput[];
+  voice?: string;
   configVersionOverride?: string;
   requestingUserId?: string | null;
   accessPolicy?: AssetAccessPolicy;
@@ -301,6 +305,10 @@ export async function getBookAnimationAssetStatus(params: {
 
     let matchedAsset = null;
     for (const cand of candidates) {
+      if (hasRoboticFallbackAudio(cand)) {
+        await markAssetStatus(cand.id, 'INVALID');
+        continue;
+      }
       const check = await verifyObjectExists(
         cand.storageKey,
         cand.storageProvider,
@@ -365,10 +373,14 @@ export async function getBookAnimationAssetStatus(params: {
     }
   }
 
-  // Check if an in-memory job is currently running
+  // Check if an in-memory job is currently running for this book & voice config
   let activeJob: FullBookVideoJobRecord | null = null;
   for (const job of fullBookJobsById.values()) {
-    if (job.bookId === params.bookId && job.status !== 'FAILED') {
+    if (
+      job.bookId === params.bookId &&
+      job.configVersion === configVersion &&
+      job.status !== 'FAILED'
+    ) {
       activeJob = job;
       break;
     }
@@ -395,6 +407,7 @@ export async function getBookAnimationAssetStatus(params: {
 export async function getSavedFullBookVideo(params: {
   bookId: string;
   chapters?: FullBookChapterInput[];
+  voice?: string;
   configVersionOverride?: string;
   requestingUserId?: string | null;
   accessPolicy?: AssetAccessPolicy;
@@ -540,6 +553,11 @@ async function runFullBookPipeline(
         }
       }
 
+      if (found.hit && hasRoboticFallbackAudio(found.asset)) {
+        await markAssetStatus(found.asset.id, 'INVALID');
+        found = { hit: false, missingDetected: false };
+      }
+
       if (found.hit) {
         reusedChapters += 1;
         chapterStatuses[i] = {
@@ -681,6 +699,7 @@ async function runFullBookPipeline(
         bookTitle,
         chapterTitle: entry.chapter.title,
         chapterContent: focusedContent,
+        voice: pickConsistentVideoVoice(bookTitle || req.bookId, req.voice),
         forceMock: req.forceMock,
         configVersionOverride: configVersion,
         accessPolicy,

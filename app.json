@@ -47,7 +47,18 @@
       ],
       "expo-font",
       "expo-asset",
-      "expo-status-bar"
+      "expo-status-bar",
+      "expo-sharing",
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Allow Book2Play to save your generated videos to your gallery.",
+          "savePhotosPermission": "Allow Book2Play to save your generated videos to your gallery.",
+          "granularPermissions": [
+            "video"
+          ]
+        }
+      ]
     ],
     "extra": {
       "router": {

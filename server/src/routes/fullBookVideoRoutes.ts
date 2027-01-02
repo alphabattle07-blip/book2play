@@ -1,7 +1,10 @@
 import { Router } from 'express';
 import { getSavedChapterVideoRecord } from '../jobs/animationQueue.js';
 import { AuthenticatedRequest, optionalAuth } from '../middleware/authMiddleware.js';
-import { computeNormalizedChapterTextHash } from '../services/assetRegistryService.js';
+import {
+  computeNormalizedChapterTextHash,
+  getConfigVersionForVoice,
+} from '../services/assetRegistryService.js';
 import { getCanonicalBookById } from '../services/centralLibraryService.js';
 import {
   getBookAnimationAssetStatus,
@@ -30,8 +33,13 @@ fullBookVideoRouter.get(
       const chapterId = String(req.params.chapterId);
       const expectedContentHash =
         typeof req.query.contentHash === 'string' ? req.query.contentHash : undefined;
+      const voice = typeof req.query.voice === 'string' ? req.query.voice : undefined;
       const configVersion =
-        typeof req.query.configVersion === 'string' ? req.query.configVersion : undefined;
+        typeof req.query.configVersion === 'string'
+          ? req.query.configVersion
+          : voice
+            ? getConfigVersionForVoice(voice)
+            : undefined;
       const requestingUserId = req.auth?.userId ?? null;
 
       let chapterTextHash: string | undefined =
@@ -99,8 +107,10 @@ fullBookVideoRouter.get('/books/:bookId/assets/status', async (req: Authenticate
   try {
     const configVersionOverride =
       typeof req.query.configVersion === 'string' ? req.query.configVersion : undefined;
+    const voice = typeof req.query.voice === 'string' ? req.query.voice : undefined;
     const status = await getBookAnimationAssetStatus({
       bookId: String(req.params.bookId),
+      voice,
       configVersionOverride,
       requestingUserId: req.auth?.userId ?? null,
     });
@@ -118,9 +128,11 @@ fullBookVideoRouter.get('/books/:bookId/full-video', async (req: AuthenticatedRe
   try {
     const configVersionOverride =
       typeof req.query.configVersion === 'string' ? req.query.configVersion : undefined;
+    const voice = typeof req.query.voice === 'string' ? req.query.voice : undefined;
 
     const savedOrActive = await getSavedFullBookVideo({
       bookId: String(req.params.bookId),
+      voice,
       configVersionOverride,
       requestingUserId: req.auth?.userId ?? null,
     });
@@ -152,13 +164,14 @@ fullBookVideoRouter.get('/books/:bookId/full-video', async (req: AuthenticatedRe
  */
 fullBookVideoRouter.post('/books/:bookId/full-video', async (req: AuthenticatedRequest, res) => {
   try {
-    const { bookTitle, chapters, forceMock, forceReassemble, configVersionOverride } =
+    const { bookTitle, chapters, voice, forceMock, forceReassemble, configVersionOverride } =
       req.body || {};
 
     const { job, deduplicated } = await startOrResumeFullBookVideoJob({
       bookId: String(req.params.bookId),
       bookTitle: typeof bookTitle === 'string' ? bookTitle : undefined,
       chapters: Array.isArray(chapters) ? chapters : undefined,
+      voice: typeof voice === 'string' ? voice : undefined,
       forceMock: Boolean(forceMock),
       forceReassemble: Boolean(forceReassemble),
       configVersionOverride:
@@ -181,11 +194,12 @@ fullBookVideoRouter.post('/books/:bookId/full-video', async (req: AuthenticatedR
  */
 fullBookVideoRouter.post('/books/:bookId/full-video/retry', async (req: AuthenticatedRequest, res) => {
   try {
-    const { bookTitle, chapters, forceMock, configVersionOverride } = req.body || {};
+    const { bookTitle, chapters, voice, forceMock, configVersionOverride } = req.body || {};
     const { job, deduplicated } = await startOrResumeFullBookVideoJob({
       bookId: String(req.params.bookId),
       bookTitle: typeof bookTitle === 'string' ? bookTitle : undefined,
       chapters: Array.isArray(chapters) ? chapters : undefined,
+      voice: typeof voice === 'string' ? voice : undefined,
       forceMock: Boolean(forceMock),
       forceReassemble: false,
       configVersionOverride:

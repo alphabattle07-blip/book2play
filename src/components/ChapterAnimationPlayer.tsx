@@ -1,9 +1,12 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { radii, spacing, ThemeColors, typography } from '../constants/theme';
+import { useOnboarding } from '../context/OnboardingContext';
 import { useTheme } from '../context/ThemeContext';
 import { AnimationJobResponse, resolveVideoUrl } from '../services/animationApi';
+import { DownloadedVideoRecord } from '../services/videoDownloadService';
+import { VideoDownloadBar } from './VideoDownloadBar';
 
 interface ChapterAnimationPlayerProps {
   job: AnimationJobResponse | null;
@@ -22,10 +25,13 @@ const STATUS_LABELS: Record<string, string> = {
 
 export function ChapterAnimationPlayer({ job }: ChapterAnimationPlayerProps) {
   const { colors } = useTheme();
+  const { authToken } = useOnboarding();
   const styles = useMemo(() => createStyles(colors), [colors]);
+  const [downloadedVideo, setDownloadedVideo] = useState<DownloadedVideoRecord | null>(null);
 
   const videoUri = job?.result?.videoUrl ? resolveVideoUrl(job.result.videoUrl) : null;
-  const player = useVideoPlayer(videoUri, (instance) => {
+  const playbackUri = downloadedVideo?.localUri || videoUri;
+  const player = useVideoPlayer(playbackUri, (instance) => {
     instance.loop = false;
     instance.bufferOptions = {
       preferredForwardBufferDuration: 30,
@@ -80,6 +86,21 @@ export function ChapterAnimationPlayer({ job }: ChapterAnimationPlayerProps) {
           contentFit="contain"
         />
       </View>
+
+      {videoUri ? (
+        <VideoDownloadBar
+          kind="chapter"
+          bookId={job.bookId}
+          chapterId={job.chapterId}
+          bookTitle={play.bookTitle}
+          title={play.chapterTitle}
+          videoUrl={videoUri}
+          videoAssetId={job.result.videoAssetId}
+          durationSeconds={job.result.probe?.durationSeconds}
+          authToken={authToken}
+          onDownloadedChange={setDownloadedVideo}
+        />
+      ) : null}
 
       <Text style={styles.chapterTitle}>{play.chapterTitle}</Text>
       <Text style={styles.coreMessage}>{play.coreMessage}</Text>

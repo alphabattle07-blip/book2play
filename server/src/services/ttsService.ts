@@ -10,9 +10,11 @@ import {
   findReusableChapterAssetByTextHash,
   findVerifiedAsset,
   getCurrentConfigVersion,
+  hasRoboticFallbackAudio,
   markAssetStatus,
   persistAndRegisterAsset,
   PIPELINE_PROMPT_VERSION,
+  resolveVideoNarratorVoice,
 } from './assetRegistryService.js';
 import {
   materializeObjectToLocalFile,
@@ -55,7 +57,9 @@ export interface AudioGenerationResult {
 export async function generateMultiVoiceAudio(
   storyboard: PlannedChapterStoryboard,
   workDir: string,
+  narratorVoice?: string,
 ): Promise<AudioGenerationResult> {
+  const effectiveVoice = resolveVideoNarratorVoice(narratorVoice);
   const narrationDir = path.join(workDir, 'narration');
   await fs.mkdir(narrationDir, { recursive: true });
 
@@ -75,11 +79,11 @@ export async function generateMultiVoiceAudio(
         '--out-dir',
         narrationDir,
         '--provider',
-        env.ttsProvider,
+        'edge-tts',
         '--voice-mode',
-        env.ttsVoiceMode,
+        'single',
         '--narrator-voice',
-        env.ttsNarratorVoice,
+        effectiveVoice,
         '--ffmpeg',
         env.ffmpegBin,
         '--ffprobe',
@@ -119,6 +123,7 @@ export async function getOrGenerateChapterAudio(params: {
   chapterTextHash?: string | null;
   storyboard: PlannedChapterStoryboard;
   workDir: string;
+  narratorVoice?: string;
   configVersion?: string;
   accessPolicy?: AssetAccessPolicy;
   requestingUserId?: string | null;
@@ -128,14 +133,15 @@ export async function getOrGenerateChapterAudio(params: {
   audioContentHash: string;
   reused: boolean;
 }> {
+  const effectiveVoice = resolveVideoNarratorVoice(params.narratorVoice);
   const configVersion = params.configVersion || getCurrentConfigVersion();
   const allowShared = params.accessPolicy ? params.accessPolicy.reusePermitted : true;
   const reqUserId = params.requestingUserId ?? params.accessPolicy?.ownerUserId ?? null;
   const audioContentHash = computeAudioContentHash({
     storyboard: params.storyboard,
-    voiceMode: env.ttsVoiceMode,
-    narratorVoice: env.ttsNarratorVoice,
-    ttsProvider: env.ttsProvider,
+    voiceMode: 'single',
+    narratorVoice: effectiveVoice,
+    ttsProvider: 'edge-tts',
   });
 
   const narrationDir = path.join(params.workDir, 'narration');
@@ -163,6 +169,14 @@ export async function getOrGenerateChapterAudio(params: {
       requestingUserId: reqUserId,
       allowCrossUserShared: true,
     });
+  }
+
+  if (existing.hit && hasRoboticFallbackAudio(existing.asset)) {
+    console.warn(
+      `[ttsService] Replacing legacy robotic fallback CHAPTER_AUDIO id=${existing.asset.id} with clean neural voice (${effectiveVoice}).`,
+    );
+    await markAssetStatus(existing.asset.id, 'INVALID');
+    existing = { hit: false, missingDetected: false };
   }
 
   if (existing.hit) {
@@ -241,7 +255,11 @@ export async function getOrGenerateChapterAudio(params: {
   }
 
   // 2. Generate fresh audio & persist every scene WAV + audio manifest immediately to object storage + Neon
-  const audioResult = await generateMultiVoiceAudio(params.storyboard, params.workDir);
+  const audioResult = await generateMultiVoiceAudio(
+    params.storyboard,
+    params.workDir,
+    effectiveVoice,
+  );
 
   const bookSeg = sanitizeSegment(params.bookId);
   const chapterSeg = sanitizeSegment(params.chapterId);
@@ -275,7 +293,7 @@ export async function getOrGenerateChapterAudio(params: {
     chapterTextHash: params.chapterTextHash ?? null,
     configVersion,
     promptVersion: PIPELINE_PROMPT_VERSION,
-    modelName: `${audioResult.providerUsed}:${env.ttsNarratorVoice}`,
+    modelName: `${audioResult.providerUsed}:${effectiveVoice}`,
     storageKey: manifestStorageKey,
     contentType: 'application/json',
     fileFormat: 'wav+json',
@@ -285,8 +303,8 @@ export async function getOrGenerateChapterAudio(params: {
     accessPolicy: params.accessPolicy,
     metadataJson: {
       providerUsed: audioResult.providerUsed,
-      voiceMode: env.ttsVoiceMode,
-      narratorVoice: env.ttsNarratorVoice,
+      voiceMode: 'single',
+      narratorVoice: effectiveVoice,
       sceneCount: audioResult.scenes.length,
       sceneStorageKeys,
     },

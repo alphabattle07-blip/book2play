@@ -154,9 +154,66 @@ export interface FullBookJobDbRecord {
 
 export const PIPELINE_PROMPT_VERSION = 'b2p-anim-v1';
 
+// Only the two clean studio neural voices are used for generated videos: Andrew (male) and Ava (female).
+export const ALLOWED_VIDEO_VOICES = [
+  'en-US-AndrewNeural',
+  'en-US-AvaNeural',
+] as const;
+
+export function resolveVideoNarratorVoice(voice?: string | null): string {
+  const cleaned = (voice || '').trim();
+  if (cleaned && (ALLOWED_VIDEO_VOICES as readonly string[]).includes(cleaned)) {
+    return cleaned;
+  }
+  return 'en-US-AndrewNeural';
+}
+
+/**
+ * Deterministically picks ONE consistent voice (either Andrew or Ava) for a book/video
+ * so every scene and chapter in that book uses the exact same smooth voice throughout
+ * without needing a voice-picker UI on video screens.
+ */
+export function pickConsistentVideoVoice(
+  bookKey: string,
+  requestedVoice?: string | null,
+): string {
+  const explicit = (requestedVoice || '').trim();
+  if (explicit && (ALLOWED_VIDEO_VOICES as readonly string[]).includes(explicit)) {
+    return explicit;
+  }
+  const normalized = (bookKey || '').toLowerCase().trim();
+  if (!normalized) return ALLOWED_VIDEO_VOICES[0];
+  let hash = 0;
+  for (let i = 0; i < normalized.length; i += 1) {
+    hash = (hash * 31 + normalized.charCodeAt(i)) >>> 0;
+  }
+  return ALLOWED_VIDEO_VOICES[hash % ALLOWED_VIDEO_VOICES.length];
+}
+
+/**
+ * Detects legacy cached audio/video assets that were poisoned by choppy robotic fallback TTS
+ * (`espeak-ng` / `espeak` / `macos-say`) so they are automatically replaced with clean neural voice
+ * while still reusing all existing AI scripts and scene illustrations.
+ */
+export function hasRoboticFallbackAudio(asset: {
+  modelName?: string | null;
+  metadataJson?: Record<string, unknown> | null;
+}): boolean {
+  const model = String(asset.modelName || '').toLowerCase();
+  const ttsProv = String(asset.metadataJson?.ttsProviderUsed || '').toLowerCase();
+  const prov = String(asset.metadataJson?.providerUsed || '').toLowerCase();
+  const combined = `${model} ${ttsProv} ${prov}`;
+  return combined.includes('espeak') || combined.includes('macos-say');
+}
+
 export function getCurrentConfigVersion(override?: string): string {
   if (override && override.trim()) return override.trim();
   return `v1:${env.videoAspectRatio}:${env.ttsVoiceMode}:${env.editorialSketchMode}`;
+}
+
+export function getConfigVersionForVoice(voice?: string | null, override?: string): string {
+  if (override && override.trim()) return override.trim();
+  return getCurrentConfigVersion();
 }
 
 export function sha256Hex(value: string): string {

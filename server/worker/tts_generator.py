@@ -1,53 +1,28 @@
 #!/usr/bin/env python3
 """
-Book2Play Multi-Voice TTS Generator.
+Book2Play Video TTS Generator (Single Studio Neural Voice).
 
-Generates separate voice tracks for Narrator and each distinct character using
-affordable neural TTS (edge-tts) with graceful macOS `say` fallback when offline.
-Preserves exact dialogue ordering, inserts natural pauses between speakers,
-concatenates per-scene WAV files via FFmpeg, and writes `audio_manifest.json`
-with exact measured timestamps for video-audio synchronization.
+Uses ONLY smooth Microsoft Neural voices (`en-US-AndrewNeural` or `en-US-AvaNeural`)
+via `edge-tts` so every scene in a chapter video uses one consistent, natural voice
+from start to finish with zero robotic fallback switching.
 """
 
 import argparse
 import asyncio
 import json
-import os
-import platform
-import shutil
 import subprocess
-import sys
+import wave
 from pathlib import Path
 from typing import Dict, List, Tuple
 
-EDGE_VOICE_BY_PROFILE = {
-    "male_warm": "en-US-AndrewNeural",
-    "female_bright": "en-US-AriaNeural",
-    "male_energetic": "en-US-GuyNeural",
-    "female_calm": "en-GB-SoniaNeural",
+ALLOWED_NEURAL_VOICES = {
+    "en-US-AndrewNeural",
+    "en-US-AvaNeural",
 }
-
-EDGE_ROTATION = [
-    "en-US-AriaNeural",
-    "en-US-GuyNeural",
-    "en-GB-SoniaNeural",
-    "en-US-BrianNeural",
-    "en-US-JennyNeural",
-]
-
-MACOS_VOICE_BY_PROFILE = {
-    "male_warm": "Daniel",
-    "female_bright": "Samantha",
-    "male_energetic": "Ralph",
-    "female_calm": "Karen",
-}
-
-MACOS_ROTATION = ["Samantha", "Daniel", "Karen", "Moira", "Tessa"]
+DEFAULT_NEURAL_VOICE = "en-US-AndrewNeural"
 
 
 def probe_duration(ffprobe_bin: str, media_path: str) -> float:
-    import wave
-
     if media_path.lower().endswith(".wav"):
         try:
             with wave.open(media_path, "rb") as wf:
@@ -72,7 +47,9 @@ def probe_duration(ffprobe_bin: str, media_path: str) -> float:
     try:
         return max(0.2, float(out))
     except ValueError as exc:
-        raise RuntimeError(f"Could not determine audio duration for {media_path} (ffprobe returned '{out}')") from exc
+        raise RuntimeError(
+            f"Could not determine audio duration for {media_path} (ffprobe returned '{out}')"
+        ) from exc
 
 
 def create_silence_wav(ffmpeg_bin: str, out_path: str, duration_sec: float) -> None:
@@ -97,11 +74,12 @@ def create_silence_wav(ffmpeg_bin: str, out_path: str, duration_sec: float) -> N
     )
 
 
-def convert_to_wav(ffmpeg_bin: str, src_path: str, dst_wav: str, ffprobe_bin: str = "ffprobe") -> None:
+def convert_to_wav(
+    ffmpeg_bin: str, src_path: str, dst_wav: str, ffprobe_bin: str = "ffprobe"
+) -> None:
     """
-    Converts synthesized TTS clips to 44.1kHz stereo PCM WAV while trimming excess
-    synthetic leading/trailing silence (common in edge-tts/say) and keeping a 40ms
-    natural acoustic cushion on each end so no consonant or breath is ever clipped.
+    Converts neural MP3 clips to 44.1kHz stereo PCM WAV while trimming excess
+    synthetic leading/trailing silence and keeping a 40ms natural breath cushion.
     """
     trim_filter = (
         "silenceremove="
@@ -132,8 +110,6 @@ def convert_to_wav(ffmpeg_bin: str, src_path: str, dst_wav: str, ffprobe_bin: st
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
         )
-        # Safety check: if silence trimming ever stripped an unusually quiet clip too aggressively,
-        # fall back cleanly to the unmodified audio conversion.
         if probe_duration(ffprobe_bin, dst_wav) >= 0.25:
             return
     except Exception:
@@ -162,19 +138,31 @@ def convert_to_wav(ffmpeg_bin: str, src_path: str, dst_wav: str, ffprobe_bin: st
 async def synth_edge_tts(text: str, voice: str, out_mp3: str) -> None:
     import edge_tts  # type: ignore
 
-    communicate = edge_tts.Communicate(text=text, voice=voice, rate="+0%")
-    await communicate.save(out_mp3)
+    # Multi-attempt retry with exponential backoff guarantees smooth neural synthesis
+    # without ever falling back to a choppy robotic voice.
+    backoffs = [0.7, 1.5, 2.5, 4.0, 6.0]
+    last_err: Exception = RuntimeError("Unknown edge-tts error")
+    for attempt, delay in enumerate(backoffs, start=1):
+        try:
+            communicate = edge_tts.Communicate(text=text, voice=voice, rate="+0%")
+            await communicate.save(out_mp3)
+            if Path(out_mp3).exists() and Path(out_mp3).stat().st_size > 256:
+                return
+            last_err = RuntimeError("edge-tts produced an empty audio file")
+        except Exception as exc:
+            last_err = exc
+        if attempt < len(backoffs):
+            await asyncio.sleep(delay)
+    raise RuntimeError(
+        f"edge-tts failed after {len(backoffs)} attempts for voice {voice}: {last_err}"
+    )
 
 
-def synth_macos_say(text: str, voice: str, out_aiff: str) -> None:
-    say_bin = shutil.which("say")
-    if not say_bin:
-        raise RuntimeError("macOS 'say' binary not available")
-    try:
-        subprocess.run([say_bin, "-v", voice, "-o", out_aiff, text], check=True)
-    except subprocess.CalledProcessError:
-        # Retry with default system voice if specific voice is not downloaded
-        subprocess.run([say_bin, "-o", out_aiff, text], check=True)
+def resolve_single_voice(narrator_voice: str) -> str:
+    cleaned = (narrator_voice or "").strip()
+    if cleaned in ALLOWED_NEURAL_VOICES:
+        return cleaned
+    return DEFAULT_NEURAL_VOICE
 
 
 def assign_voice(
@@ -184,89 +172,67 @@ def assign_voice(
     provider: str,
     assigned_map: Dict[str, str],
     voice_mode: str = "single",
-    narrator_voice: str = "en-US-AndrewNeural",
+    narrator_voice: str = DEFAULT_NEURAL_VOICE,
 ) -> str:
-    # Single cohesive storyteller voice across the entire video
-    if voice_mode == "single":
-        return narrator_voice if provider == "edge-tts" else "Daniel"
-
-    key = speaker.strip().lower()
-    if key in assigned_map:
-        return assigned_map[key]
-
-    if provider == "edge-tts":
-        if role == "narrator":
-            voice = narrator_voice
-        elif voice_profile in EDGE_VOICE_BY_PROFILE:
-            voice = EDGE_VOICE_BY_PROFILE[voice_profile]
-        else:
-            voice = EDGE_ROTATION[len(assigned_map) % len(EDGE_ROTATION)]
-    else:
-        if role == "narrator":
-            voice = "Daniel"
-        elif voice_profile in MACOS_VOICE_BY_PROFILE:
-            voice = MACOS_VOICE_BY_PROFILE[voice_profile]
-        else:
-            voice = MACOS_ROTATION[len(assigned_map) % len(MACOS_ROTATION)]
-
-    assigned_map[key] = voice
-    return voice
-
-
-def synth_linux_espeak(text: str, voice: str, out_wav: str) -> None:
-    espeak_bin = shutil.which("espeak-ng") or shutil.which("espeak")
-    if not espeak_bin:
-        raise RuntimeError("Linux espeak-ng binary not available")
-    espeak_voice = "en-us+f3" if any(k in voice for k in ("Ava", "Aria", "Sonia", "Jenny")) else "en-us"
-    subprocess.run([espeak_bin, "-v", espeak_voice, "-s", "158", "-w", out_wav, text], check=True)
+    """Always returns the single chosen neural voice (Andrew or Ava) for the entire video."""
+    return resolve_single_voice(narrator_voice)
 
 
 async def synthesize_segment(
     text: str,
     voice: str,
-    provider: str,
     temp_dir: Path,
     seg_id: str,
     ffmpeg_bin: str,
     ffprobe_bin: str = "ffprobe",
 ) -> Tuple[str, str]:
     wav_path = str(temp_dir / f"{seg_id}.wav")
-
-    if provider == "edge-tts":
-        mp3_path = str(temp_dir / f"{seg_id}.mp3")
-        for attempt in range(1, 3):
-            try:
-                await synth_edge_tts(text, voice, mp3_path)
-                convert_to_wav(ffmpeg_bin, mp3_path, wav_path, ffprobe_bin)
-                return wav_path, "edge-tts"
-            except Exception as exc:
-                if attempt < 2:
-                    await asyncio.sleep(1.2)
-                    continue
-                print(
-                    f"[tts_generator] edge-tts failed for {seg_id} ({exc}); trying local TTS fallback",
-                    file=sys.stderr,
-                )
-
-    if platform.system() == "Darwin" and shutil.which("say"):
-        aiff_path = str(temp_dir / f"{seg_id}.aiff")
-        fallback_voice = MACOS_VOICE_BY_PROFILE.get("female_bright", "Samantha") if "Aria" in voice or "Sonia" in voice else "Daniel"
-        synth_macos_say(text, fallback_voice, aiff_path)
-        convert_to_wav(ffmpeg_bin, aiff_path, wav_path, ffprobe_bin)
-        return wav_path, "macos-say"
-
-    if shutil.which("espeak-ng") or shutil.which("espeak"):
-        raw_wav = str(temp_dir / f"{seg_id}_espeak.wav")
-        synth_linux_espeak(text, voice, raw_wav)
-        convert_to_wav(ffmpeg_bin, raw_wav, wav_path, ffprobe_bin)
-        return wav_path, "espeak-ng"
-
-    raise RuntimeError("No working TTS provider available (edge-tts, macOS say, and espeak-ng unavailable).")
+    mp3_path = str(temp_dir / f"{seg_id}.mp3")
+    await synth_edge_tts(text, voice, mp3_path)
+    convert_to_wav(ffmpeg_bin, mp3_path, wav_path, ffprobe_bin)
+    return wav_path, "edge-tts"
 
 
 def concat_wavs(ffmpeg_bin: str, wav_paths: List[str], out_wav: str, list_file: Path) -> None:
-    lines = [f"file '{p.replace(chr(39), chr(39) + chr(92) + chr(39) + chr(39))}'" for p in wav_paths]
+    lines = [
+        f"file '{p.replace(chr(39), chr(39) + chr(92) + chr(39) + chr(39))}'"
+        for p in wav_paths
+    ]
     list_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    # Gentle studio EQ + compression so video narration sounds warm and smooth like the podcast audio
+    voice_polish = (
+        "highpass=f=75,acompressor=threshold=-18dB:ratio=2.2:attack=15:release=180:makeup=1.5"
+    )
+    try:
+        subprocess.run(
+            [
+                ffmpeg_bin,
+                "-y",
+                "-f",
+                "concat",
+                "-safe",
+                "0",
+                "-i",
+                str(list_file),
+                "-af",
+                voice_polish,
+                "-ar",
+                "44100",
+                "-ac",
+                "2",
+                "-c:a",
+                "pcm_s16le",
+                out_wav,
+            ],
+            check=True,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        return
+    except subprocess.CalledProcessError:
+        pass
+
     subprocess.run(
         [
             ffmpeg_bin,
@@ -299,54 +265,35 @@ async def run(args: argparse.Namespace) -> None:
     clips_dir.mkdir(parents=True, exist_ok=True)
 
     bundle = json.loads(manifest_path.read_text(encoding="utf-8"))
-    assigned_voices: Dict[str, str] = {}
-    providers_used = set()
+    chosen_voice = resolve_single_voice(args.narrator_voice)
 
-    # Pre-assign consistent voices across all scenes and synthesize clips in parallel (4-5x faster!)
+    # Low concurrency (2) avoids Edge TTS rate limiting so every clip synthesizes cleanly
     all_tasks = []
-    voice_by_seg_id: Dict[str, str] = {}
-    sem = asyncio.Semaphore(5)
+    sem = asyncio.Semaphore(2)
 
-    async def synth_bounded(seg_id: str, text: str, voice: str) -> Tuple[str, str, str]:
+    async def synth_bounded(seg_id: str, text: str) -> Tuple[str, str]:
         async with sem:
-            wav_path, actual_provider = await synthesize_segment(
+            wav_path, _ = await synthesize_segment(
                 text=text,
-                voice=voice,
-                provider=args.provider,
+                voice=chosen_voice,
                 temp_dir=clips_dir,
                 seg_id=seg_id,
                 ffmpeg_bin=args.ffmpeg,
                 ffprobe_bin=args.ffprobe,
             )
-            return seg_id, wav_path, actual_provider
+            return seg_id, wav_path
 
     for scene in bundle.get("scenes", []):
         for seg in scene.get("speechSegments", []):
-            seg_id = seg["id"]
-            voice = assign_voice(
-                seg["speaker"],
-                seg["role"],
-                seg.get("voiceProfile") or "",
-                args.provider,
-                assigned_voices,
-                voice_mode=args.voice_mode,
-                narrator_voice=args.narrator_voice,
-            )
-            voice_by_seg_id[seg_id] = voice
-            all_tasks.append(synth_bounded(seg_id, seg["text"], voice))
+            all_tasks.append(synth_bounded(seg["id"], seg["text"]))
 
     synth_results = await asyncio.gather(*all_tasks)
-    wav_by_seg_id: Dict[str, str] = {}
-    for seg_id, wav_path, actual_provider in synth_results:
-        wav_by_seg_id[seg_id] = wav_path
-        providers_used.add(actual_provider)
+    wav_by_seg_id: Dict[str, str] = dict(synth_results)
 
     scene_results = []
     grand_total = 0.0
 
-    # Continuous story pacing constants: eliminate multi-second dead air between scenes
-    # while keeping a brief, natural breath (~0.38s-0.45s total between consecutive scenes)
-    # so transitions feel smooth and intentional rather than abrupt.
+    # Smooth continuous inter-scene pacing (~0.38s-0.46s natural breath between scenes)
     FIRST_SCENE_LEAD_IN = 0.22
     NEXT_SCENE_LEAD_IN = 0.16
     BETWEEN_SCENE_TAIL_PAD = 0.22
@@ -366,7 +313,6 @@ async def run(args: argparse.Namespace) -> None:
         scene_wav_parts: List[str] = []
         segment_timings = []
 
-        # Short lead-in so Scene 1 opens crisply and subsequent scenes resume right as the visual transition lands
         lead_in = FIRST_SCENE_LEAD_IN if is_first_scene else NEXT_SCENE_LEAD_IN
         lead_wav = str(clips_dir / f"s{scene_num}_lead.wav")
         create_silence_wav(args.ffmpeg, lead_wav, lead_in)
@@ -380,17 +326,13 @@ async def run(args: argparse.Namespace) -> None:
             text = seg["text"]
             is_last_seg = seg_idx == len(segments) - 1
             raw_pause = float(seg.get("pauseAfterSeconds", 0.22))
-            # Only apply intra-scene pause between consecutive lines within the same scene;
-            # the last line uses the controlled inter-scene tail breath instead of double-stacking silence.
             pause_after = (
                 0.0
                 if is_last_seg
                 else min(INTRA_SCENE_MAX_PAUSE, max(INTRA_SCENE_MIN_PAUSE, raw_pause))
             )
 
-            voice = voice_by_seg_id[seg_id]
             wav_path = wav_by_seg_id[seg_id]
-
             dur = probe_duration(args.ffprobe, wav_path)
             start_sec = round(cursor, 3)
             end_sec = round(cursor + dur, 3)
@@ -402,7 +344,7 @@ async def run(args: argparse.Namespace) -> None:
                     "id": seg_id,
                     "speaker": speaker,
                     "role": role,
-                    "voice": voice,
+                    "voice": chosen_voice,
                     "text": text,
                     "filePath": wav_path,
                     "startSeconds": start_sec,
@@ -418,8 +360,6 @@ async def run(args: argparse.Namespace) -> None:
                 scene_wav_parts.append(pause_wav)
                 cursor += pause_after
 
-        # Short natural scene-ending breath instead of artificially padding 5-11s of dead silence
-        # to match an arbitrary targetDurationSeconds. Guard silent scenes with a 2.0s minimum.
         if not segments:
             tail_pad = max(1.8, 2.0 - cursor)
         else:
@@ -450,7 +390,8 @@ async def run(args: argparse.Namespace) -> None:
         )
 
     result_manifest = {
-        "providerUsed": "+".join(sorted(providers_used)) if providers_used else args.provider,
+        "providerUsed": "edge-tts",
+        "voiceUsed": chosen_voice,
         "narrationDir": str(out_dir),
         "audioManifestPath": str(out_dir / "audio_manifest.json"),
         "totalDurationSeconds": round(grand_total, 3),
@@ -464,12 +405,12 @@ async def run(args: argparse.Namespace) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Book2Play Multi-Voice TTS Generator")
+    parser = argparse.ArgumentParser(description="Book2Play Single-Voice Neural Video TTS Generator")
     parser.add_argument("--manifest", required=True)
     parser.add_argument("--out-dir", required=True)
     parser.add_argument("--provider", default="edge-tts")
     parser.add_argument("--voice-mode", default="single", choices=["single", "multi"])
-    parser.add_argument("--narrator-voice", default="en-US-AndrewNeural")
+    parser.add_argument("--narrator-voice", default=DEFAULT_NEURAL_VOICE)
     parser.add_argument("--ffmpeg", default="ffmpeg")
     parser.add_argument("--ffprobe", default="ffprobe")
     args = parser.parse_args()

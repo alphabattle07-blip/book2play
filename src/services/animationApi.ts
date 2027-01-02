@@ -1,5 +1,29 @@
 import Constants from 'expo-constants';
 
+export interface VideoNarratorVoiceOption {
+  id: string;
+  label: string;
+  accent: string;
+  description: string;
+}
+
+export const VIDEO_NARRATOR_VOICES: VideoNarratorVoiceOption[] = [
+  {
+    id: 'en-US-AndrewNeural',
+    label: 'Andrew',
+    accent: 'US • Warm Male',
+    description: 'Smooth, natural male storyteller (Main Voice)',
+  },
+  {
+    id: 'en-US-AvaNeural',
+    label: 'Ava',
+    accent: 'US • Warm Female',
+    description: 'Clear, engaging female voice from the audio podcast',
+  },
+];
+
+export const DEFAULT_VIDEO_VOICE_ID = VIDEO_NARRATOR_VOICES[0].id;
+
 export type AnimationJobStatus =
   | 'pending'
   | 'analyzing'
@@ -207,6 +231,8 @@ export async function startChapterAnimation(
     bookTitle: string;
     chapterTitle: string;
     chapterContent: string;
+    voice?: string;
+    forceRegenerate?: boolean;
   },
   apiBase: string = getAnimationApiBase(),
   authToken?: string | null,
@@ -252,18 +278,18 @@ export async function findExistingChapterJob(
   chapterId: string,
   apiBase: string = getAnimationApiBase(),
   authToken?: string | null,
+  voice?: string,
 ): Promise<AnimationJobResponse | null> {
+  const voiceQuery = voice ? `?voice=${encodeURIComponent(voice)}` : '';
   try {
     const res = await fetchWithTimeout(
-      `${apiBase}/api/books/${encodeURIComponent(bookId)}/chapters/${encodeURIComponent(chapterId)}/video`,
+      `${apiBase}/api/books/${encodeURIComponent(bookId)}/chapters/${encodeURIComponent(chapterId)}/video${voiceQuery}`,
       { headers: authHeaders(authToken) },
       8000,
     );
     if (res.ok) {
       const data = await res.json();
-      if (data?.job) {
-        return data.job as AnimationJobResponse;
-      }
+      return (data?.job as AnimationJobResponse) || null;
     }
   } catch {
     // Fall through to legacy jobs check
@@ -319,10 +345,12 @@ export async function fetchBookAssetStatus(
   bookId: string,
   apiBase: string = getAnimationApiBase(),
   authToken?: string | null,
+  voice?: string,
 ): Promise<BookAssetStatusResponse | null> {
+  const voiceQuery = voice ? `?voice=${encodeURIComponent(voice)}` : '';
   try {
     const res = await fetchWithTimeout(
-      `${apiBase}/api/books/${encodeURIComponent(bookId)}/assets/status`,
+      `${apiBase}/api/books/${encodeURIComponent(bookId)}/assets/status${voiceQuery}`,
       { headers: authHeaders(authToken) },
       10000,
     );
@@ -337,9 +365,11 @@ export async function fetchFullBookVideo(
   bookId: string,
   apiBase: string = getAnimationApiBase(),
   authToken?: string | null,
+  voice?: string,
 ): Promise<{ ready: boolean; job: FullBookVideoJobResponse | null; playbackUrl: string | null }> {
+  const voiceQuery = voice ? `?voice=${encodeURIComponent(voice)}` : '';
   const res = await fetchWithTimeout(
-    `${apiBase}/api/books/${encodeURIComponent(bookId)}/full-video`,
+    `${apiBase}/api/books/${encodeURIComponent(bookId)}/full-video${voiceQuery}`,
     { headers: authHeaders(authToken) },
     12000,
   );
@@ -355,6 +385,7 @@ export async function startFullBookVideoGeneration(
   params: {
     bookTitle?: string;
     chapters?: Array<{ id: string; number: number; title: string; content: string }>;
+    voice?: string;
   } = {},
   apiBase: string = getAnimationApiBase(),
   authToken?: string | null,
@@ -380,6 +411,7 @@ export async function retryFullBookVideoGeneration(
   params: {
     bookTitle?: string;
     chapters?: Array<{ id: string; number: number; title: string; content: string }>;
+    voice?: string;
   } = {},
   apiBase: string = getAnimationApiBase(),
   authToken?: string | null,

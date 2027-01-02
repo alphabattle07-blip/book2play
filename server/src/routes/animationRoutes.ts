@@ -7,7 +7,10 @@ import {
   listAnimationJobs,
 } from '../jobs/animationQueue.js';
 import { AuthenticatedRequest, optionalAuth } from '../middleware/authMiddleware.js';
-import { AssetAccessPolicy } from '../services/assetRegistryService.js';
+import {
+  AssetAccessPolicy,
+  getConfigVersionForVoice,
+} from '../services/assetRegistryService.js';
 import { getCanonicalBookById } from '../services/centralLibraryService.js';
 
 export const animationRouter = Router();
@@ -41,6 +44,7 @@ animationRouter.post('/generate', async (req: AuthenticatedRequest, res) => {
       bookTitle,
       chapterTitle,
       chapterContent,
+      voice,
       forceMock,
       forceRegenerate,
       configVersionOverride,
@@ -63,6 +67,7 @@ animationRouter.post('/generate', async (req: AuthenticatedRequest, res) => {
       bookTitle: String(bookTitle),
       chapterTitle: String(chapterTitle),
       chapterContent: String(chapterContent),
+      voice: typeof voice === 'string' ? voice : undefined,
       forceMock: Boolean(forceMock),
       forceRegenerate: Boolean(forceRegenerate),
       configVersionOverride:
@@ -100,9 +105,11 @@ animationRouter.get('/chapter/:bookId/:chapterId', async (req: AuthenticatedRequ
   try {
     const requestingUserId = req.auth?.userId ?? null;
     const policy = await resolveAccessPolicyForBook(String(req.params.bookId), requestingUserId);
+    const voice = typeof req.query.voice === 'string' ? req.query.voice : undefined;
     const job = await getSavedChapterVideoRecord({
       bookId: String(req.params.bookId),
       chapterId: String(req.params.chapterId),
+      configVersion: voice ? getConfigVersionForVoice(voice) : undefined,
       requestingUserId,
       allowCrossUserShared: policy.accessScope === 'SHARED_REUSABLE' && policy.reusePermitted,
     });
